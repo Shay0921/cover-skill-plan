@@ -46,14 +46,16 @@
 | `data-layer` 唯一 / `data-*` 取值域 | 硬拦（`shared/editor.mjs`；render 与 `composed.mjs` 单跑同一份实现，`data-layer` 重复只报一次） | 同左 |
 | `{{}}` 占位符 | 硬拦：注入跑完后残留即停（`render.mjs` 内联，文案按通道分两句，此页一条都不填） | **两道**：`checkComposed` 先按名字拦非注入占位符（`{{issue}}` 这类在静态阶段就能点名），注入后再由 render 查残留。单跑 CLI 只有第一道 |
 
-## 5. 两层体检：默认软告警 vs 显式开关
+## 5. 两层体检：默认常检 vs 显式几何开关
 
 出图日志分两层，**别把「没传开关」当成「没检测」**：
 
 - **默认常开**：
-  - 软告警（只 WARN、不改版面）：图槽盒形比例偏差 ≥15%（§2，阈值与应对见 `IMAGE-WORKFLOW.md`；`--preflight` 在出图前就按同阈值列出图与槽的偏差）；坐标槽三条钉位粗检（§3）；文字槽字数超限 20% 容差（§1）。`custom/` 页另加类名与填充类的组合提示（`COMPOSED-MODE.md` §7）。
-  - **全页文本行盒体检（截图前，所有页含母版页）**：逐字符量行盒，按真实末行（top）判定——标题末行单字与 `.fine-line` 塌陷即硬停（**任何 PNG 写出之前集中退出**），正文末行单字只 WARN（人审）。聚合文本时含 `span.hl` 等内联高亮，排除页码/期号/品牌等系统短标签。阈值与算法以 `render.mjs` 的 `ORPHAN_AUDIT` 为准（不在此抄数值）。回归 fixture 见 dev `tests/orphan-fixture/`。
-- **需显式 `--check-geometry`**（**只对 `custom/` 页生效**，母版页不查）：元素溢出画布扫描（逐个列出越界元素，命中即停）+ **custom 页硬检**（补空页与组合页都查）——叶子文本块互相压盖 ≥25%、密度欠填（**实际覆盖率 <40% 或 跨高 <70% 或 尾白 >18%，任一命中**），**组合页另加全量字号 ∉ 18 档**，任一命中即停；最大字间空隙 >20% 只 WARN（人审）。**交付硬门槛**：plan 里只要有一页 `custom/*`，交付必须带 `--check-geometry`，没带直接拒绝交付（防止手写页绕过体检进成品）。密度把 `.content` 内文本与 img/svg 的矩形一起计入覆盖区间（图主导页不会被判欠填；绝对定位的图照样算），只排除画面上没有图形的空 `<svg>` 与面积不足 `.content` 6% 的装饰性小图标（否则一枚页底小图标就能把尾白压成 0）。覆盖率是主判据：只看跨高会被「首尾各一个元素、中间全空」骗过。根节点 `data-density="airy"` 的页密度只报数值不拦。判据详见 `COMPOSED-MODE.md` §4.2/§7。它们不重复上面那些默认软告警，也不替代人审 PNG。
+  - 软告警（只 WARN、不改版面）：图槽盒形比例偏差、坐标槽三条钉位粗检、文字槽字数超限；`custom/` 页另加类名与填充类的组合提示。
+  - **custom 静态硬检**：补空页与组合页的根三件套、禁区、内联样式、图层 id、组合页类名/令牌/占位符等，每次 render 都查，不需要 `--check-geometry`。
+  - **全页文本行盒体检（截图前，所有页含母版页）**：逐字符量行盒，按真实末行判定；标题末行单字与零尺寸 `.fine-line` 塌陷即硬停，正文末行单字只 WARN。标题按 `data-role` 标题角色或母版 `data-label`/`data-layer` 标题语义识别，不按任意 `data-role` 或固定字号猜。结果带槽位、逐行文本、末行类型和建议动作；阈值与算法以 `render.mjs` 的 `ORPHAN_AUDIT` 为准。
+  - **组合页主标题字号对位**：render 默认检查；全量字号档位仍属 `--check-geometry`。
+- **需显式 `--check-geometry`**（**只对 `custom/` 页生效**，母版页不查）：元素溢出画布、叶子文本压盖、密度欠填、组合页全量字号档位；最大字间空隙只 WARN。具体阈值以 `render.mjs` / `composed.mjs` 运行时为准，不在正文复述。密度把文本与 img/svg 的矩形一起计入，只排除空 `<svg>` 与装饰性小图标，具体面积门槛以运行时为准；`data-density="airy"` 的页只报数值不拦。**交付硬门槛**：plan 里只要有 custom 页，交付必须带 `--check-geometry`。它不替代默认文本体检，也不替代人审 PNG。
 
 ### 整篇版式节奏（`--preflight`）
 
@@ -67,3 +69,15 @@
 ## 6. 其余全部交给报错
 
 字段名对不上（会附最近匹配建议）、文字槽为空（可选槽除外）、repeat 条数越界、图不存在或格式不符、`contain` 槽写 `crop`、根类三件套、`{{` 残留、禁区属性、手填 `page-no` / `progress`、编辑器契约（`data-*` 取值域与 `data-layer` 唯一，见 `EDITOR.md`）——`render.mjs` 都会指出页号与位置，照报错改，不必提前背。
+
+## 7. 调试与维护命令
+
+```sh
+node script/render.mjs <任务工作区>/ --delivery=<绝对路径> --with-editor  # 追加编辑器材料
+node script/render.mjs <任务工作区>/ --delivery=<绝对路径> --force       # 复用已存在交付目录，只覆盖白名单
+node script/render.mjs <任务工作区>/ --check-geometry                    # custom 页几何体检
+node script/render.mjs <任务工作区>/ --only=01,03                        # 只出指定页到临时目录
+node script/render.mjs <任务工作区>/ --only=01 --font-report             # 仅字体体检；会跳过全页文本行盒体检
+node script/editor-contract.mjs <交付目录>                               # 只读检查编辑器打包契约
+node script/editor-prep.mjs <交付目录>                                   # 给已有交付补 editor.manifest.json
+```

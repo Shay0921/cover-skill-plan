@@ -91,7 +91,7 @@ function classGrows(css, cls) {
 // data-role 合法值（components.md §0.1）。只校验「值合法 + 主标题唯一且档位匹配」，不强制全页标注。
 // page-title-compact 是密集页变体：内容多、条目密时标题走 7.2 档，别硬撑 9.3 把正文挤出去。
 const ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote', 'body', 'label', 'num'];
-const TITLE_ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote'];
+export const TITLE_ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote'];
 
 // 强制角色 → 字号令牌（components.md §0.1）。**只写令牌名，不写值**——令牌「值即名」
 // （--fs-9-3 就是 9.3cqw），值从名字反解、再回查 :root 有没有这个令牌，改档时这里不用跟着改。

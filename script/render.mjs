@@ -5,7 +5,7 @@
  *              不启动截图、不写 P 页与交付目录。用它替代「先渲染一遍看看报什么」。详见文件末尾 buildStaticReport。
  *   --font-report 是诊断开关（不进常规出图）：打印每页实际命中字体、三套字体栈的字宽实测，
  *                 并与权重表里的建模值逐族对照（实测≠建模时要能一眼看出原因），见 shared/cdp.mjs fontReport
- *   --only + --font-report = 只读诊断：只写临时 HTML 跑体检、跑完即删；不写 P 页 / PNG / fields.json / manifest / preview.png。
+ *   --only + --font-report = 只读字体诊断：只写临时 HTML 跑字体体检、跑完即删；不写 P 页 / PNG / fields.json / manifest / preview.png。
  *     单独 --font-report（无 --only）= 出图时顺带体检；单独 --only（无 --font-report）= 只出指定页到系统临时目录，便于快速看效果。
  *     临时产物不进任务工作区；跨页聚合件（preview / fields / manifest）一律不写。
  * 输入：<任务工作区>/plan.json + 素材图片（相对任务工作区）
@@ -40,7 +40,7 @@ import { rootOf, maskStyleBlocks } from './shared/markup.mjs';
 import { resolveInDir, readImage, sniffMime, imageDims, listWorkspaceImages } from './shared/image.mjs';
 import { extractSections, extractHeaderComments, collectRepeatRanges } from './shared/master-doc.mjs';
 import { checkMarkerContracts, scanLayerMaps, buildManifest, MANIFEST_DEFAULTS } from './shared/editor.mjs';
-import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices } from './composed.mjs';
+import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices, TITLE_ROLES } from './composed.mjs';
 
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
 // ---------- 素材格式扫描（预检共用，放在最前：写 plan 之前也能单独跑）----------
@@ -981,9 +981,9 @@ for (const p of pages) {
   if (seenNn.has(nn)) fail(`nn 重复：${nn}（每页必须有唯一页码）`);
   seenNn.add(nn);
 }
-// 手写页的运行时体检（越界/密度/压盖/孤字）是交付前提；不开开关就直接拒绝交付，避免假绿。
+// 手写页的越界/密度/压盖是交付前提；不开开关就直接拒绝交付，避免假绿。
 const hasCustomPages = pages.some((p) => String(p.layout || '').startsWith('custom/'));
-if (DELIVERY && hasCustomPages && !GEOM) fail('任务含手写页（custom/*）：交付必须加 --check-geometry（越界 / 密度 / 压盖 / 孤字；组合页另含全量字号）');
+if (DELIVERY && hasCustomPages && !GEOM) fail('任务含手写页（custom/*）：交付必须加 --check-geometry（越界 / 密度 / 压盖；组合页另含全量字号）');
 const targets = ONLY ? pages.filter((p) => ONLY.some((o) => String(p.nn || '').padStart(2, '0') === o.padStart(2, '0'))) : pages;
 // 部分页号写错时别静默跳过——--only=01,9 会把 9 当成不存在，只出 01，白跑一轮才发现
 if (ONLY) {
@@ -1204,9 +1204,9 @@ for (const b of built) {
 // 未实现项自曝 + 未开体检提醒：有 custom 页（补空或组合）时每次运行都喊，避免「以为已受约束」（COMPOSED-MODE §7）
 if (customSeen) {
   if (composedSeen) allWarns.push(...composedNotices());
-  // custom 页的密度/压盖/孤字（组合页还有全量字号）全在 --check-geometry 里；没开等于零体检出图，必须自己喊出来。
+  // custom 页的密度/压盖（组合页还有全量字号）在 --check-geometry 里；文本行盒体检已默认全页运行，不靠此开关。
   // 补空页同样要密度体检，所以判据用 customSeen 而不是 composedSeen。
-  if (!GEOM) allWarns.push(`WARN: 有${composedSeen ? '自由组合' : '手写'}页但未开 --check-geometry——密度 / 压盖 / 标题孤字${composedSeen ? ' / 全量字号' : ''}均未检查，等于零体检出图（交付前补跑 --check-geometry）`);
+  if (!GEOM) allWarns.push(`WARN: 有${composedSeen ? '自由组合' : '手写'}页但未开 --check-geometry——密度 / 压盖${composedSeen ? ' / 全量字号' : ''}均未检查（交付前补跑 --check-geometry）`);
 }
 
 // ---------- 静态预检：出图前把「格式 / 图槽比例 / 覆盖 / 完整性 / 版式节奏」一次说清 ----------
@@ -1501,64 +1501,135 @@ function printFontReport(rep, tag) {
 // ---------- 全页文本行盒体检（默认开启，截图前）----------
 // 孤字/塌陷是渲染事实，不是 custom 页专属——母版页同样要查。
 // 复用 withPage（已等字体 + 图片解码 + 双 rAF），测的是与截图同帧的布局。
-// 修三处旧缺陷：① 按 top 取真实末行（旧：按字符数取最少行）；② 聚合块级容器时含 span.hl
-//   （旧：跳过内联节点，N40 标注卡整段漏检）；③ 排除页码/期号/品牌等系统短标签。
+// 关键修正：按真实末行、按布局宿主聚合独立文本流、按标题语义分级、兼容同行混合字号。
 // 先审计全部页、不写任何 PNG；硬错集中退出，杜绝「截图后才发现」。
 const ORPHAN_AUDIT = `(() => {
   const page = document.querySelector('.artwork-page');
   if (!page) return { orphans: [], warns: [], collapsed: [] };
-  const content = document.querySelector('.content') || page;
-  const isInline = (tag) => ['SPAN','B','STRONG','EM','I','A'].includes(tag);
-  const PUNCT = /[\\s，。、；：！？·—,.!?;:]/;
+  const TITLE_ROLES = ${JSON.stringify(TITLE_ROLES)};
+  const PUNCT = /[\\s\\p{P}]/u;
   const HAN = /[\\u4e00-\\u9fa5]/;
+  const SYS_LAYER = /sys-|brand-|page-no|issue|footer|product-name/;
   const blocks = new Map();
-  const w = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
-  let n;
-  while ((n = w.nextNode())) {
-    const raw = n.textContent || '';
+
+  function hidden(el) {
+    for (let n = el; n && n !== page; n = n.parentElement) {
+      const cs = getComputedStyle(n);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return true;
+    }
+    return false;
+  }
+
+  function hostOf(el) {
+    let host = el;
+    while (host && host !== page) {
+      const cs = getComputedStyle(host);
+      if (cs.display === 'contents') { host = host.parentElement; continue; }
+      const parent = host.parentElement;
+      const parentDisplay = parent ? getComputedStyle(parent).display : '';
+      const flexGridItem = ['flex','inline-flex','grid','inline-grid'].includes(parentDisplay);
+      const ownBox = cs.display !== 'inline';
+      if (flexGridItem || ownBox || host.hasAttribute('data-layer') || host.hasAttribute('data-role')) return host;
+      host = parent;
+    }
+    return host;
+  }
+
+  function slotOf(el) {
+    const slot = el.closest('[data-layer]');
+    return slot ? slot.getAttribute('data-layer') : '';
+  }
+
+  function isTitle(el) {
+    const role = el.getAttribute('data-role');
+    if (role !== null) return TITLE_ROLES.includes(role);
+    const layer = el.getAttribute('data-layer') || '';
+    const label = el.getAttribute('data-label') || '';
+    return /标题/.test(label) || /(^|[-_])title$/.test(layer);
+  }
+
+  const walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+    const raw = node.textContent || '';
     if (!raw.trim()) continue;
-    let el = n.parentElement;
-    if (!el || el.closest('svg')) continue;
-    // 内联富文本（span.hl 等）归到最近的块级宿主，与其兄弟文本合成同一行盒
-    while (el && el !== content && isInline(el.tagName)) el = el.parentElement;
-    if (!el || el === content) continue;
+    const parent = node.parentElement;
+    if (!parent || parent.closest('svg') || hidden(parent)) continue;
+    const el = hostOf(parent);
+    if (!el || el === page) continue;
     const dl = el.getAttribute('data-layer') || '';
-    if (/sys-|brand-|page-no|issue|footer|product-name/.test(dl)) continue;  // 系统短标签
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-    if (!blocks.has(el)) blocks.set(el, { lines: new Map(), text: '' });
+    if (SYS_LAYER.test(dl)) continue;
+    if (!blocks.has(el)) blocks.set(el, { lines: [], text: '' });
     const b = blocks.get(el);
-    b.text += raw.trim();
+    b.text += raw;
     for (let k = 0; k < raw.length; k++) {
-      if (PUNCT.test(raw[k])) continue;
-      const rr = document.createRange(); rr.setStart(n, k); rr.setEnd(n, k + 1);
+      const ch = raw[k];
+      if (/\\s/.test(ch)) continue;
+      const rr = document.createRange(); rr.setStart(node, k); rr.setEnd(node, k + 1);
       for (const rc of rr.getClientRects()) {
         if (rc.height < 1 || rc.width < 1) continue;
-        const key = Math.round(rc.top / 4) * 4;
-        const cur = b.lines.get(key) || { chars: 0, last: '' };
-        cur.chars++; cur.last = raw[k]; b.lines.set(key, cur);
+        let line = null, best = 0;
+        for (const candidate of b.lines) {
+          const overlap = Math.min(rc.bottom, candidate.bottom) - Math.max(rc.top, candidate.top);
+          const ratio = overlap / Math.min(rc.height, candidate.height);
+          if (ratio > 0.5 && ratio > best) { line = candidate; best = ratio; }
+        }
+        if (!line) {
+          line = { top: rc.top, bottom: rc.bottom, height: rc.height, chars: 0, last: '', text: '' };
+          b.lines.push(line);
+        } else {
+          line.top = Math.min(line.top, rc.top);
+          line.bottom = Math.max(line.bottom, rc.bottom);
+          line.height = line.bottom - line.top;
+        }
+        line.text += ch;
+        if (!PUNCT.test(ch)) { line.chars++; line.last = ch; }
       }
     }
   }
   const orphans = [], warns = [];
   for (const [el, b] of blocks) {
-    if (b.lines.size < 2) continue;
-    // 按 top 取真实末行（top 最大），不再按字符数取最少行
-    const realLast = [...b.lines.entries()].sort((x, y) => y[0] - x[0])[0][1];
-    if (!realLast || realLast.chars !== 1 || !HAN.test(realLast.last)) continue;
-    const px = parseFloat(getComputedStyle(el).fontSize) || 0;
-    const cls = String(el.className || '').trim().split(/\\s+/)[0] || el.tagName.toLowerCase();
-    const label = cls + ' 末行孤字「' + realLast.last + '」: "' + b.text.slice(0, 24) + '"';
-    if (el.hasAttribute('data-role') || px >= 4 * 10.8) orphans.push(label);
-    else warns.push(label);
+    if (b.lines.length < 2) continue;
+    const realLast = b.lines.reduce((a, c) => c.top > a.top ? c : a);
+    if (realLast.chars !== 1 || !HAN.test(realLast.last)) continue;
+    const issue = {
+      type: isTitle(el) ? 'title-orphan' : 'body-orphan',
+      role: el.getAttribute('data-role') || '',
+      layer: el.getAttribute('data-layer') || '',
+      slot: slotOf(el),
+      label: el.getAttribute('data-label') || '',
+      class: String(el.className || '').trim().split(/\\s+/)[0] || el.tagName.toLowerCase(),
+      text: b.text.replace(/\\s+/g, ' ').trim().slice(0, 120),
+      lines: b.lines.slice().sort((a, c) => a.top - c.top).map((l) => ({ text: l.text, chars: l.chars, top: Math.round(l.top) })),
+      lastLine: realLast.text,
+      last: realLast.last,
+      action: isTitle(el) ? '缩短文案，或在语义边界主动断行' : '人审：缩短文案、调整断行，或确认接受'
+    };
+    (issue.type === 'title-orphan' ? orphans : warns).push(issue);
   }
   const collapsed = [];
   document.querySelectorAll('.fine-line').forEach((el) => {
+    if (hidden(el)) return;
     const r = el.getBoundingClientRect();
-    if (r.width < 2 || r.height < 2) collapsed.push('.fine-line @' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+    if (r.width <= 0 || r.height <= 0) collapsed.push({
+      type: 'collapsed', selector: '.fine-line', slot: slotOf(el),
+      rect: { x: Math.round(r.left), y: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height) },
+      action: '检查 .fine-line 是否被布局或样式覆盖'
+    });
   });
-  return { orphans: orphans.slice(0, 12), warns: warns.slice(0, 12), collapsed: collapsed.slice(0, 12) };
+  return { orphans, warns, collapsed };
 })()`;
+
+function formatTextIssue(x) {
+  const where = x.slot || x.layer || x.class || '?';
+  const lines = x.lines.map((l) => l.text).join(' / ');
+  return `${x.type === 'title-orphan' ? '标题' : '正文'}末行孤字「${x.last}」 [${where}] "${x.text}"；分行：${lines}；建议：${x.action}`;
+}
+
+function formatCollapsed(x) {
+  const r = x.rect;
+  return `元素塌陷 ${x.selector}${x.slot ? ` [${x.slot}]` : ''} @${r.x},${r.y} ${r.width}×${r.height}；建议：${x.action}`;
+}
 
 // ---------- 截图 ----------
 const opts = createOptions({ timeout: 60000 });
@@ -1571,9 +1642,9 @@ try {
       const file = path.join(OUT, b.file || `P${b.nn}-${b.name}.html`);
       await withPage(inst, 'file:///' + file.replace(/\\/g, '/'), opts, async (ctx) => {
         const t = await evaluate(ctx.cdp, ctx.sessionId, ORPHAN_AUDIT);
-        for (const x of t.orphans) textFails.push(`P${b.nn} · ${b.name}: ${x}`);
-        for (const x of t.collapsed) textFails.push(`P${b.nn} · ${b.name}: 元素塌陷 ${x}`);
-        for (const x of t.warns) textWarns.push(`P${b.nn} · ${b.name}: ${x}`);
+        for (const x of t.orphans) textFails.push(`P${b.nn} · ${b.name}: ${formatTextIssue(x)}`);
+        for (const x of t.collapsed) textFails.push(`P${b.nn} · ${b.name}: ${formatCollapsed(x)}`);
+        for (const x of t.warns) textWarns.push(`P${b.nn} · ${b.name}: ${formatTextIssue(x)}`);
       });
     }
     if (textWarns.length) console.warn('⚠ 正文末行孤字（人审，不硬拦）:\n  ' + textWarns.join('\n  '));

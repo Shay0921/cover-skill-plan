@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>paper-journal · 母版仓库画廊（templates.html）</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C0562F'/%3E%3Cpath d='M18 16h13c5 0 8 3 8 8v24c-3-4-6-6-11-6H18zm28 0H33c-5 0-8 3-8 8v24c3-4 6-6 11-6h10z' fill='%23FFFDF8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+/* 画廊家具：只服务本文件，不进入母版 section，也不随 render 出页。 */
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;background:var(--paper);}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);}
+a{color:inherit;text-decoration:none;}
+
+.gal-nav{position:sticky;top:0;z-index:100;background:var(--card);border-bottom:1px solid var(--line-strong);}
+.gal-nav-inner{max-width:1200px;margin:0 auto;padding:0 32px;display:flex;gap:4px;align-items:center;height:60px;overflow-x:auto;scrollbar-width:none;}
+.gal-nav-inner::-webkit-scrollbar{display:none;}
+.gal-nav-inner .brand{font-family:var(--serif);font-weight:bold;font-size:18px;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:center;gap:10px;margin-right:14px;white-space:nowrap;}
+.gal-nav-inner .brand::before{content:"";width:22px;height:22px;border-radius:6px;background:var(--accent);flex:none;}
+.gal-nav-inner a{font-family:var(--sans);font-size:12px;font-weight:bold;color:var(--muted);padding:6px 12px;border-radius:6px;letter-spacing:.08em;white-space:nowrap;}
+.gal-nav-inner a:hover{color:var(--ink);background:var(--paper-2);}
+.gal-nav-inner a.active{color:var(--accent);background:var(--paper-2);}
+.gal-nav-inner a span{margin-left:4px;color:var(--muted);}
+
+.gal-top{max-width:1200px;margin:0 auto;padding:72px 32px 48px;}
+.gal-top .tag{font-family:var(--sans);font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.3em;margin-bottom:22px;}
+.gal-top h1{font-family:var(--serif);font-weight:bold;font-size:54px;line-height:1.08;letter-spacing:-.03em;margin-bottom:18px;}
+.gal-top p{font-size:17px;color:var(--muted);max-width:720px;line-height:1.7;}
+
+.gal-board{max-width:1200px;margin:0 auto;padding:0 32px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+.gal-bblock{border:1px solid var(--line-strong);border-radius:14px;background:var(--card);padding:22px 20px;}
+.gal-bblock h4{font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.2em;margin-bottom:14px;}
+.gal-swatches{display:flex;flex-wrap:wrap;gap:8px;}
+.gal-sw{width:44px;}
+.gal-sw i{display:block;height:34px;border-radius:6px;background:var(--c);border:1px solid var(--line-strong);}
+.gal-sw span{display:block;font-family:var(--sans);font-size:8.5px;color:var(--muted);margin-top:4px;text-align:center;letter-spacing:0;}
+.gal-frow{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;}
+.gal-frow b{font-size:15px;font-weight:bold;min-width:64px;}
+.gal-frow span{font-family:var(--sans);font-size:10.5px;color:var(--muted);}
+.gal-srow{display:flex;align-items:baseline;gap:10px;margin-bottom:6px;}
+.gal-srow .k{font-family:var(--sans);font-size:12px;font-weight:bold;color:var(--ink);min-width:72px;}
+.gal-srow .v{font-size:12px;color:var(--muted);}
+.gal-board-note{max-width:1200px;margin:0 auto;padding:0 32px 8px;font-size:11.5px;color:var(--muted);line-height:1.6;}
+.gal-board-note b{color:var(--ink);}
+
+.gal-group{max-width:1200px;margin:0 auto;padding:44px 32px 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:stretch;}
+.gal-group-head{grid-column:1/-1;display:flex;align-items:baseline;gap:16px;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:6px;}
+.gal-group-head .num{font-family:var(--sans);font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:.12em;}
+.gal-group-head h2{font-family:var(--serif);font-weight:bold;font-size:28px;letter-spacing:-.02em;}
+.gal-group-head .hint{font-size:13px;color:var(--muted);font-weight:normal;}
+.gal-group-head .count{font-family:var(--sans);font-size:12px;color:var(--muted);font-weight:bold;}
+
+.gal-item{border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:var(--card);transition:transform .2s,box-shadow .2s,border-color .2s;}
+.gal-item:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(23,21,18,.10);border-color:var(--accent);}
+.gal-thumb{aspect-ratio:3/4;background:var(--paper-2);border-bottom:1px solid var(--line-strong);overflow:hidden;position:relative;}
+.gal-thumb__fit{width:1080px;transform-origin:top left;}
+.gal-item section{box-shadow:0 18px 50px rgba(23,21,18,.14);}
+.gal-card-head{margin:12px 14px 16px;border:1px solid var(--line-strong);border-left:4px solid var(--accent);border-radius:8px;background:var(--paper);padding:12px 16px;}
+.gal-card-head .gc-id{font-family:var(--sans);font-size:10.5px;color:var(--accent);font-weight:bold;letter-spacing:.1em;}
+.gal-card-head .gc-title{font-family:var(--serif);font-weight:bold;font-size:16px;margin:2px 0 4px;}
+.gal-card-head .gc-line{font-family:var(--sans);font-size:11px;color:var(--ink);line-height:1.7;}
+
+.gal-foot{max-width:1200px;margin:40px auto 0;padding:28px 32px 48px;border-top:1px solid var(--line-strong);display:flex;justify-content:space-between;align-items:center;font-family:var(--sans);font-size:11px;color:var(--muted);letter-spacing:.1em;}
+
+@media(max-width:900px){
+  .gal-group{grid-template-columns:repeat(2,1fr);}
+  .gal-board{grid-template-columns:repeat(2,1fr);}
+  .gal-top h1{font-size:38px;}
+}
+</style>
+</head>
+<body>
+  <nav class="gal-nav"><div class="gal-nav-inner">
+    <span class="brand">paper-journal</span>
+    <a href="#g-cover">封面<span></span></a>
+    <a href="#g-steps">步骤<span></span></a>
+    <a href="#g-lists">清单<span></span></a>
+    <a href="#g-compare">对比<span></span></a>
+    <a href="#g-demo">演示<span></span></a>
+    <a href="#g-data">数据<span></span></a>
+    <a href="#g-convert">转化<span></span></a>
+    <a href="#g-ending">结尾<span></span></a>
+    <a href="#g-content">内容<span></span></a>
+  </div></nav>
+
+  <div class="gal-top">
+    <div class="tag">PAPER-JOURNAL · MASTER REPOSITORY</div>
+    <h1>暖纸陶土志 · 母版仓库画廊</h1>
+    <p>本文件即母版仓库：顶部为风格看板，下方按九组语义以三列卡片排布 <span class="gal-num"></span> 张母版。每张卡上半是 1080×1440 实景缩放预览，下半是说明头；改母版直接改对应 section，主题样式只改 style.css。</p>
+  </div>
+
+  <div class="gal-board" id="board">
+    <div class="gal-bblock">
+      <h4>COLOR · 色板</h4>
+      <div class="gal-swatches">
+        <span class="gal-sw" style="--c:#F6EFE3"><i></i><span>暖纸</span></span>
+        <span class="gal-sw" style="--c:#EFE6D4"><i></i><span>浅纸层</span></span>
+        <span class="gal-sw" style="--c:#171512"><i></i><span>墨色</span></span>
+        <span class="gal-sw" style="--c:#756C5F"><i></i><span>次文字</span></span>
+        <span class="gal-sw" style="--c:#C0562F"><i></i><span>陶土红</span></span>
+        <span class="gal-sw" style="--c:#FFFDF8"><i></i><span>卡片</span></span>
+        <span class="gal-sw" style="--c:#26211C"><i></i><span>深卡</span></span>
+        <span class="gal-sw" style="--c:#0E0D0C"><i></i><span>深底</span></span>
+      </div>
+    </div>
+    <div class="gal-bblock">
+      <h4>TYPE · 字体</h4>
+      <div class="gal-frow"><b style="font-family:var(--serif)">引语 Aa</b><span>本机宋体 · 引语、数字与印章</span></div>
+      <div class="gal-frow"><span style="font-family:var(--sans)">正文 Aa</span><span>苹方 / 雅黑 · 标题与正文</span></div>
+    </div>
+    <div class="gal-bblock">
+      <h4>CANVAS · 画布规格</h4>
+      <div class="gal-srow"><span class="k">1080×1440</span><span class="v">3:4 竖版 · 固定画布</span></div>
+      <div class="gal-srow"><span class="k">安全边距</span><span class="v">6.6cqw</span></div>
+      <div class="gal-srow"><span class="k">主标题</span><span class="v">8cqw / 1.18</span></div>
+      <div class="gal-srow"><span class="k">深底</span><span class="v">N34 / N39</span></div>
+    </div>
+  </div>
+
+  <div class="gal-board-note">卡内 <b>{{占位符}}</b> 与占位图为模板态——真实内容由 render 按 plan.json 注入；画廊外壳、说明头卡与缩放逻辑不进交付页。精确槽位、repeat 区间与字数限制只读母版说明头。</div>
+
+  <main id="gal-masters">
+
+  <div class="gal-group" id="g-cover">
+
+    <div class="gal-group-head"><span class="num">G01</span><h2>封面</h2><span class="hint">开篇首选池 · 主张、阅读入口与首屏证据</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n01">
+
+<!-- ============ N01 · 要点与手机封面 ============
+     用途：让读者先读要点，再核对豆仓原图。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / items（mark/t/d） / page-no
+     限制：kicker≤19字；title≤21字；sub≤49字；mark≤5字；t≤11字；d≤25字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N01-cover-standard">
+<div class="artwork-page n01 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center stagger"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region justify-center grow"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n02">
+
+<!-- ============ N02 · 清单与双局部图 ============
+     用途：用阅读清单说明材料使用边界，并保留局部证据。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / overview-crop-evidence / overview-crop-evidence-image / overview-crop-evidence-caption / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤19字；title≤21字；sub≤49字；overview-crop-evidence-caption≤18字；detail-crop-evidence-caption≤20字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：局部横图 4:3 contain ×1；局部横图 4:3 contain ×1
+-->
+<section data-layout="N02-checklist-duo-shots">
+<div class="artwork-page n02 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center tight"><!-- repeat ×1-4: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-3: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div></div><div class="region grow"><div class="flow-grid grow g1c2r"><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="overview-crop-evidence" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="overview-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="overview-crop-evidence-caption" data-type="text">{{overview-crop-evidence-caption}}</figcaption></figure><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="detail-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n03">
+
+<!-- ============ N03 · 纯文字阅读封面 ============
+     用途：不用图片也能说明这组材料应该如何阅读。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / reading-prose / items（t/d） / page-no
+     限制：kicker≤19字；title≤21字；sub≤49字；reading-prose≤97字；t≤11字；d≤25字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N03-text-reading-cover">
+<div class="artwork-page n03 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center tight"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><div class="frow component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="d" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></div></div><div class="region justify-center"><p class="text-block component" data-editable="text" data-label="正文" data-layer="reading-prose" data-type="text">{{reading-prose}}</p></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n04">
+
+<!-- ============ N04 · 双手机封面 ============
+     用途：展示两张独立原图，不把并列误写成操作流程。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / overview-evidence / overview-evidence-image / detail-evidence / detail-evidence-image / pair-context / page-no
+     限制：kicker≤19字；title≤21字；sub≤49字；pair-context≤53字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1；手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N04-dual-phone-cover">
+<div class="artwork-page n04 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="detail-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="detail-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="pair-context" data-type="text">{{pair-context}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n22">
+
+<!-- ============ N22 · 长标题自然折行 ============
+     用途：完整保留长标题中的对象、条件和动作，不强行单行。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / long-title-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / page-no
+     限制：title≤59字；sub≤49字；long-title-explanation≤81字；detail-crop-evidence-caption≤20字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 contain ×1
+-->
+<section data-layout="N22-long-title-shot">
+<div class="artwork-page n22 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center"><p class="text-block component" data-editable="text" data-label="正文" data-layer="long-title-explanation" data-type="text">{{long-title-explanation}}</p></div><div class="region grow justify-center"><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="detail-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n26">
+
+<!-- ============ N26 · 出血手机封面 ============
+     用途：把要点留在左侧，右侧一只大手机按封面出血标准出到画布之外。
+     适合：开篇主张、阅读入口与首屏证据
+     不适合：没有明确主题句或需要连续论证的内容
+     可以变：标题、副题、清单与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / item / detail-evidence / detail-evidence-image / items（mark/t/d） / page-no
+     限制：kicker≤19字；title≤19字；mark≤5字；t≤11字；d≤33字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N26-cover-bleed-phone">
+<div class="artwork-page n26 has-issue" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center stagger"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region cover-bleed"><div class="phone component ph-img" data-bleed="" data-fit="cover" data-label="手机画面" data-layer="detail-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="detail-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-steps">
+
+    <div class="gal-group-head"><span class="num">G02</span><h2>步骤</h2><span class="hint">有先后关系的整理过程</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n09">
+
+<!-- ============ N09 · 四步时间线 ============
+     用途：交代本实验从观察素材到检查交付的整理过程。
+     适合：有先后关系的整理步骤或工作流
+     不适合：步骤数不是四项或步骤之间无顺序关系
+     可以变：步骤标题、编号、说明与旁注在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / step / shelf-evidence / shelf-evidence-image / not-a-product-guide / not-a-product-guide-title / not-a-product-guide-detail / steps（num/t/d） / page-no
+     限制：kicker≤11字；title≤19字；sub≤53字；not-a-product-guide-title≤15字；not-a-product-guide-detail≤49字；num≤5字；t≤11字；d≤41字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N09-timeline-phone">
+<div class="artwork-page n09" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region grow timeline"><!-- repeat ×4-4: 四步时间线克隆；顺序构成阅读方向 --><div class="step component" data-label="步骤" data-layer="step" data-repeat="steps" data-type="group"><span class="num" data-label="编号" data-layer="step-num" data-type="text">{{num}}</span><div><h2 class="t" data-label="标题" data-layer="step-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="step-d" data-type="text">{{d}}</p></div></div></div><div class="region grow justify-center w12"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="shelf-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="shelf-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div><aside class="mn component" data-label="旁注" data-layer="not-a-product-guide" data-type="group"><h2 class="t" data-editable="text" data-label="文字" data-layer="not-a-product-guide-title" data-type="text">{{not-a-product-guide-title}}</h2><p class="d" data-editable="text" data-label="文字" data-layer="not-a-product-guide-detail" data-type="text">{{not-a-product-guide-detail}}</p></aside></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">步</div></div>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-lists">
+
+    <div class="gal-group-head"><span class="num">G03</span><h2>清单</h2><span class="hint">条目、复选状态与阅读边界</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n05">
+
+<!-- ============ N05 · 编号清单配整屏 ============
+     用途：让读者把阅读方法与真实冲煮概览画面对应起来。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / brewlog-evidence / brewlog-evidence-image / items（num/t/d） / page-no
+     限制：kicker≤13字；title≤17字；sub≤49字；num≤5字；t≤11字；d≤25字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N05-numbered-list-phone">
+<div class="artwork-page n05" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center tight"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><div class="frow component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><span class="cno" data-label="编号" data-layer="item-num" data-type="text">{{num}}</span><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="d" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></div></div><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="brewlog-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="brewlog-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n07">
+
+<!-- ============ N07 · 复选清单与边界卡 ============
+     用途：说明应如何理解原图、来源和复选状态。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / check-state-explanation / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤17字；sub≤45字；check-state-explanation≤51字；scope-supplement-mark≤5字；scope-supplement-title≤11字；scope-supplement-detail≤33字；t≤11字；d≤35字；t≤11字；d≤33字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N07-checklist-boundary">
+<div class="artwork-page n07" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×1-4: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-3: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div><p class="text-block component" data-editable="text" data-label="正文" data-layer="check-state-explanation" data-type="text">{{check-state-explanation}}</p></div><div class="region"><article class="fcard component" data-label="要点卡" data-layer="scope-supplement" data-type="group"><p class="ic" data-editable="text" data-label="序字" data-layer="scope-supplement-mark" data-type="text">{{scope-supplement-mark}}</p><div><p class="t" data-editable="text" data-label="文字" data-layer="scope-supplement-title" data-type="text">{{scope-supplement-title}}</p><p class="s" data-editable="text" data-label="文字" data-layer="scope-supplement-detail" data-type="text">{{scope-supplement-detail}}</p></div></article></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n14">
+
+<!-- ============ N14 · 清单配整屏手机 ============
+     用途：左栏逐条说明阅读边界，右栏保留一整屏豆仓画面。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / overview-evidence / overview-evidence-image / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤35字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     hl：无
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N14-checklist-phone">
+<div class="artwork-page n14" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center tight"><!-- repeat ×1-4: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-3: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div></div><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n16">
+
+<!-- ============ N16 · 满栏列表 ============
+     用途：用同一组提示比较清单的连续阅读方式。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / items（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；t≤11字；d≤33字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N16-full-list">
+<div class="artwork-page n16" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center tight"><!-- repeat ×3-6: 条目克隆；条数变化时布局自适应 --><div class="frow component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="d" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n17">
+
+<!-- ============ N17 · 列表加末项卡 ============
+     用途：突出同一份清单中的补充边界，不删改内容。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / items（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；scope-supplement-mark≤5字；scope-supplement-title≤11字；scope-supplement-detail≤33字；t≤11字；d≤25字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N17-list-tail-card">
+<div class="artwork-page n17" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-col tight"><!-- repeat ×3-5: 条目克隆；条数变化时布局自适应 --><div class="frow component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="d" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></div></div><article class="fcard component" data-label="要点卡" data-layer="scope-supplement" data-type="group"><p class="ic" data-editable="text" data-label="序字" data-layer="scope-supplement-mark" data-type="text">{{scope-supplement-mark}}</p><div><p class="t" data-editable="text" data-label="文字" data-layer="scope-supplement-title" data-type="text">{{scope-supplement-title}}</p><p class="s" data-editable="text" data-label="文字" data-layer="scope-supplement-detail" data-type="text">{{scope-supplement-detail}}</p></div></article></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n18">
+
+<!-- ============ N18 · 满栏复选清单 ============
+     用途：让完整的阅读清单以复选条目连续呈现。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；t≤11字；d≤35字；t≤13字；d≤33字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N18-full-checklist">
+<div class="artwork-page n18" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center tight"><!-- repeat ×1-5: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-3: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n19">
+
+<!-- ============ N19 · 复选加末项卡 ============
+     用途：把同一清单末项作为补充提醒而非删去。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / avoid-promises / avoid-promises-mark / avoid-promises-title / avoid-promises-detail / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；avoid-promises-mark≤5字；avoid-promises-title≤11字；avoid-promises-detail≤33字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N19-checklist-tail-card">
+<div class="artwork-page n19" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-col tight"><!-- repeat ×1-5: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-3: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div></div><article class="fcard component" data-label="要点卡" data-layer="avoid-promises" data-type="group"><p class="ic" data-editable="text" data-label="序字" data-layer="avoid-promises-mark" data-type="text">{{avoid-promises-mark}}</p><div><p class="t" data-editable="text" data-label="文字" data-layer="avoid-promises-title" data-type="text">{{avoid-promises-title}}</p><p class="s" data-editable="text" data-label="文字" data-layer="avoid-promises-detail" data-type="text">{{avoid-promises-detail}}</p></div></article></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n29">
+
+<!-- ============ N29 · 六条复选清单 ============
+     用途：同一份材料可以按实际需要放成六条，不套固定条数。
+     适合：逐条阅读的要点、边界或复选清单
+     不适合：需要长段论证或图像本身是主角的内容
+     可以变：清单条数与末项组件按 repeat 区间变化
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤15字；sub≤45字；t≤13字；d≤41字；t≤17字；d≤39字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N29-long-checklist">
+<div class="artwork-page n29" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center tight"><!-- repeat ×1-6: 条目克隆；条数变化时布局自适应 --><div class="ck done component" data-label="已完成项" data-layer="done-check" data-repeat="done-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="done-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="done-check-d" data-type="text">{{d}}</p></div></div><!-- repeat ×1-4: 条目克隆；条数变化时布局自适应 --><div class="ck component" data-label="未完成项" data-layer="open-check" data-repeat="open-checks" data-type="group"><span class="box decoration"></span><div><p class="t" data-label="标题" data-layer="open-check-t" data-type="text">{{t}}</p><p class="n" data-label="说明" data-layer="open-check-d" data-type="text">{{d}}</p></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-compare">
+
+    <div class="gal-group-head"><span class="num">G04</span><h2>对比</h2><span class="hint">前后差异、窗口与同图对照</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n12">
+
+<!-- ============ N12 · 横排双对比 ============
+     用途：把整列与补充卡的表达差异讲清，不下效果结论。
+     适合：两种表达、两种窗口或两组前后选择
+     不适合：只是并列陈列、没有对照关系的内容
+     可以变：对比块文案与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-boundary / page-no
+     限制：kicker≤11字；title≤19字；sub≤49字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-boundary≤43字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N12-side-by-side-compare">
+<div class="artwork-page n12" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-row"><div class="ba before component" data-label="对比块" data-layer="list-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="list-choice-heading" data-type="text">{{list-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="list-choice-purpose" data-type="text">{{list-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-reading" data-type="text">{{list-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-boundary" data-type="text">{{list-choice-boundary}}</li></ul></div><div class="ba after component" data-label="对比块" data-layer="card-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="card-choice-heading" data-type="text">{{card-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="card-choice-purpose" data-type="text">{{card-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-reading" data-type="text">{{card-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-boundary" data-type="text">{{card-choice-boundary}}</li></ul></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="comparison-boundary" data-type="text">{{comparison-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n37">
+
+<!-- ============ N37 · 四宫格前后对比 ============
+     用途：同一页放两组前后选择，对比块跟着材料增加。
+     适合：两种表达、两种窗口或两组前后选择
+     不适合：只是并列陈列、没有对照关系的内容
+     可以变：对比块文案与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / carrier-choice / carrier-choice-heading / carrier-choice-purpose / carrier-choice-reading / carrier-choice-boundary / window-choice / window-choice-heading / window-choice-purpose / window-choice-reading / window-choice-boundary / plain-choice / plain-choice-heading / plain-choice-purpose / plain-choice-reading / plain-choice-boundary / card2-choice / card2-choice-heading / card2-choice-purpose / card2-choice-reading / card2-choice-boundary / compare-count-boundary / page-no
+     限制：kicker≤11字；title≤21字；sub≤41字；carrier-choice-heading≤13字；carrier-choice-purpose≤28字；carrier-choice-reading≤31字；carrier-choice-boundary≤25字；window-choice-heading≤13字；window-choice-purpose≤29字；window-choice-reading≤37字；window-choice-boundary≤29字；plain-choice-heading≤11字；plain-choice-purpose≤29字；plain-choice-reading≤25字；plain-choice-boundary≤27字；card2-choice-heading≤19字；card2-choice-purpose≤35字；card2-choice-reading≤27字；card2-choice-boundary≤27字；compare-count-boundary≤47字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N37-four-block-compare">
+<div class="artwork-page n37" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-grid"><div class="ba before component" data-label="对比块" data-layer="carrier-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="carrier-choice-heading" data-type="text">{{carrier-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="carrier-choice-purpose" data-type="text">{{carrier-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="carrier-choice-reading" data-type="text">{{carrier-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="carrier-choice-boundary" data-type="text">{{carrier-choice-boundary}}</li></ul></div><div class="ba after component" data-label="对比块" data-layer="window-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="window-choice-heading" data-type="text">{{window-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="window-choice-purpose" data-type="text">{{window-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="window-choice-reading" data-type="text">{{window-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="window-choice-boundary" data-type="text">{{window-choice-boundary}}</li></ul></div><div class="ba before component" data-label="对比块" data-layer="plain-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="plain-choice-heading" data-type="text">{{plain-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="plain-choice-purpose" data-type="text">{{plain-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="plain-choice-reading" data-type="text">{{plain-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="plain-choice-boundary" data-type="text">{{plain-choice-boundary}}</li></ul></div><div class="ba after component" data-label="对比块" data-layer="card2-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="card2-choice-heading" data-type="text">{{card2-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="card2-choice-purpose" data-type="text">{{card2-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="card2-choice-reading" data-type="text">{{card2-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="card2-choice-boundary" data-type="text">{{card2-choice-boundary}}</li></ul></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="compare-count-boundary" data-type="text">{{compare-count-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n38">
+
+<!-- ============ N38 · 竖排骑缝对比 ============
+     用途：把第 12 页的同一组选择竖着排，中间用骑缝标记分开。
+     适合：两种表达、两种窗口或两组前后选择
+     不适合：只是并列陈列、没有对照关系的内容
+     可以变：对比块文案与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
+     限制：kicker≤11字；title≤19字；sub≤65字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-closing≤35字；issue≤20字
+     hl：title 内 0-1 处；comparison-closing 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N38-vertical-vs">
+<div class="artwork-page n38" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap16"><div class="ba before component" data-label="对比块" data-layer="list-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="list-choice-heading" data-type="text">{{list-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="list-choice-purpose" data-type="text">{{list-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-reading" data-type="text">{{list-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-boundary" data-type="text">{{list-choice-boundary}}</li></ul></div><span class="vs decoration">VS</span><div class="ba after component" data-label="对比块" data-layer="card-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="card-choice-heading" data-type="text">{{card-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="card-choice-purpose" data-type="text">{{card-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-reading" data-type="text">{{card-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-boundary" data-type="text">{{card-choice-boundary}}</li></ul></div></div><div class="region"><p class="serif component" data-editable="text" data-label="金句" data-layer="comparison-closing" data-type="text">{{comparison-closing}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n39">
+
+<!-- ============ N39 · 深色竖排对比 ============
+     用途：把第 38 页那一组竖排对比换成深色配色，内容与排法都不动。
+     适合：两种表达、两种窗口或两组前后选择
+     不适合：只是并列陈列、没有对照关系的内容
+     可以变：对比块文案与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
+     限制：kicker≤11字；title≤25字；sub≤71字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-closing≤35字；issue≤20字
+     hl：title 内 0-1 处；comparison-closing 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N39-vertical-vs-dark">
+<div class="artwork-page n39 dark" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap16"><div class="ba before component" data-label="对比块" data-layer="list-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="list-choice-heading" data-type="text">{{list-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="list-choice-purpose" data-type="text">{{list-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-reading" data-type="text">{{list-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="list-choice-boundary" data-type="text">{{list-choice-boundary}}</li></ul></div><span class="vs decoration">VS</span><div class="ba after component" data-label="对比块" data-layer="card-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="card-choice-heading" data-type="text">{{card-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="card-choice-purpose" data-type="text">{{card-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-reading" data-type="text">{{card-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="card-choice-boundary" data-type="text">{{card-choice-boundary}}</li></ul></div></div><div class="region"><p class="serif component" data-editable="text" data-label="金句" data-layer="comparison-closing" data-type="text">{{comparison-closing}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n40">
+
+<!-- ============ N40 · 同图双窗口对照 ============
+     用途：用同一张局部图的两种窗口，把对比的差异交给画面本身证明。
+     适合：两种表达、两种窗口或两组前后选择
+     不适合：只是并列陈列、没有对照关系的内容
+     可以变：对比块文案与同比例截图在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / nat-window / nat-window-image / nat-window-caption / nat-choice / nat-choice-heading / nat-choice-purpose / nat-choice-reading / nat-choice-boundary / cut-window / cut-window-image / cut-window-caption / cut-choice / cut-choice-heading / cut-choice-purpose / cut-choice-reading / cut-choice-boundary / compare-window-boundary / page-no
+     限制：kicker≤11字；title≤25字；sub≤67字；nat-window-caption≤20字；nat-choice-heading≤15字；nat-choice-purpose≤47字；nat-choice-reading≤33字；nat-choice-boundary≤33字；cut-window-caption≤20字；cut-choice-heading≤15字；cut-choice-purpose≤43字；cut-choice-reading≤31字；cut-choice-boundary≤31字；compare-window-boundary≤53字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：方形窗口 1:1 contain ×1；方形窗口 1:1 cover ×1
+-->
+<section data-layout="N40-shot-window-compare">
+<div class="artwork-page n40" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-grid"><div class="flow-col"><figure class="shot sq component ph-img" data-fit="contain" data-label="截图窗" data-layer="nat-window" data-type="group"><img alt="" data-label="截图" data-layer="nat-window-image" data-ratio="1:1" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="nat-window-caption" data-type="text">{{nat-window-caption}}</figcaption></figure><div class="ba before component" data-label="对比块" data-layer="nat-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="nat-choice-heading" data-type="text">{{nat-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="nat-choice-purpose" data-type="text">{{nat-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="nat-choice-reading" data-type="text">{{nat-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="nat-choice-boundary" data-type="text">{{nat-choice-boundary}}</li></ul></div></div><div class="flow-col"><figure class="shot fill sq component ph-img" data-fit="cover" data-label="截图窗" data-layer="cut-window" data-type="group"><img alt="" data-label="截图" data-layer="cut-window-image" data-ratio="1:1" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="cut-window-caption" data-type="text">{{cut-window-caption}}</figcaption></figure><div class="ba after component" data-label="对比块" data-layer="cut-choice" data-type="group"><h2 class="bt" data-editable="text" data-label="对比标题" data-layer="cut-choice-heading" data-type="text">{{cut-choice-heading}}</h2><ul><li data-editable="text" data-label="文字" data-layer="cut-choice-purpose" data-type="text">{{cut-choice-purpose}}</li><li data-editable="text" data-label="文字" data-layer="cut-choice-reading" data-type="text">{{cut-choice-reading}}</li><li data-editable="text" data-label="文字" data-layer="cut-choice-boundary" data-type="text">{{cut-choice-boundary}}</li></ul></div></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="compare-window-boundary" data-type="text">{{compare-window-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-demo">
+
+    <div class="gal-group-head"><span class="num">G05</span><h2>演示</h2><span class="hint">截图、手机界面与旁注证据</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n08">
+
+<!-- ============ N08 · 旁注与详情证据 ============
+     用途：解释豆名与风味标签的可见关系及品鉴边界。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / flavor-detail / flavor-detail-claim / flavor-detail-source / flavor-detail-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / observation-boundary / notes（t/d） / page-no
+     限制：kicker≤11字；title≤21字；sub≤55字；flavor-detail-claim≤37字；flavor-detail-source≤35字；flavor-detail-explanation≤57字；detail-crop-evidence-caption≤20字；observation-boundary≤39字；t≤15字；d≤47字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：局部横图 4:3 contain ×1
+-->
+<section data-layout="N08-annotated-detail">
+<div class="artwork-page n08" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center w08 gap5"><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><aside class="mn component" data-label="旁注" data-layer="note" data-repeat="notes" data-type="group"><h2 class="t" data-label="标题" data-layer="note-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="note-d" data-type="text">{{d}}</p></aside></div><div class="region grow w12"><article class="dcard component" data-label="详情卡" data-layer="flavor-detail" data-type="group"><p class="q" data-editable="text" data-label="引文" data-layer="flavor-detail-claim" data-type="text">{{flavor-detail-claim}}</p><p class="src" data-editable="text" data-label="来源" data-layer="flavor-detail-source" data-type="text">{{flavor-detail-source}}</p><p class="note" data-editable="text" data-label="注解" data-layer="flavor-detail-explanation" data-type="text">{{flavor-detail-explanation}}</p></article><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" data-label="截图" data-layer="detail-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="observation-boundary" data-type="text">{{observation-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n23">
+
+<!-- ============ N23 · 单屏手机主角 ============
+     用途：整屏竖向素材交给带壳载体，不再拉出横向空窗。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / detail-evidence / detail-evidence-image / portrait-explanation / page-no
+     限制：kicker≤11字；title≤31字；sub≤49字；portrait-explanation≤59字；issue≤20字
+     hl：无
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N23-single-phone-hero">
+<div class="artwork-page n23" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow"><div class="flow-col grow align-center justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="detail-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="detail-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="portrait-explanation" data-type="text">{{portrait-explanation}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n24">
+
+<!-- ============ N24 · 双图横排 ============
+     用途：并排观察同一对局部素材的可见范围。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
+     限制：kicker≤11字；title≤25字；sub≤43字；cap≤20字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 contain ×2（随克隆追加后缀）
+-->
+<section data-layout="N24-duo-shots-row">
+<div class="artwork-page n24" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow"><div class="flow-grid grow g2c"><!-- repeat ×2-2: 双图横排克隆；图槽键 shot-img 随克隆加 -2 后缀 --><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n25">
+
+<!-- ============ N25 · 双图纵排 ============
+     用途：上下观察同一对局部素材的可见范围。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
+     限制：kicker≤11字；title≤25字；sub≤43字；cap≤20字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 contain ×2（随克隆追加后缀）
+-->
+<section data-layout="N25-duo-shots-col">
+<div class="artwork-page n25" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow"><div class="flow-grid grow g1c2r"><!-- repeat ×2-2: 双图纵排克隆；图槽键 shot-img 随克隆加 -2 后缀 --><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n27">
+
+<!-- ============ N27 · 出血四格截图墙 ============
+     用途：同一批局部图改用铺满窗口，检查裁切后的可读范围。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / fill-boundary / shots（cap） / page-no
+     限制：kicker≤11字；title≤23字；sub≤47字；fill-boundary≤51字；cap≤20字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：局部横图 4:3 cover ×4（随克隆追加后缀）
+-->
+<section data-layout="N27-quad-fill-bleed">
+<div class="artwork-page n27" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow bleed-x"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格出血截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="fill-boundary" data-type="text">{{fill-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n28">
+
+<!-- ============ N28 · 引线旁注配手机 ============
+     用途：在非封面页也让整屏画面站满右栏，左侧只放旁注。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / shelf-evidence / shelf-evidence-image / notes（t/d） / page-no
+     限制：kicker≤11字；title≤15字；sub≤35字；t≤15字；d≤47字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N28-lead-notes-phone">
+<div class="artwork-page n28" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center w09 gap4"><!-- repeat ×4-4: 条目克隆；条数变化时布局自适应 --><aside class="mn lead component" data-label="旁注" data-layer="note" data-repeat="notes" data-type="group"><h2 class="t" data-label="标题" data-layer="note-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="note-d" data-type="text">{{d}}</p></aside></div><div class="region grow justify-center w11"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="shelf-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="shelf-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n32">
+
+<!-- ============ N32 · 三机标签墙 ============
+     用途：在同一页并排三只整屏画面，每只下方标出界面名。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / phone / phone-img / phone-wall-note / phones（label） / page-no
+     限制：kicker≤11字；title≤15字；sub≤63字；phone-wall-note≤83字；label≤20字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×3（随克隆追加后缀）
+-->
+<section data-layout="N32-phone-trio">
+<div class="artwork-page n32" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow"><div class="flow-grid grow g3c"><!-- repeat ×3-3: 三机克隆；图槽键 phone-img 随克隆加 -2/-3 后缀 --><div class="phone-cell" data-label="手机单元" data-layer="phone" data-repeat="phones" data-type="group"><div class="phone fill-width component ph-img" data-fit="cover"><img alt="" class="phone-shot" data-label="手机截图" data-layer="phone-img" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div><p class="text-block component" data-label="正文" data-layer="phone-label" data-type="text">{{label}}</p></div></div></div><div class="region"><p class="serif component" data-editable="text" data-label="金句" data-layer="phone-wall-note" data-type="text">{{phone-wall-note}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n34">
+
+<!-- ============ N34 · 深色旁注证据 ============
+     用途：结合日历局部证据说明被截去部分不能支撑推断。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / calendar-detail / calendar-detail-claim / calendar-detail-source / calendar-detail-explanation / brewlog-crop-evidence / brewlog-crop-evidence-image / brewlog-crop-evidence-caption / notes（t/d） / page-no
+     限制：kicker≤11字；title≤21字；sub≤45字；calendar-detail-claim≤49字；calendar-detail-source≤33字；calendar-detail-explanation≤57字；brewlog-crop-evidence-caption≤18字；t≤15字；d≤47字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 contain ×1
+-->
+<section data-layout="N34-dark-annotated-detail">
+<div class="artwork-page n34 dark" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center w08 gap5"><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><aside class="mn component" data-label="旁注" data-layer="note" data-repeat="notes" data-type="group"><h2 class="t" data-label="标题" data-layer="note-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="note-d" data-type="text">{{d}}</p></aside></div><div class="region grow w12"><article class="dcard component" data-label="详情卡" data-layer="calendar-detail" data-type="group"><p class="q" data-editable="text" data-label="引文" data-layer="calendar-detail-claim" data-type="text">{{calendar-detail-claim}}</p><p class="src" data-editable="text" data-label="来源" data-layer="calendar-detail-source" data-type="text">{{calendar-detail-source}}</p><p class="note" data-editable="text" data-label="注解" data-layer="calendar-detail-explanation" data-type="text">{{calendar-detail-explanation}}</p></article><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="brewlog-crop-evidence" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="brewlog-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="brewlog-crop-evidence-caption" data-type="text">{{brewlog-crop-evidence-caption}}</figcaption></figure></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n42">
+
+<!-- ============ N42 · 单图出血主角 ============
+     用途：让一张画面自己说话：区域出血让大图左右贴边占满视野，文字只在上下两带点到为止。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / bleed-shot / bleed-shot-image / bleed-shot-caption / bleed-summary / page-no
+     限制：kicker≤19字；title≤25字；sub≤45字；bleed-shot-caption≤20字；bleed-summary≤51字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 cover ×1
+-->
+<section data-layout="N42-hero-image-bleed">
+<div class="artwork-page n42" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow bleed"><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="bleed-shot" data-type="group"><img alt="" data-label="截图" data-layer="bleed-shot-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="bleed-shot-caption" data-type="text">{{bleed-shot-caption}}</figcaption></figure></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="bleed-summary" data-type="text">{{bleed-summary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n43">
+
+<!-- ============ N43 · 双手机标签对照 ============
+     用途：让两只等大的整屏画面并排对照，同一水平线上先看主屏再看辅屏。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / phone / phone-img / duo-phone-note / phones（label） / page-no
+     限制：kicker≤11字；title≤21字；sub≤55字；duo-phone-note≤43字；label≤18字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×2（随克隆追加后缀）
+-->
+<section data-layout="N43-labeled-phone-duo">
+<div class="artwork-page n43" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-row grow align-center justify-center"><!-- repeat ×2-2: 双机克隆；图槽键 phone-img 随克隆加 -2 后缀 --><div class="phone-cell" data-label="手机单元" data-layer="phone" data-repeat="phones" data-type="group"><div class="phone h68 component ph-img" data-fit="cover"><img alt="" class="phone-shot" data-label="手机截图" data-layer="phone-img" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div><p class="text-block component" data-label="正文" data-layer="phone-label" data-type="text">{{label}}</p></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="duo-phone-note" data-type="text">{{duo-phone-note}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n44">
+
+<!-- ============ N44 · 手机与双详情卡 ============
+     用途：整机在左定语境，右侧一张小标题与两张详情卡逐条讲清。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / overview-evidence / overview-evidence-image / sidecard-title / card / sidecard-note / cards（q/src/note） / page-no
+     限制：kicker≤11字；title≤21字；sub≤39字；sidecard-title≤25字；sidecard-note≤57字；q≤23字；src≤27字；note≤51字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N44-phone-detail-cards">
+<div class="artwork-page n44" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region grow justify-center"><div class="phone h75 component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div><div class="region grow justify-center"><p class="text-block component" data-editable="text" data-label="正文" data-layer="sidecard-title" data-type="text">{{sidecard-title}}</p><!-- repeat ×2-2: 条目克隆；条数变化时布局自适应 --><article class="dcard component" data-label="详情卡" data-layer="card" data-repeat="cards" data-type="group"><p class="q" data-label="引文" data-layer="card-q" data-type="text">{{q}}</p><p class="src" data-label="来源" data-layer="card-src" data-type="text">{{src}}</p><p class="note" data-label="注解" data-layer="card-note" data-type="text">{{note}}</p></article></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="sidecard-note" data-type="text">{{sidecard-note}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n45">
+
+<!-- ============ N45 · 居中手机两侧标注 ============
+     用途：让整屏画面居中作锚，两侧标注卡各自指认一个阅读要点。
+     适合：截图、手机界面与旁注共同说明可见内容
+     不适合：无可用画面或需要推断截图外行为的内容
+     可以变：截图、图注与旁注在相同比例和盒型内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / left-card / overview-evidence / overview-evidence-image / right-card / anchor-phone-note / left-items（t/d） / right-items（t/d） / page-no
+     限制：kicker≤11字；title≤23字；anchor-phone-note≤57字；t≤11字；d≤25字；t≤11字；d≤25字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N45-centered-phone-cards">
+<div class="artwork-page n45" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1></div>
+<main class="body"><div class="region grow"><div class="flow-row grow align-center"><div class="flow-col grow justify-center"><!-- repeat ×2-2: 条目克隆；条数变化时布局自适应 --><article class="fcard compact component" data-label="左侧要点卡" data-layer="left-card" data-repeat="left-items" data-type="group"><div><p class="t" data-label="标题" data-layer="left-card-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="left-card-d" data-type="text">{{d}}</p></div></article></div><div class="phone h75 component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div><div class="flow-col grow justify-center"><!-- repeat ×2-2: 条目克隆；条数变化时布局自适应 --><article class="fcard compact component" data-label="右侧要点卡" data-layer="right-card" data-repeat="right-items" data-type="group"><div><p class="t" data-label="标题" data-layer="right-card-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="right-card-d" data-type="text">{{d}}</p></div></article></div></div></div><div class="region"><p class="serif component" data-editable="text" data-label="金句" data-layer="anchor-phone-note" data-type="text">{{anchor-phone-note}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-data">
+
+    <div class="gal-group-head"><span class="num">G06</span><h2>数据</h2><span class="hint">指标、样本柱图与账目</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n10">
+
+<!-- ============ N10 · 数字与柱图口径 ============
+     用途：使合成样本数、单位与图形比例能够逐项核对。
+     适合：有明确来源、单位与口径的合成样本或账目
+     不适合：无来源数字、需要动态柱高或真实经营结论的内容
+     可以变：数值、标签、口径与单位在限额内替换；柱高档固定
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / metric / synthetic-sample-chart / synthetic-chart-title / synthetic-alpha-value / synthetic-beta-value / synthetic-alpha-label / synthetic-beta-label / synthetic-method / test-method-heading / method / synthetic-boundary / metrics（n/t/d） / method（k/v） / page-no
+     限制：kicker≤11字；title≤19字；sub≤58字；synthetic-chart-title≤28字；synthetic-alpha-value≤5字；synthetic-beta-value≤6字；synthetic-alpha-label≤9字；synthetic-beta-label≤9字；test-method-heading≤11字；synthetic-boundary≤51字；n≤6字；t≤9字；d≤34字；k≤8字；v≤17字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N10-metric-bars">
+<div class="artwork-page n10" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region justify-center"><!-- repeat ×2-2: 条目克隆；条数变化时布局自适应 --><div class="ldr component" data-label="指标" data-layer="metric" data-repeat="metrics" data-type="group"><p class="n" data-label="数字" data-layer="metric-n" data-type="text">{{n}}</p><div><h2 class="t" data-label="标题" data-layer="metric-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="metric-d" data-type="text">{{d}}</p></div></div></div><div class="region justify-center"><figure class="bars component" data-label="柱图" data-layer="synthetic-sample-chart" data-type="group"><figcaption class="bl" data-editable="text" data-label="图表标题" data-layer="synthetic-chart-title" data-type="text">{{synthetic-chart-title}}</figcaption><div class="row"><div class="b h50"><span data-editable="text" data-label="文字" data-layer="synthetic-alpha-value" data-type="text">{{synthetic-alpha-value}}</span></div><div class="b hi h100"><span data-editable="text" data-label="文字" data-layer="synthetic-beta-value" data-type="text">{{synthetic-beta-value}}</span></div></div><div class="labs"><span data-editable="text" data-label="文字" data-layer="synthetic-alpha-label" data-type="text">{{synthetic-alpha-label}}</span><span data-editable="text" data-label="文字" data-layer="synthetic-beta-label" data-type="text">{{synthetic-beta-label}}</span></div></figure><div class="darkcard component" data-label="测试口径" data-layer="synthetic-method" data-type="group"><h2 class="h" data-editable="text" data-label="文字" data-layer="test-method-heading" data-type="text">{{test-method-heading}}</h2><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="r" data-label="口径行" data-layer="method" data-repeat="method" data-type="group"><span data-label="文字" data-layer="method-k" data-type="text">{{k}}</span><strong data-label="文字" data-layer="method-v" data-type="text">{{v}}</strong></div></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="synthetic-boundary" data-type="text">{{synthetic-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n30">
+
+<!-- ============ N30 · 四组样本柱图 ============
+     用途：把同一口径扩到四组样本，柱数与标签一起增加。
+     适合：有明确来源、单位与口径的合成样本或账目
+     不适合：无来源数字、需要动态柱高或真实经营结论的内容
+     可以变：数值、标签、口径与单位在限额内替换；柱高档固定
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / four-sample-chart / four-chart-heading / four-value-1 / four-value-2 / four-value-3 / four-value-4 / four-label-1 / four-label-2 / four-label-3 / four-label-4 / synthetic-method / test-method-heading / method / four-scale-note / method（k/v） / page-no
+     限制：kicker≤11字；title≤19字；sub≤43字；four-chart-heading≤32字；four-value-1≤5字；four-value-2≤6字；four-value-3≤5字；four-value-4≤5字；four-label-1≤9字；four-label-2≤9字；four-label-3≤9字；four-label-4≤9字；test-method-heading≤11字；four-scale-note≤55字；k≤8字；v≤17字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N30-four-sample-bars">
+<div class="artwork-page n30" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap34"><figure class="bars component" data-label="柱图" data-layer="four-sample-chart" data-type="group"><figcaption class="bl" data-editable="text" data-label="图表标题" data-layer="four-chart-heading" data-type="text">{{four-chart-heading}}</figcaption><div class="row"><div class="b h50"><span data-editable="text" data-label="文字" data-layer="four-value-1" data-type="text">{{four-value-1}}</span></div><div class="b hi h100"><span data-editable="text" data-label="文字" data-layer="four-value-2" data-type="text">{{four-value-2}}</span></div><div class="b h75"><span data-editable="text" data-label="文字" data-layer="four-value-3" data-type="text">{{four-value-3}}</span></div><div class="b h25"><span data-editable="text" data-label="文字" data-layer="four-value-4" data-type="text">{{four-value-4}}</span></div></div><div class="labs"><span data-editable="text" data-label="文字" data-layer="four-label-1" data-type="text">{{four-label-1}}</span><span data-editable="text" data-label="文字" data-layer="four-label-2" data-type="text">{{four-label-2}}</span><span data-editable="text" data-label="文字" data-layer="four-label-3" data-type="text">{{four-label-3}}</span><span data-editable="text" data-label="文字" data-layer="four-label-4" data-type="text">{{four-label-4}}</span></div></figure><div class="darkcard component" data-label="测试口径" data-layer="synthetic-method" data-type="group"><h2 class="h" data-editable="text" data-label="文字" data-layer="test-method-heading" data-type="text">{{test-method-heading}}</h2><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="r" data-label="口径行" data-layer="method" data-repeat="method" data-type="group"><span data-label="文字" data-layer="method-k" data-type="text">{{k}}</span><strong data-label="文字" data-layer="method-v" data-type="text">{{v}}</strong></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="four-scale-note" data-type="text">{{four-scale-note}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n35">
+
+<!-- ============ N35 · 三数字口径 ============
+     用途：把同一口径的三组合成样本摊开成三个可读的数字。
+     适合：有明确来源、单位与口径的合成样本或账目
+     不适合：无来源数字、需要动态柱高或真实经营结论的内容
+     可以变：数值、标签、口径与单位在限额内替换；柱高档固定
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / metric / trio-card / trio-card-mark / trio-card-title / trio-card-detail / metrics（n/t/d） / page-no
+     限制：kicker≤11字；title≤21字；sub≤43字；trio-card-mark≤5字；trio-card-title≤13字；trio-card-detail≤53字；n≤5字；t≤11字；d≤33字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N35-three-metrics">
+<div class="artwork-page n35" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="ldr component" data-label="指标" data-layer="metric" data-repeat="metrics" data-type="group"><p class="n" data-label="数字" data-layer="metric-n" data-type="text">{{n}}</p><div><h2 class="t" data-label="标题" data-layer="metric-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="metric-d" data-type="text">{{d}}</p></div></div></div><div class="region"><article class="fcard w50 component" data-label="要点卡" data-layer="trio-card" data-type="group"><p class="ic" data-editable="text" data-label="序字" data-layer="trio-card-mark" data-type="text">{{trio-card-mark}}</p><div><p class="t" data-editable="text" data-label="文字" data-layer="trio-card-title" data-type="text">{{trio-card-title}}</p><p class="s" data-editable="text" data-label="文字" data-layer="trio-card-detail" data-type="text">{{trio-card-detail}}</p></div></article></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">数</div></div>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n41">
+
+<!-- ============ N41 · 四周账本 ============
+     用途：把四周对照实验写成四行账，用行式账目的节奏呈现有来源的数字。
+     适合：有明确来源、单位与口径的合成样本或账目
+     不适合：无来源数字、需要动态柱高或真实经营结论的内容
+     可以变：数值、标签、口径与单位在限额内替换；柱高档固定
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / record / records（k/d/n/u） / page-no
+     限制：kicker≤11字；title≤19字；sub≤41字；k≤11字；d≤37字；n≤6字；u≤17字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N41-four-week-ledger">
+<div class="artwork-page n41" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center tight"><!-- repeat ×4-4: 四周账目克隆；顺序保持时间阅读方向 --><div class="ledger component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="text">{{k}}</span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p><p class="n" data-label="数字" data-layer="record-n" data-type="text">{{n}}</p><small class="u" data-label="单位" data-layer="record-u" data-type="text">{{u}}</small></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n46">
+
+<!-- ============ N46 · 数字画面证据面板 ============
+     用途：让数字与画面并排互证：一张证据卡里，巨号数字钉住口径，画面窗出示实据。
+     适合：有明确来源、单位与口径的合成样本或账目
+     不适合：无来源数字、需要动态柱高或真实经营结论的内容
+     可以变：数值、标签、口径与单位在限额内替换；柱高档固定
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / frame-data / frame-data-value / frame-data-name / frame-data-scope / frame-note-text / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / frame-tags-group / tags（t） / page-no
+     限制：kicker≤11字；title≤23字；sub≤59字；frame-data-value≤6字；frame-data-name≤9字；frame-data-scope≤34字；frame-note-text≤67字；detail-crop-evidence-caption≤20字；t≤13字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：局部横图 4:3 contain ×1
+-->
+<section data-layout="N46-metric-image-panel">
+<div class="artwork-page n46" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center"><div class="flow-row align-center panel inset45"><div class="flow-col grow justify-center w08"><div class="ldr component" data-label="指标" data-layer="frame-data" data-type="group"><p class="n" data-editable="text" data-label="文字" data-layer="frame-data-value" data-type="text">{{frame-data-value}}</p><div><h2 class="t" data-editable="text" data-label="文字" data-layer="frame-data-name" data-type="text">{{frame-data-name}}</h2><p class="d" data-editable="text" data-label="文字" data-layer="frame-data-scope" data-type="text">{{frame-data-scope}}</p></div></div><p class="text-block component" data-editable="text" data-label="正文" data-layer="frame-note-text" data-type="text">{{frame-note-text}}</p></div><div class="flow-col grow justify-center w12"><figure class="shot natural component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" class="ar43" data-label="截图" data-layer="detail-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div></div><div class="region"><div class="pills component" data-label="标签组" data-layer="frame-tags-group" data-type="group"><!-- repeat ×1-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-convert">
+
+    <div class="gal-group-head"><span class="num">G07</span><h2>转化</h2><span class="hint">来源收束与行动提示</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n15">
+
+<!-- ============ N15 · 来源收尾 ============
+     用途：收拢来源、边界与组合原则，给出静态行动提示。
+     适合：收束原则并给出一个静态行动提示
+     不适合：需要按钮交互、承诺效果或虚构优惠的内容
+     可以变：标签、收束记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / experiment-tags / record / next-action / closing-seal / tags（t） / records（k/en/d） / page-no
+     限制：title≤17字；sub≤43字；next-action≤29字；closing-seal≤5字；t≤13字；k≤8字；en≤11字；d≤45字；issue≤20字
+     hl：sub 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N15-closing-records">
+<div class="artwork-page n15" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="experiment-tags" data-type="group"><!-- repeat ×1-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="next-action" data-type="text">{{next-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-seal" data-type="text">{{closing-seal}}</p></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n31">
+
+<!-- ============ N31 · 标签收束页 ============
+     用途：收束页增加标签数量与背景大字，仍不改配方含义。
+     适合：收束原则并给出一个静态行动提示
+     不适合：需要按钮交互、承诺效果或虚构优惠的内容
+     可以变：标签、收束记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / closing-tags-group / record / closing-tags-action / closing-tags-seal / tags（t） / records（k/en/d） / page-no
+     限制：title≤17字；sub≤45字；closing-tags-action≤29字；closing-tags-seal≤5字；t≤13字；k≤8字；en≤11字；d≤45字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N31-tagged-closing">
+<div class="artwork-page n31" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="closing-tags-group" data-type="group"><!-- repeat ×3-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="closing-tags-action" data-type="text">{{closing-tags-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-tags-seal" data-type="text">{{closing-tags-seal}}</p></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost two decoration component">收束</div></div>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-ending">
+
+    <div class="gal-group-head"><span class="num">G08</span><h2>结尾</h2><span class="hint">金句、章节收束与尾页</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n11">
+
+<!-- ============ N11 · 注解金句 ============
+     用途：留下自拟观点，并明确不是用户评价。
+     适合：章节分隔、观点收束或行动入口
+     不适合：需要继续展开的论证内容
+     可以变：金句、出处、记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / experiment-quote / experiment-quote-text / experiment-quote-source / quote-explanation / closing-seal / page-no
+     限制：title≤19字；sub≤45字；experiment-quote-text≤27字；experiment-quote-source≤26字；quote-explanation≤77字；closing-seal≤5字；issue≤20字
+     hl：experiment-quote-text 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N11-annotated-quote">
+<div class="artwork-page n11" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap5"><blockquote class="quote hero component" data-label="金句" data-layer="experiment-quote" data-type="group"><p class="serif" data-editable="text" data-label="金句" data-layer="experiment-quote-text" data-type="text">{{experiment-quote-text}}</p><p class="source" data-editable="text" data-label="出处" data-layer="experiment-quote-source" data-type="text">{{experiment-quote-source}}</p></blockquote><p class="text-block component" data-editable="text" data-label="正文" data-layer="quote-explanation" data-type="text">{{quote-explanation}}</p></div><div class="region"><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-seal" data-type="text">{{closing-seal}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">句</div></div>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n33">
+
+<!-- ============ N33 · 章节金句 ============
+     用途：用一页分隔两个章节，只留一句自拟观点与出处。
+     适合：章节分隔、观点收束或行动入口
+     不适合：需要继续展开的论证内容
+     可以变：金句、出处、记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / gold-quote / gold-quote-text / gold-quote-source / gold-quote-credit / page-no
+     限制：title≤19字；gold-quote-text≤31字；gold-quote-source≤26字；gold-quote-credit≤35字；issue≤20字
+     hl：gold-quote-text 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N33-chapter-quote">
+<div class="artwork-page n33" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1></div>
+<main class="body"><div class="region grow justify-center align-center gap4"><blockquote class="quote hero component" data-label="金句" data-layer="gold-quote" data-type="group"><p class="serif" data-editable="text" data-label="金句" data-layer="gold-quote-text" data-type="text">{{gold-quote-text}}</p><span class="rule decoration"></span><p class="source" data-editable="text" data-label="出处" data-layer="gold-quote-source" data-type="text">{{gold-quote-source}}</p><p class="credit" data-editable="text" data-label="出处" data-layer="gold-quote-credit" data-type="text">{{gold-quote-credit}}</p></blockquote></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">章</div></div>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n36">
+
+<!-- ============ N36 · 极简收尾 ============
+     用途：用三条收束记录留下来源、边界与组合，再给出一个行动入口。
+     适合：章节分隔、观点收束或行动入口
+     不适合：需要继续展开的论证内容
+     可以变：金句、出处、记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / record / record-action / records（k/en/d） / page-no
+     限制：title≤21字；sub≤45字；record-action≤29字；k≤8字；en≤11字；d≤45字；issue≤20字
+     hl：无
+     图槽：无
+-->
+<section data-layout="N36-minimal-closing">
+<div class="artwork-page n36" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-action" data-type="text">{{record-action}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">录</div></div>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n47">
+
+<!-- ============ N47 · 金句收束尾页 ============
+     用途：三条收束记录之后，用一句金句和一个行动入口收尾。
+     适合：章节分隔、观点收束或行动入口
+     不适合：需要继续展开的论证内容
+     可以变：金句、出处、记录与行动提示在限额内替换
+     槽位：brand-logo / brand-name / footer-id / issue / title / sub / record / record-closing-quote / record-closing-action / records（k/en/d） / page-no
+     限制：title≤27字；sub≤47字；record-closing-quote≤33字；record-closing-action≤29字；k≤8字；en≤11字；d≤45字；issue≤20字
+     hl：title 内 0-1 处；record-closing-quote 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N47-closing-quote">
+<div class="artwork-page n47" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap22"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div><p class="serif component" data-editable="text" data-label="金句" data-layer="record-closing-quote" data-type="text">{{record-closing-quote}}</p></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-closing-action" data-type="text">{{record-closing-action}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+<div class="overlay"><div class="ghost decoration component">结</div></div>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+  <div class="gal-group" id="g-content">
+
+    <div class="gal-group-head"><span class="num">G09</span><h2>内容</h2><span class="hint">素材墙、问答与结构说明</span><span class="count"></span></div>
+
+    <div class="gal-item" id="n06">
+
+<!-- ============ N06 · 四宫格素材墙 ============
+     用途：对照不同画面的可见区域，不推断功能覆盖率。
+     适合：问答、素材墙或同内容不同排列的结构说明
+     不适合：把版面差异写成产品效果结论的内容
+     可以变：问答、素材与说明在相同结构内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / crop-boundary / shots（cap） / page-no
+     限制：kicker≤11字；title≤17字；sub≤49字；crop-boundary≤49字；cap≤20字；issue≤20字
+     hl：无
+     图槽：局部横图 4:3 contain ×4（随克隆追加后缀）
+-->
+<section data-layout="N06-quad-shot-wall">
+<div class="artwork-page n06" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="crop-boundary" data-type="text">{{crop-boundary}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n13">
+
+<!-- ============ N13 · 三组问答 ============
+     用途：回答截图证据、合成数值与对象身份的实验疑问。
+     适合：问答、素材墙或同内容不同排列的结构说明
+     不适合：把版面差异写成产品效果结论的内容
+     可以变：问答、素材与说明在相同结构内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / faq / faqs（q/a） / page-no
+     限制：kicker≤13字；title≤17字；sub≤49字；q≤31字；a≤72字；issue≤20字
+     hl：title 内 0-1 处
+     图槽：无
+-->
+<section data-layout="N13-faq">
+<div class="artwork-page n13" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><div class="qa component" data-label="问答" data-layer="faq" data-repeat="faqs" data-type="group"><h2 class="question" data-label="问题" data-layer="faq-q" data-type="text">{{q}}</h2><p class="answer" data-label="回答" data-layer="faq-a" data-type="text">{{a}}</p></div></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n20">
+
+<!-- ============ N20 · 错落卡片配手机 ============
+     用途：在错落排列中保留每一条材料提示的身份。
+     适合：问答、素材墙或同内容不同排列的结构说明
+     不适合：把版面差异写成产品效果结论的内容
+     可以变：问答、素材与说明在相同结构内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
+     限制：kicker≤13字；title≤13字；sub≤47字；alignment-explanation≤47字；mark≤5字；t≤11字；d≤33字；issue≤20字
+     hl：无
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N20-stagger-cards-phone">
+<div class="artwork-page n20" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region grow justify-center stagger"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="alignment-explanation" data-type="text">{{alignment-explanation}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+    <div class="gal-item" id="n21">
+
+<!-- ============ N21 · 齐列卡片配手机 ============
+     用途：在齐列排列中保留每一条材料提示的身份。
+     适合：问答、素材墙或同内容不同排列的结构说明
+     不适合：把版面差异写成产品效果结论的内容
+     可以变：问答、素材与说明在相同结构内替换
+     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
+     限制：kicker≤13字；title≤13字；sub≤47字；alignment-explanation≤47字；mark≤5字；t≤11字；d≤33字；issue≤20字
+     hl：无
+     图槽：手机竖图 1280:2769 cover ×1
+-->
+<section data-layout="N21-aligned-cards-phone">
+<div class="artwork-page n21" data-artwork data-size="1080x1440">
+<div class="grain decoration"></div><div class="wash decoration"></div>
+<header class="page-header">
+<div class="brand"><span class="seal" data-editable="text" data-label="品牌标记" data-layer="sys-brand-logo" data-sys="brand-logo" data-type="text">组</span><div><div class="nm" data-editable="text" data-label="品牌名" data-layer="sys-brand-name" data-sys="brand-name" data-type="text">组合实验 LAB</div><div class="tg">受控组件排版试验</div></div></div>
+<div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
+</header>
+<div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
+<main class="body"><div class="flow-row grow"><div class="region grow justify-center"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region grow justify-center"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="overview-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="overview-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="alignment-explanation" data-type="text">{{alignment-explanation}}</p></div></main>
+<footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
+</div>
+</section>
+
+    </div>
+
+  </div>
+
+</main>
+
+  <div class="gal-foot">PAPER-JOURNAL · <span class="gal-num"></span> MASTERS · REPOSITORY = GALLERY = DESIGN BOARD</div>
+
+<script>
+(function () {
+  var esc = function (s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
+  document.querySelectorAll('section[data-layout]').forEach(function (sec) {
+    var node = sec.previousSibling;
+    while (node && node.nodeType !== 8) node = node.previousSibling;
+    if (!node) return;
+    var lines = node.nodeValue.split('\n').map(function (s) { return s.trim(); }).filter(Boolean)
+      .filter(function (l) { return !/^-+$|^=+$/.test(l); });
+    if (!lines.length) return;
+    var head = (lines.shift() || '').replace(/^=+\s*/, '').replace(/\s*=+$/, '').trim();
+    var mm = head.match(/^(\S+)\s*[·—-]?\s*(.*)$/);
+    var card = document.createElement('div');
+    card.className = 'gal-card-head';
+    var html = '<div class="gc-id">' + esc(mm ? mm[1] : '') + '</div><div class="gc-title">' + esc(mm ? mm[2] : head) + '</div>';
+    var SHOW = /^(用途|适合|可以变)[：:]/;
+    html += lines.filter(function (l) { return SHOW.test(l); })
+      .map(function (l) { return '<div class="gc-line">' + esc(l) + '</div>'; }).join('');
+    card.innerHTML = html;
+    sec.parentNode.insertBefore(card, sec);
+  });
+
+  document.querySelectorAll('.gal-group').forEach(function (g) {
+    var c = g.querySelector('.gal-group-head .count');
+    if (c) c.textContent = g.querySelectorAll('section[data-layout]').length + ' 张';
+  });
+  document.querySelectorAll('.gal-nav-inner a[href^="#g-"]').forEach(function (a) {
+    var g = document.querySelector(a.getAttribute('href'));
+    var s = a.querySelector('span');
+    if (g && s) s.textContent = g.querySelectorAll('section[data-layout]').length;
+  });
+  var total = document.querySelectorAll('.artwork-page').length;
+  document.querySelectorAll('.gal-num').forEach(function (el) { el.textContent = total; });
+
+  function shrinkPh() {
+    document.querySelectorAll('section[data-layout] [data-editable]').forEach(function (el) {
+      if (!/^\{\{[\s\S]*\}\}$/.test(el.textContent.trim())) return;
+      var page = el.closest('.artwork-page');
+      if (!page) return;
+      var pr = page.getBoundingClientRect();
+      var er = el.getBoundingClientRect();
+      var sibCount = 0;
+      Array.prototype.forEach.call(el.parentElement.children, function (s) {
+        if (s !== el && s.getBoundingClientRect().width > 1) sibCount++;
+      });
+      var cap = sibCount > 0 ? el.parentElement.clientWidth * 0.55 : pr.width * 0.86;
+      if (er.width > cap) {
+        var fs = parseFloat(getComputedStyle(el).fontSize);
+        el.style.fontSize = Math.max(12, fs * cap / er.width * 0.95) + 'px';
+      }
+    });
+  }
+
+  function buildCards() {
+    var fits = [];
+    var applyScale = function () {
+      fits.forEach(function (p) { p.fit.style.transform = 'scale(' + (p.thumb.clientWidth / 1080) + ')'; });
+    };
+    document.querySelectorAll('.gal-item').forEach(function (item) {
+      var sec = item.querySelector('section[data-layout]');
+      if (!sec || item.querySelector('.gal-thumb')) return;
+      var fit = document.createElement('div');
+      fit.className = 'gal-thumb__fit';
+      sec.parentNode.insertBefore(fit, sec);
+      fit.appendChild(sec);
+      var thumb = document.createElement('div');
+      thumb.className = 'gal-thumb';
+      var head = item.querySelector('.gal-card-head');
+      if (head) item.insertBefore(thumb, head); else item.insertBefore(thumb, item.firstChild);
+      thumb.appendChild(fit);
+      fits.push({ thumb: thumb, fit: fit });
+    });
+    applyScale();
+    window.addEventListener('resize', applyScale);
+  }
+
+  requestAnimationFrame(function () {
+    shrinkPh();
+    requestAnimationFrame(function () { shrinkPh(); buildCards(); });
+  });
+
+  var links = document.querySelectorAll('.gal-nav-inner a[href^="#g-"]');
+  if (links.length && 'IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) { a.classList.remove('active'); });
+        var link = document.querySelector('.gal-nav-inner a[href="#' + e.target.id + '"]');
+        if (link) link.classList.add('active');
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    document.querySelectorAll('.gal-group').forEach(function (g) { observer.observe(g); });
+  }
+})();
+</script>
+</body>
+</html>
