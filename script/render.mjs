@@ -1498,10 +1498,92 @@ function printFontReport(rep, tag) {
   for (const warn of rep.warnings) console.warn('   ⚠ ' + warn);
 }
 
+// ---------- 全页文本行盒体检（默认开启，截图前）----------
+// 孤字/塌陷是渲染事实，不是 custom 页专属——母版页同样要查。
+// 复用 withPage（已等字体 + 图片解码 + 双 rAF），测的是与截图同帧的布局。
+// 修三处旧缺陷：① 按 top 取真实末行（旧：按字符数取最少行）；② 聚合块级容器时含 span.hl
+//   （旧：跳过内联节点，N40 标注卡整段漏检）；③ 排除页码/期号/品牌等系统短标签。
+// 先审计全部页、不写任何 PNG；硬错集中退出，杜绝「截图后才发现」。
+const ORPHAN_AUDIT = `(() => {
+  const page = document.querySelector('.artwork-page');
+  if (!page) return { orphans: [], warns: [], collapsed: [] };
+  const content = document.querySelector('.content') || page;
+  const isInline = (tag) => ['SPAN','B','STRONG','EM','I','A'].includes(tag);
+  const PUNCT = /[\\s，。、；：！？·—,.!?;:]/;
+  const HAN = /[\\u4e00-\\u9fa5]/;
+  const blocks = new Map();
+  const w = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
+  let n;
+  while ((n = w.nextNode())) {
+    const raw = n.textContent || '';
+    if (!raw.trim()) continue;
+    let el = n.parentElement;
+    if (!el || el.closest('svg')) continue;
+    // 内联富文本（span.hl 等）归到最近的块级宿主，与其兄弟文本合成同一行盒
+    while (el && el !== content && isInline(el.tagName)) el = el.parentElement;
+    if (!el || el === content) continue;
+    const dl = el.getAttribute('data-layer') || '';
+    if (/sys-|brand-|page-no|issue|footer|product-name/.test(dl)) continue;  // 系统短标签
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    if (!blocks.has(el)) blocks.set(el, { lines: new Map(), text: '' });
+    const b = blocks.get(el);
+    b.text += raw.trim();
+    for (let k = 0; k < raw.length; k++) {
+      if (PUNCT.test(raw[k])) continue;
+      const rr = document.createRange(); rr.setStart(n, k); rr.setEnd(n, k + 1);
+      for (const rc of rr.getClientRects()) {
+        if (rc.height < 1 || rc.width < 1) continue;
+        const key = Math.round(rc.top / 4) * 4;
+        const cur = b.lines.get(key) || { chars: 0, last: '' };
+        cur.chars++; cur.last = raw[k]; b.lines.set(key, cur);
+      }
+    }
+  }
+  const orphans = [], warns = [];
+  for (const [el, b] of blocks) {
+    if (b.lines.size < 2) continue;
+    // 按 top 取真实末行（top 最大），不再按字符数取最少行
+    const realLast = [...b.lines.entries()].sort((x, y) => y[0] - x[0])[0][1];
+    if (!realLast || realLast.chars !== 1 || !HAN.test(realLast.last)) continue;
+    const px = parseFloat(getComputedStyle(el).fontSize) || 0;
+    const cls = String(el.className || '').trim().split(/\\s+/)[0] || el.tagName.toLowerCase();
+    const label = cls + ' 末行孤字「' + realLast.last + '」: "' + b.text.slice(0, 24) + '"';
+    if (el.hasAttribute('data-role') || px >= 4 * 10.8) orphans.push(label);
+    else warns.push(label);
+  }
+  const collapsed = [];
+  document.querySelectorAll('.fine-line').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) collapsed.push('.fine-line @' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  return { orphans: orphans.slice(0, 12), warns: warns.slice(0, 12), collapsed: collapsed.slice(0, 12) };
+})()`;
+
 // ---------- 截图 ----------
 const opts = createOptions({ timeout: 60000 });
 const inst = gifInst || await launchBrowser(opts);   // GIF 预转换已启动浏览器时直接复用
 try {
+  // 前置体检：全部页先审计一轮，硬错集中退出（此刻一张 PNG 都未写）。
+  if (!DIAG_ONLY) {
+    const textFails = [], textWarns = [];
+    for (const b of built) {
+      const file = path.join(OUT, b.file || `P${b.nn}-${b.name}.html`);
+      await withPage(inst, 'file:///' + file.replace(/\\/g, '/'), opts, async (ctx) => {
+        const t = await evaluate(ctx.cdp, ctx.sessionId, ORPHAN_AUDIT);
+        for (const x of t.orphans) textFails.push(`P${b.nn} · ${b.name}: ${x}`);
+        for (const x of t.collapsed) textFails.push(`P${b.nn} · ${b.name}: 元素塌陷 ${x}`);
+        for (const x of t.warns) textWarns.push(`P${b.nn} · ${b.name}: ${x}`);
+      });
+    }
+    if (textWarns.length) console.warn('⚠ 正文末行孤字（人审，不硬拦）:\n  ' + textWarns.join('\n  '));
+    if (textFails.length) {
+      console.error('\n❌ 全页文本行盒体检失败（即停，未写任何 PNG）：');
+      textFails.forEach((x) => console.error('   - ' + x));
+      process.exit(1);
+    }
+    console.log(`✓ 全页文本行盒体检通过（${built.length} 页）`);
+  }
   for (const b of built) {
     const file = path.join(OUT, b.file || `P${b.nn}-${b.name}.html`);
     await withPage(inst, 'file:///' + file.replace(/\\/g, '/'), opts, async (ctx) => {
@@ -1682,53 +1764,10 @@ try {
             }
           }
 
-          // —— 孤字：对每个「块级文本容器」逐字符取行盒，按 top 分组，末行只有 1 个汉字 → 孤字。
-          // 关键：跳过 span.hl / span.hl-line 等内联富文本（它们是句子的片段，单独判必然误报），
-          // 只判直接承载文字的块级元素；标题类 fail、正文类 WARN（中文正文末行单字很常见，不宜硬拦）。
-          const orphans = [];       // 标题类：fail
-          const orphanWarns = [];   // 正文类：WARN
-          const ow = document.createTreeWalker(content || page, NodeFilter.SHOW_TEXT);
-          let on;
-          while ((on = ow.nextNode())) {
-            const raw = on.textContent || '';
-            if (raw.replace(/[\s，。、；：！？·—,.!?;:]/g, '').length < 2) continue;
-            const el = on.parentElement;
-            if (!el) continue;
-            // 内联富文本/行内元素不是独立文本块：其文本属于父块的一行，跳过避免误报
-            const tag = el.tagName.toLowerCase();
-            if (['span', 'b', 'strong', 'em', 'i', 'a'].includes(tag)) continue;
-            if (raw.replace(/[\s，。、；：！？·—,.!?;:]/g, '').length < 4) continue;  // 太短的块不判
-            const lines = new Map();
-            for (let k = 0; k < raw.length; k++) {
-              if (/[\s，。、；：！？·—,.!?;:]/.test(raw[k])) continue;
-              const rr = document.createRange(); rr.setStart(on, k); rr.setEnd(on, k + 1);
-              for (const rc of rr.getClientRects()) {
-                if (rc.height < 1 || rc.width < 1) continue;
-                const key = Math.round(rc.top / 4) * 4;
-                const cur = lines.get(key) || { chars: 0, last: '' };
-                cur.chars++; cur.last = raw[k]; lines.set(key, cur);
-              }
-            }
-            if (lines.size < 2) continue;
-            const last = [...lines.values()].sort((x, y) => y.chars - x.chars).pop();
-            if (last && last.chars === 1 && /[\u4e00-\u9fa5]/.test(last.last)) {
-              const label = (el.className || tag) + ' 末行孤字「' + last.last + '」: "' + raw.trim().slice(0, 30) + '"';
-              // 标题 = 带 data-role 或走大字档（computed fontSize ≥ 4cqw）；其余归正文 WARN
-              const px = parseFloat(getComputedStyle(el).fontSize) || 0;
-              if (el.hasAttribute('data-role') || px >= 4 * 10.8) orphans.push(label);
-              else orphanWarns.push(label);
-            }
-          }
-
-          // —— 塌陷：fine-line 在居中 flex 里会塌成点（宽或高 < 2px 但有内容盒）。
-          const collapsed = [];
-          document.querySelectorAll('.fine-line').forEach((el) => {
-            const r = el.getBoundingClientRect();
-            if (r.width < 2 || r.height < 2) collapsed.push('.fine-line @' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
-          });
+          // 孤字与塌陷已前移到截图前的全页体检（ORPHAN_AUDIT），此处只回传几何/密度/字号/压盖。
 
           return { overflow: page.scrollWidth > page.clientWidth + 2 || page.scrollHeight > page.clientHeight + 2, bad: bad.slice(0, 8), dens,
-                   fontNodes: fontNodes.slice(0, 400), overlaps: overlaps.slice(0, 8), orphans: orphans.slice(0, 8), orphanWarns: orphanWarns.slice(0, 8), collapsed: collapsed.slice(0, 8) };
+                   fontNodes: fontNodes.slice(0, 400), overlaps: overlaps.slice(0, 8) };
         })()`);
         if (geo.overflow || geo.bad.length) {
           console.error(`\n❌ P${b.nn} · 画布越界（即停）：overflow=${geo.overflow}${geo.bad.length ? '；越界元素: ' + geo.bad.join(' | ') : ''}`);
@@ -1748,15 +1787,6 @@ try {
         // 压盖（几何判定）：同级文本块显著互相压盖 → fail；存疑的靠阈值已排除。
         if (geo.overlaps && geo.overlaps.length) {
           console.error(`\n❌ P${b.nn} · 元素压盖（即停）：${geo.overlaps.join(' | ')}`);
-          process.exit(1);
-        }
-        // 正文末行孤字：中文正文里常见，WARN 提示人审（不硬拦，防误杀）。
-        if (geo.orphanWarns && geo.orphanWarns.length)
-          console.warn(`⚠ P${b.nn} 正文末行孤字（人审）: ${geo.orphanWarns.join(' | ')}`);
-        // 标题孤字与塌陷：行盒判定，命中即 fail（用户「禁止排版散乱」的机器化）。
-        const disorder = [...(geo.orphans || []), ...(geo.collapsed || [])];
-        if (disorder.length) {
-          console.error(`\n❌ P${b.nn} · 排版散乱（即停）：${disorder.join(' | ')}`);
           process.exit(1);
         }
         // 密度阈值按「肉眼能看出半页白」定：文本跨高 < 70% 或尾白 > 18% 就是欠填；
