@@ -26,14 +26,18 @@ agent_created: true
 
 ## 先读什么
 
-按步骤读，只读当前这步要用的；别处文档不作为验收依据：
+**只读当前这步要用的，别处文档不作为验收依据。** 全母版快路径（第 23 行）只需下面第 2/3/4/5/7 步那几行；走到哪一步才读哪一行，不预先通读：
 
-- 定主张、承诺、每页主角、钩子 → `references/CONTENT-REFINEMENT.md`（**写 plan 前必做**）；填字段的选词、断行、符号 → `styles/content-rules.md`
-- 定风格 → `styles/style-picker.md`；选母版 → `styles/<风格>/catalog.md`；槽位键与条数 → `styles/<风格>/templates.html`（**条数、字数的唯一来源**）
-- 看图、选槽、裁图 → `references/IMAGE-WORKFLOW.md`
-- 手写页 → `references/IMPROVISATION.md`（补空）、`references/COMPOSED-MODE.md` + `styles/<风格>/components.md`（组合，类名真源仍是 `style.css`）；字号与自绘标定 → `styles/<风格>/design-system.md`
-- 画图形 → 跨风格机制 `references/FIGURE-GUIDE.md`，风格专属标定 `styles/<风格>/design-system.md`「自绘图形」节
-- 机器契约 → `references/CONTRACT.md`；GUI 改字 → `references/EDITOR.md`（本机 pageApp 依赖，非通用）
+| 走到哪步 | 才读 |
+|---|---|
+| 第 2 步 定内容 | `references/CONTENT-REFINEMENT.md`（写 plan 前必做） |
+| 第 3 步 定风格 | `styles/style-picker.md` |
+| 第 4 步 识图 | `references/IMAGE-WORKFLOW.md` |
+| 第 5 步 选母版 | `styles/<风格>/catalog.md`；槽位键与条数 → `templates.html` 说明头（**唯一来源**） |
+| 第 7 步 填字段 | `styles/content-rules.md`（选词/断行/符号） |
+| 只在走手写页时 | 补空 → `references/IMPROVISATION.md`；组合 → `references/COMPOSED-MODE.md` + `styles/<风格>/components.md`（类名真源仍是 `style.css`）、`design-system.md` |
+| 只在画图形时 | `references/FIGURE-GUIDE.md` + `design-system.md`「自绘图形」节 |
+| 只在需要时 | 机器契约 `references/CONTRACT.md`（报错看不懂时）；GUI 改字 `references/EDITOR.md`（本机 pageApp 依赖） |
 
 ## 工作流程
 
@@ -76,10 +80,14 @@ agent_created: true
 
    自由组合按 `COMPOSED-MODE.md` 和 `components.md` 在当前风格里自排，出图过 `--check-geometry` 并逐页目检；有截图走图槽母版，讲结构走图形母版或 `figure.mjs` 出 PNG 落 `figures/`。同一页换两版仍不满意就停下报告。
 
-   整篇定完**立刻落对照表**（会话内、不落盘）：页 / 主角 / 主张 / 候选（≥2，该语义组只此一张写 N/A+理由）/ 横比结论 / 选定 slug / 图→槽 / 上限（条 / 字）——机器能给的抄 layout.mjs 单查输出，不手写不凭记忆；写过的格不重开，除非依据变了（页序主张 / 候选集 / 素材）才重开受影响的行。
+   整篇定完**立刻落对照表**（会话内、不落盘）：页 / 主角 / 主张 / 候选（≥2，该语义组只此一张写 N/A+理由）/ 横比结论 / 选定 slug / 图→槽 / 上限（条 / 字）——机器能给的抄 layout.mjs 单查输出，不手写不凭记忆。每格三态：**已定 / N/A（写理由）/ 待判**；**待判不得带进第 7 步**。写过的格不重开，除非依据变了（页序主张 / 候选集 / 素材）才重开受影响的行。
 6. **定裁切**：槽位随版式在第 5 步定了。按 `IMAGE-WORKFLOW.md` 判断哪些图要裁、只给要裁的写 `crop`；比例差得多时按槽的 `data-ratio` 预裁新素材再引用（原图保留、交付只带被引用的预裁件）。裁切语义与预裁判据见 `CONTRACT.md` §2；裁完仍不合适就换图或换母版，不靠调 `crop` 硬凑。
 7. **写文案 + plan.json**：对照表已在第 5 步末落定，这里按表填文案：上限（条数 / 字数）照单查的说明头写，核对总页数与第 2 步一致——漏图、错槽、临时加页回表改受影响的行，不用等 render。图与槽比例、素材存在性由 `--preflight` 报，不必手核。文案选词/断行/高亮按 `content-rules.md`，条数与字数上限照母版说明头的 repeat 注释和「限制」行。plan 写法见下节，系统槽见下方，其余见 `CONTRACT.md`；手写页不写 `fields`。
-8. **出图与自检交付**：先跑 `--preflight` 改完再出图（它替代试渲染），命令与开关见下节。**custom 页必须带 `--check-geometry`，不能省**。硬错修 plan 重跑；**同一处错修两次还不过就停下**，贴报错和那段 plan 问人，别连着试第五次。WARN 由人判断。出图后按「完成后自检」逐页过，最后按「交付说明」四项汇报。
+8. **出图与自检交付**：先跑 `--preflight` 改完再出图（它替代试渲染），命令与开关见下节。**custom 页必须带 `--check-geometry`，不能省**。硬错修 plan 重跑；**同一处错修两次还不过就停下**，贴报错和那段 plan 问人，别连着试第五次。
+
+   **工作法（防打地鼠）**：文本行盒体检默认开启、截图前集中出清单。首渲一次 → 把**全部页**的 WARN 清单一次读完 → 批量改完 → 复渲一次。**禁止看一页改一页、改一处渲一次**——这是咖啡那次 11 次渲染 / 31 次看图的成因。标题孤字会硬停；正文孤字是 WARN，靠这份清单收口。`preview.png` 只查风格与页序，小字/折行直接看原图。
+
+   出图后按「完成后自检」逐页过，最后按「交付说明」四项汇报。
 
 ## plan.json
 
@@ -110,14 +118,14 @@ node script/render.mjs <任务工作区>/ --preflight                           
 node script/render.mjs <任务工作区>/ --delivery=<工作区绝对路径>/2026-01-01-小标题  # 出 HTML + PNG + assets 并交付
 node script/render.mjs <任务工作区>/ --delivery=<绝对路径> --with-editor  # 追加编辑器材料 fields.json / editor.manifest.json；fields 当前无消费者，见 EDITOR.md
 node script/render.mjs <任务工作区>/ --delivery=<绝对路径> --force       # 复用已存在交付目录（只覆盖白名单文件）
-node script/render.mjs <任务工作区>/ --check-geometry               # 手写页越界扫描 + 组合页硬检（母版页不查）
+node script/render.mjs <任务工作区>/ --check-geometry               # custom 页几何体检（越界/压盖/密度/全量字号）；母版页的孤字体检默认已跑，不靠此开关
 node script/render.mjs <任务工作区>/ --only=01,03                   # 调试：只出指定页到系统临时目录
 node script/render.mjs <任务工作区>/ --only=01 --font-report         # 只读体检：跑完即删
 node script/editor-contract.mjs <交付目录>                          # 只读体检：交付还能不能打包进编辑器（缺 manifest 只告警，不代写）
 node script/editor-prep.mjs <交付目录>                              # 事后补件：plan 已丢时给已有交付补 editor.manifest.json，不重出图
 ```
 
-开关**都要显式传**，没有默认开启的；`--style` 给 figure 必传（图形文件父目录已有 `style.css` 时可省）。**交付目录写绝对路径**：命令都在安装目录下执行，写相对名会落进技能仓库，脚本会拒。`--delivery` 与 plan 的 `delivery` 都给时以命令行为准，都不给则只在系统临时目录出图、不产交付目录。
+以上命令行开关默认都不开、要显式传；**唯一例外是文本行盒体检（截图前默认跑，无开关）**。`--style` 给 figure 必传（图形文件父目录已有 `style.css` 时可省）。**交付目录写绝对路径**：命令都在安装目录下执行，写相对名会落进技能仓库，脚本会拒。`--delivery` 与 plan 的 `delivery` 都给时以命令行为准，都不给则只在系统临时目录出图、不产交付目录。
 
 `--preflight` 与 `--check-geometry` 的查项、阈值、退出码见 `CONTRACT.md`「两层体检」与「整篇版式节奏」。只有两处命令行为需要提前知道：没有 `plan.json` 时 `--preflight` 只验素材格式（识图前批量挑异常格式）；`--only` 刷新 `preview.png` 这类跨页件要完整跑一次。`--font-report` 是换字体/换机器时的诊断。
 

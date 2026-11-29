@@ -124,7 +124,8 @@ node script/render.mjs <任务工作区>/ --check-geometry   # 几何与密度�
 | `<img>` 的 src 缺失、路径越界、文件不存在、扩展名与内容不符、外链、srcset | 查（路径相对 `plan.json` 所在目录） | 查 |
 | 编辑器契约：属性取值域、图层 id 唯一 | 查（`shared/editor.mjs`） | 查（同一份实现） |
 | 图片复制进 `assets/` 并改写 src、系统槽注入 | 不查（不产 HTML） | 查 |
-| 密度 / 压盖 / 孤字 / 主标题字号对位 | 不查（需 computedStyle） | 查 |
+| 密度 / 压盖 / 主标题字号对位 | 不查（需 computedStyle） | 查 |
+| 文本行盒孤字 / 塌陷 | **查**（截图前默认体检，所有页含母版页） | 查（同一份体检） |
 
 所以「静态 0 硬错」只说明 markup 结构合规，出图前仍必须跑一次 `--check-geometry`。
 
