@@ -37,7 +37,8 @@ import url from 'node:url';
 import { launchBrowser, closeBrowser, withPage, evaluate, captureReadyPage, createOptions, fontReport } from './shared/cdp.mjs';
 import { SYS_META_KEY, scanSysTags } from './shared/sys-slots.mjs';
 import { rootOf, maskStyleBlocks } from './shared/markup.mjs';
-import { resolveInDir, readImage, sniffMime } from './shared/image.mjs';
+import { resolveInDir, readImage, sniffMime, imageDims, listWorkspaceImages } from './shared/image.mjs';
+import { extractSections, extractHeaderComments, collectRepeatRanges } from './shared/master-doc.mjs';
 import { checkMarkerContracts, scanLayerMaps, buildManifest, MANIFEST_DEFAULTS } from './shared/editor.mjs';
 import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices } from './composed.mjs';
 
@@ -45,7 +46,6 @@ const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..'
 // ---------- 素材格式扫描（预检共用，放在最前：写 plan 之前也能单独跑）----------
 // 只读文件头 32 字节做魔数嗅探：预检要扫整个工作区，不能把几十 MB 素材全读进内存。
 const EXT_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
-const IMAGE_SCAN_RE = /\.(png|jpe?g|webp|gif|avif|heic|heif|tiff?|bmp)$/i;
 
 function sniffFileHead(file) {
   let fd;
@@ -58,26 +58,9 @@ function sniffFileHead(file) {
   finally { if (fd !== undefined) { try { fs.closeSync(fd); } catch {} } }
 }
 
-// 任务工作区内的图片文件（跳过隐藏目录；包含 figures/ 与预裁件）
-function scanWorkspaceImages(dir) {
-  const out = [];
-  const walk = (d) => {
-    let entries;
-    try { entries = fs.readdirSync(d, { withFileTypes: true }); } catch { return; }
-    for (const e of entries) {
-      if (e.name.startsWith('.')) continue;
-      const p = path.join(d, e.name);
-      if (e.isDirectory()) walk(p);
-      else if (IMAGE_SCAN_RE.test(e.name)) out.push(p);
-    }
-  };
-  walk(dir);
-  return out;
-}
-
 // 扩展名声明 vs 文件头实际内容。两个入口共用：写 plan 前的格式预检、--preflight 的①表。
 function collectFormatIssues(dir) {
-  const files = scanWorkspaceImages(dir);
+  const files = listWorkspaceImages(dir);
   const bad = [];
   let ok = 0;
   const rel = (f) => path.relative(dir, f).replace(/\\/g, '/');
@@ -198,21 +181,9 @@ if (DELIVERY && isInside(DELIVERY, ROOT)) fail('交付目录不能放在技能�
 function fail(msg) { console.error('❌ ' + msg); process.exit(1); }
 const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
 
-// ---------- 抽 section ----------
-function extractSections(tplText) {
-  const map = new Map();
-  const re = /<section data-layout="([^"]+)">([\s\S]*?)<\/section>/g;
-  let m;
-  while ((m = re.exec(tplText))) map.set(m[1], m[2]);
-  return map;
-}
-// ---------- repeat 区间解析（注释↔单元按序配对） ----------
-// 归属规则：第 i 条 repeat ×N-M 注释（文档顺序）配第 i 个 data-repeat 单元，一一配对、不向前搜索
-// ——向前取最近注释会让漏写注释的单元串用上一条的区间（误拦或放过都有可能）；距离窗口则
-// 说明头一变长就漏配、太长救不了漏写，两种都拦不住。数量不齐 / 注释落在对应单元之后 → fillSection 硬报错。
-function collectRepeatRanges(body) {
-  return [...body.matchAll(/repeat\s*×(\d+)-(\d+)/g)].map((m) => ({ at: m.index, min: +m[1], max: +m[2] }));
-}
+// ---------- 抽 section / repeat 区间 / 说明头 ----------
+// 已抽到 shared/master-doc.mjs（render 与 layout.mjs 约束速览共用同一份解析：
+// extractSections / extractHeaderComments / collectRepeatRanges）。
 function findUnitEnd(body, start) {
   const tagM = body.slice(start).match(/^<([a-z0-9]+)\b/i);
   const tag = tagM[1];
@@ -345,67 +316,7 @@ function injectProgress(body, done, total, layout, errors) {
 // 母版 img 上的 data-slot/data-layer/data-label/data-ratio 是编辑器图层的身份证，
 // 必须由 fillSection 在替换 src 时原样保留。
 // 魔数嗅探已搬进 shared/image.mjs——母版槽位、custom 内联、静态单跑共用一份。
-
-// 读 EXIF IFD0 的 orientation tag（0x0112，SHORT 内联值）；读不到/结构异常一律返回 0。
-// 只走 TIFF 头最简路径，不改写任何字节——纯读。
-function exifOrientation(buf, start, end) {
-  try {
-    if (end - start < 8) return 0;
-    const le = buf.toString('latin1', start, start + 2) === 'II';
-    const u16 = (p) => (le ? buf.readUInt16LE(p) : buf.readUInt16BE(p));
-    if (u16(start + 2) !== 0x2A) return 0;
-    const ifd = start + (le ? buf.readUInt32LE(start + 4) : buf.readUInt32BE(start + 4));
-    if (ifd + 2 > end) return 0;
-    const n = u16(ifd);
-    for (let i = 0; i < n; i++) {
-      const e = ifd + 2 + i * 12;
-      if (e + 12 > end) return 0;
-      if (u16(e) === 0x0112) return u16(e + 8);
-    }
-    return 0;
-  } catch { return 0; }
-}
-
-// 图片尺寸头解析：PNG 读 IHDR 固定偏移；JPEG 扫 SOF marker 段（跳过 DHT/JPG/DAC 非几何段）；
-// WebP 按 VP8X / VP8(lossy) / VP8L(lossless) 三子格式各读一次偏移。读不出返回 null——调用方跳过软校验、
-// 保持静默，不硬停（尺寸信息只喂 WARN，解析失败不升级为错误）。
-// JPEG 额外读 APP1 EXIF 的 orientation：值 5–8 = 拍摄时相机竖持、浏览器按 EXIF 旋转显示，
-// 存储宽高须交换——否则竖拍照片的比例 WARN 拿存储尺寸算反。
-function imageDims(buf) {
-  if (buf.length >= 24 && buf.toString('hex', 0, 8) === '89504e470d0a1a0a')
-    return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
-  if (buf.length >= 3 && buf[0] === 0xFF && buf[1] === 0xD8) {
-    let o = 2, orientation = 0;
-    while (o + 9 < buf.length) {
-      if (buf[o] !== 0xFF) { o++; continue; }
-      const m = buf[o + 1];
-      if (m === 0xFF || m === 0x00) { o++; continue; }                       // 填充字节
-      if (m === 0xD8 || (m >= 0xD0 && m <= 0xD7) || m === 0x01) { o += 2; continue; } // 独立 marker
-      const segLen = buf.readUInt16BE(o + 2);
-      if (m === 0xE1 && segLen >= 8 && buf.toString('latin1', o + 4, o + 10) === 'Exif\u0000\u0000') {
-        const v = exifOrientation(buf, o + 10, o + 2 + segLen);
-        if (v >= 1 && v <= 8) orientation = v;   // 0=本段无 orientation tag，不清掉先前合法值（防多 Exif APP1 覆盖）
-      }
-      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) { // SOF 几何段
-        const w = buf.readUInt16BE(o + 7), h = buf.readUInt16BE(o + 5);
-        return orientation >= 5 && orientation <= 8 ? { w: h, h: w } : { w, h };
-      }
-      o += 2 + segLen;                                                       // 跳过段体
-    }
-    return null;
-  }
-  if (buf.length >= 30 && buf.toString('latin1', 8, 12) === 'WEBP') {
-    const cc = buf.toString('latin1', 12, 16);
-    if (cc === 'VP8X') return { w: buf.readUIntLE(24, 3) + 1, h: buf.readUIntLE(27, 3) + 1 };
-    if (cc === 'VP8 ' && buf[23] === 0x9D && buf[24] === 0x01 && buf[25] === 0x2A)
-      return { w: buf.readUIntLE(26, 2) & 0x3FFF, h: buf.readUIntLE(28, 2) & 0x3FFF };
-    if (cc === 'VP8L' && buf[20] === 0x2F) {
-      const bits = buf.readUIntLE(21, 4);
-      return { w: (bits & 0x3FFF) + 1, h: ((bits >>> 14) & 0x3FFF) + 1 };
-    }
-  }
-  return null;
-}
+// 尺寸头解析（imageDims）同样在 shared/image.mjs：渲染期槽比例采样与 shots.mjs 素材盘点共用。
 
 // 路径边界校验的实现在 shared/image.mjs（静态单跑也要用同一份），这里只绑定任务工作区目录。
 function resolveInTask(src, where, errors) {
@@ -1057,13 +968,7 @@ function wordWarnings(headerText, filledValues, layout, warns) {
 // ---------- 主流程 ----------
 const sections = extractSections(fs.readFileSync(TPL, 'utf8'));
 const cssText = fs.readFileSync(CSS_FILE, 'utf8');
-const headerComments = {};
-{
-  const re = /<!--\s*=+\s*(N\d+[^=]*?)\s*=+\s*([\s\S]*?)-->/g;
-  const tpl = fs.readFileSync(TPL, 'utf8');
-  let m;
-  while ((m = re.exec(tpl))) headerComments[m[1].trim().split(/\s+/)[0]] = m[2];
-}
+const headerComments = extractHeaderComments(fs.readFileSync(TPL, 'utf8'));
 
 const pages = plan.pages || [];
 if (!pages.length) fail('plan.json 无页面');
