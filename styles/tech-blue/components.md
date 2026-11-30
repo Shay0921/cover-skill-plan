@@ -168,7 +168,7 @@
 
 - `.step-num` 23.8cqw，`.step-title` 9.3cqw；`.step-num:empty` 与 `.big-num:empty` 都会自动隐藏。
 
-## 6. 图片槽（唯一合法写法）
+## 6. 图槽（唯一合法写法）
 
 ```html
 <div class="ph-img" data-fit="cover">

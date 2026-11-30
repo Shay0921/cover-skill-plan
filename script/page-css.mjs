@@ -80,7 +80,7 @@ function checkValue({ prop, value, sel }, family, tokenNames, errors) {
 
   if (!family) return;                       // 布局属性（display/flex/grid/position…）自由，不查
   if (/^(0|auto|none|inherit|initial|unset)$/i.test(value.trim())) return;
-  // 字号只认档位：calc 派生在静态阶段看似合法，出图时却不在 18 档集里 → 单跑绿、出图红。
+  // 字号只认档位：calc 派生在静态阶段看似合法，出图时却不在字号关闭集里 → 单跑绿、出图红。
   if (family === '--fs-' && /calc\s*\(/i.test(value)) { fail('font-size 必须直接使用 var(--fs-*) 档位，不许用 calc 派生'); return; }
 
   if (family === 'color') {

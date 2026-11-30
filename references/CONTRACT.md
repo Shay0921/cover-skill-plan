@@ -8,6 +8,7 @@
 - `data-layer` 是编辑器图层 id，**可能与占位符不同名**（`{{t}}` ↔ `tool-t`）。**别按 `data-layer` 猜文字槽键名**，以说明头「槽位」行为准。
 - 系统槽 6 个：`brand-logo` / `brand-name` / `footer-id` 取 `meta.brand`（整组统一，不写逐页 fields）；`issue` 逐页填（母版页走 fields；**组合页没有 issue 注入通道**，写死在 markup）；`page-no` / `progress` 机械生成，填了会报错。
 - 字数超限只 WARN 不停（20% 容差内不报）；品牌三值不在 `fields`、不进字数校验，超限靠人审。富文本只认 `span.hl` / `span.hl-line` / `br` / `strong`。
+- repeat 条目限制可用 `数组名.字段名` 精确限定（如 `done-checks.t≤11字`）；未限定时按字段短名匹配。
 - 可选槽 = **文字槽** + 母版上标了 `data-optional`。填 `""` 即占位符清空、由 CSS `:empty` 隐藏节点——节点不删、版面不塌（大数字、角标签、小注这类「数量不定」的槽）。repeat 单元内的可选槽同样适用。
 - 没标 `data-optional` 的文字槽空值报错；图槽缺失一律报错。机器不支持空数组，repeat 区间见说明头 `repeat ×min-max`。
 
@@ -33,18 +34,15 @@
 
 ## 4. custom 页：分两类，别混着记
 
-`custom/` 下有两条路，机器待遇不同。**有 `layoutBase` = 组合页，无 = 即兴补空页**（规则详见 `COMPOSED-MODE.md`）。判档 fail-closed：`layout` 以 `custom/composed-` 开头也按组合页处理，此时漏写 `layoutBase` 直接硬停，**不会退回即兴补空**。
+`custom/` 下有两条路，机器待遇不同。**有 `layoutBase` 或 `layout` 以 `custom/composed-` 开头 = 组合页；两者都没有 = 即兴补空页**（规则详见 `COMPOSED-MODE.md`）。判档 fail-closed：带 `composed-` 前缀但漏写 `layoutBase` 直接硬停，**不会退回即兴补空**。
 
-| 项 | 即兴补空页（无 `layoutBase`） | 组合页（有 `layoutBase`） |
+两类页只有三处语义差异，其余检查（图 src、根三件套、禁区、`data-layer` 唯一与取值域、内联样式、类名与令牌、两个入口的分工）见 `COMPOSED-MODE.md`「校验与自检」，此处不复述。
+
+| 项 | 即兴补空页（无 `layoutBase` 且无 `composed-` 前缀） | 组合页（有 `layoutBase` 或 `composed-` 前缀） |
 |---|---|---|
-| 图 | 写 `<img src="相对任务工作区路径">`，出图时复制进交付 `assets/` 并改写 src；容器补 `data-filled` 或删占位标签（否则占位文字浮在图上）。**静态单跑也查 src**：缺 src / 空 src / 路径越界 / 文件不存在 / 扩展名与内容不符 / 外链 / `srcset` 均硬拦（`shared/image.mjs`，与 render 同一份） | 同左 |
 | 品牌三槽 / 页码 | **手写**（不注入）；封面把页码节点删掉 | **惰性注入**：写了 `data-sys` 就由 render 填（值取 `plan.meta.brand` 与页序），没写保留手写值；页码节点内须有 `{{page-no}}`，`nn=01` 自动隐藏，不必删节点 |
-| 内联样式 / 页内 `<style>` 块 | **硬拦**（`checkCustomBasics`：补空页没有样式通道） | 内联 `style=` 硬拦；页内 `<style>` **放行**，但视觉值须过 `page-css.mjs` 令牌关闭集 |
-| 无定义类名 / 自造 CSS 变量 | 机器不拦，人审把关（仍是违规） | 硬拦：`composed.mjs` 禁无定义类名与母版专属类 |
-| 页内 `<style>` 自造组件 | **机器不拦，人审把关** | 放行：类须在页内有定义，视觉值（字号/行高/字距/圆角/间距/色值）须走令牌，布局属性自由；主标题错档由 CDP 对位拦 |
-| 根三件套 / 禁区 | 硬拦（`checkCustomBasics`；render 与 `composed.mjs` 单跑同一份实现） | 同左 |
-| `data-layer` 唯一 / `data-*` 取值域 | 硬拦（`shared/editor.mjs`；render 与 `composed.mjs` 单跑同一份实现，`data-layer` 重复只报一次） | 同左 |
-| `{{}}` 占位符 | 硬拦：注入跑完后残留即停（`render.mjs` 内联，文案按通道分两句，此页一条都不填） | **两道**：`checkComposed` 先按名字拦非注入占位符（`{{issue}}` 这类在静态阶段就能点名），注入后再由 render 查残留。单跑 CLI 只有第一道 |
+| 页内 `<style>` 自造组件 | **机器不拦，人审把关** | 放行：类须在页内有定义，视觉值须走令牌，布局属性自由；主标题错档由 CDP 对位拦 |
+| `{{}}` 占位符 | 注入跑完后残留即停，此页一条都不填 | **两道**：`checkComposed` 先按名字拦非注入占位符，注入后再由 render 查残留；单跑 CLI 只有第一道 |
 
 ## 5. 两层体检：默认常检 vs 显式几何开关
 
@@ -65,6 +63,8 @@
 - 单一 `layout` 占比 **>40%**（≥6 页生效）：只 WARN。图集 / 清单类可能天然集中，交人判断。
 
 `--preflight` 的退出码：素材格式不符或连续 ≥3 页时为 2；比例 / 覆盖 / 占比只提示，仍为 0。`--only` 不参与硬错判定。
+
+跨 `plan.json` 不计数——机器一次只读一个 plan。同批多篇的去重判据见 `SKILL.md` 第 5 步。
 
 ## 6. 其余全部交给报错
 

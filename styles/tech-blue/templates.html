@@ -1246,120 +1246,9 @@ a{color:inherit;text-decoration:none;}
     </div>
       </section>
     </div>
-    <div class="gal-item" id="n35">
-      <!-- ============ N35 · 流程时间轴（内置 SVG） ============
-           用途：四段式流程时间轴——一条主线串 4 个节点，每节点挂名称/参数/时间，非图片槽
-           适合：按时间推进的流程总览（冲煮分段、操作时序）；不适合：段数≠4（换母版或即兴补空）、分支/汇合流程、要展示真实界面
-           可以变：节点名/参数/时间、底部三项汇总全部可改；节点数固定 4（SVG 无流式布局，repeat 克隆的节点会全部叠在同一坐标）
-           槽位：big-num / tag / title / sub / f1..f4（name,water,time）/ sum-1..3（label,value）/ issue / page-no
-           限制：big-num≤1字符且=段数；tag≤12字；title≤14字(2行;每行≤8字)；sub≤26字(1行)；f*-name≤6字(1行)；f*-water≤10字(1行)；f*-time≤9字符(1行)；sum-*-label≤6字(1行)；sum-*-value≤10字(1行)；issue≤14字；big-num 可选
-           hl：无
-           图槽：无（图形由母版内 SVG 绘制，节点文字是普通文字槽；此页不支持换图）
-      -->
-      <section data-layout="N35-flow-timeline">
-    <div class="artwork-page n35" data-artwork data-size="1080x1440">
-
-  <div class="paper-noise"></div>
-
-  <div class="brand-top">
-    <div class="left">
-      <div class="logo"><div class="ph" data-sys="brand-logo" data-layer="sys-brand-logo" data-label="logo字" data-editable="text">AI</div></div>
-      <span class="brand-name" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">Feiwan AI Lab</span>
-    </div>
-    <div class="right" data-sys="issue" data-layer="sys-issue" data-label="期号" data-editable="text">{{issue}}</div>
-  </div>
-
-  <div class="mega-hero">
-    <div class="mh-row">
-      <div class="big-num" data-optional data-layer="big-num" data-label="段数大字" data-editable="text">{{big-num}}</div>
-      <div class="hero-text">
-        <span class="tag" data-layer="tag" data-label="标签" data-editable="text">{{tag}}</span>
-        <div class="title" data-layer="title" data-label="标题" data-editable="text">{{title}}</div>
-      </div>
-    </div>
-    <div class="sub" data-layer="sub" data-label="副题" data-editable="text">{{sub}}</div>
-  </div>
-
-  <div class="after-hero"></div>
-
-  <div class="n35-figure" data-layer="n35-figure" data-label="流程时间轴" data-type="group">
-    <svg class="n35-svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid meet" role="img" aria-label="四段流程时间轴">
-      <defs>
-        <marker id="n35-mk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z"/></marker>
-      </defs>
-
-      <text class="n35-hd" x="12" y="40">TIMELINE</text>
-      <text class="n35-hd" x="988" y="40" text-anchor="end">FIXED · 4 STAGES</text>
-      <line class="n35-rule" x1="12" y1="66" x2="988" y2="66"/>
-
-      <!-- 主时间线 -->
-      <line class="n35-track" x1="70" y1="240" x2="930" y2="240"/>
-
-      <!-- 节点 01（起点强调） -->
-      <g class="n35-lane" data-layer="n35-lane-1" data-label="阶段1" data-type="group">
-        <circle class="n35-dot n35-dot--hot" cx="125" cy="240" r="54"/>
-        <text class="n35-idx n35-idx--hot" x="125" y="250" text-anchor="middle">01</text>
-        <text class="n35-name" x="125" y="345" text-anchor="middle" data-layer="f1-name" data-label="阶段1名" data-editable="text">{{f1-name}}</text>
-        <text class="n35-water" x="125" y="385" text-anchor="middle" data-layer="f1-water" data-label="阶段1参数" data-editable="text">{{f1-water}}</text>
-        <text class="n35-time" x="125" y="415" text-anchor="middle" data-layer="f1-time" data-label="阶段1时间" data-editable="text">{{f1-time}}</text>
-      </g>
-
-      <!-- 节点 02 -->
-      <g class="n35-lane" data-layer="n35-lane-2" data-label="阶段2" data-type="group">
-        <circle class="n35-dot" cx="375" cy="240" r="54"/>
-        <text class="n35-idx" x="375" y="250" text-anchor="middle">02</text>
-        <text class="n35-name" x="375" y="345" text-anchor="middle" data-layer="f2-name" data-label="阶段2名" data-editable="text">{{f2-name}}</text>
-        <text class="n35-water" x="375" y="385" text-anchor="middle" data-layer="f2-water" data-label="阶段2参数" data-editable="text">{{f2-water}}</text>
-        <text class="n35-time" x="375" y="415" text-anchor="middle" data-layer="f2-time" data-label="阶段2时间" data-editable="text">{{f2-time}}</text>
-      </g>
-
-      <!-- 节点 03 -->
-      <g class="n35-lane" data-layer="n35-lane-3" data-label="阶段3" data-type="group">
-        <circle class="n35-dot" cx="625" cy="240" r="54"/>
-        <text class="n35-idx" x="625" y="250" text-anchor="middle">03</text>
-        <text class="n35-name" x="625" y="345" text-anchor="middle" data-layer="f3-name" data-label="阶段3名" data-editable="text">{{f3-name}}</text>
-        <text class="n35-water" x="625" y="385" text-anchor="middle" data-layer="f3-water" data-label="阶段3参数" data-editable="text">{{f3-water}}</text>
-        <text class="n35-time" x="625" y="415" text-anchor="middle" data-layer="f3-time" data-label="阶段3时间" data-editable="text">{{f3-time}}</text>
-      </g>
-
-      <!-- 节点 04（终点反白收尾） -->
-      <g class="n35-lane n35-lane--last" data-layer="n35-lane-4" data-label="阶段4" data-type="group">
-        <circle class="n35-dot n35-dot--last" cx="875" cy="240" r="54"/>
-        <text class="n35-idx" x="875" y="250" text-anchor="middle">04</text>
-        <text class="n35-name" x="875" y="345" text-anchor="middle" data-layer="f4-name" data-label="阶段4名" data-editable="text">{{f4-name}}</text>
-        <text class="n35-water" x="875" y="385" text-anchor="middle" data-layer="f4-water" data-label="阶段4参数" data-editable="text">{{f4-water}}</text>
-        <text class="n35-time" x="875" y="415" text-anchor="middle" data-layer="f4-time" data-label="阶段4时间" data-editable="text">{{f4-time}}</text>
-      </g>
-
-      <!-- 走向箭头 -->
-      <line class="n35-flow" x1="192" y1="240" x2="308" y2="240" marker-end="url(#n35-mk)"/>
-      <line class="n35-flow" x1="442" y1="240" x2="558" y2="240" marker-end="url(#n35-mk)"/>
-      <line class="n35-flow" x1="692" y1="240" x2="808" y2="240" marker-end="url(#n35-mk)"/>
-
-      <!-- 底部三项汇总 -->
-      <line class="n35-rule" x1="12" y1="510" x2="988" y2="510"/>
-      <g data-layer="n35-sum-1" data-label="汇总1" data-type="group">
-        <text class="n35-sum-label" x="167" y="560" text-anchor="middle" data-layer="sum-1-label" data-label="汇总1名" data-editable="text">{{sum-1-label}}</text>
-        <text class="n35-sum-value" x="167" y="606" text-anchor="middle" data-layer="sum-1-value" data-label="汇总1值" data-editable="text">{{sum-1-value}}</text>
-      </g>
-      <g data-layer="n35-sum-2" data-label="汇总2" data-type="group">
-        <text class="n35-sum-label" x="500" y="560" text-anchor="middle" data-layer="sum-2-label" data-label="汇总2名" data-editable="text">{{sum-2-label}}</text>
-        <text class="n35-sum-value" x="500" y="606" text-anchor="middle" data-layer="sum-2-value" data-label="汇总2值" data-editable="text">{{sum-2-value}}</text>
-      </g>
-      <g data-layer="n35-sum-3" data-label="汇总3" data-type="group">
-        <text class="n35-sum-label" x="833" y="560" text-anchor="middle" data-layer="sum-3-label" data-label="汇总3名" data-editable="text">{{sum-3-label}}</text>
-        <text class="n35-sum-value" x="833" y="606" text-anchor="middle" data-layer="sum-3-value" data-label="汇总3值" data-editable="text">{{sum-3-value}}</text>
-      </g>
-    </svg>
-  </div>
-
-  <div class="pg-footer">
-    <span data-sys="footer-id" data-layer="sys-footer-id" data-label="页脚署名" data-editable="text">Feiwan · AI Lab</span>
-    <span class="page-no" data-sys="page-no" data-layer="sys-page-no" data-label="页码" data-editable="text">{{page-no}}</span>
-  </div>
-
-    </div>
-      </section>
+    <div class="gal-item gal-item--vacant" id="n35">
+      <!-- N35 编号空位（原「流程时间轴」四段横轴：字段限宽过窄、横向轴密度低、写死四段，定稿删此牌；按时间推进的多段说明改用 N05 时间线概览，4 步链路用 N33，自由布局走 figure.mjs 自绘）：无独立母版、无 section，数量自算不计数 -->
+      <div class="vacant-note">N35 · REMOVED · 编号空位（无独立母版）</div>
     </div>
   </div>
 
@@ -2864,7 +2753,7 @@ a{color:inherit;text-decoration:none;}
     </div>
 
     <div class="gal-item gal-item--vacant" id="n36">
-      <!-- N36 编号空位（原「架构关系图」中枢 + 六节点，形态已并入 N33/N35）：无独立母版、无 section，数量自算不计数 -->
+      <!-- N36 编号空位（原「架构关系图」中枢 + 六节点，形态已并入 N33 链路图）：无独立母版、无 section，数量自算不计数 -->
       <div class="vacant-note">N36 · REMOVED · 编号空位（无独立母版）</div>
     </div>
 

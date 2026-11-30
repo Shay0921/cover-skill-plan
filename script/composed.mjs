@@ -4,8 +4,8 @@
 //   图层 id 唯一属编辑器契约，真源在 shared/editor.mjs（render 与 CLI 都调那一份，不在这里重复）。
 //   图片两边都查，且与 render 同源（shared/image.mjs 的 checkImgTags）——否则「单跑绿、出图红」
 //   会从图片这一项重新长回来。系统槽的静态检查在 checkComposed 内部（scanSysTags）。
-// 边界：本模块只做 markup / plan 字符串级检查。字号档（需 computedStyle）属 CDP 阶段，
-//   不在这里假装校验——未实现项由 composedNotices() 一次性自曝（见 COMPOSED-MODE §7）。
+// 边界：本模块自身只做 markup / plan 字符串级检查；字号档需 computedStyle，由 render 在 CDP 会话采集后交
+//   checkRoleFontSize / checkAllFontSizes 判档（fail 6/7，随 --check-geometry）。未实现项只剩「字数越档」，由 composedNotices() 自曝（COMPOSED-MODE §7）。
 // 规则真源：references/COMPOSED-MODE.md §2/§3/§4/§5/§6/§7；文档与代码冲突时先改文档再改这里。
 
 import fs from 'node:fs';
@@ -18,18 +18,18 @@ import { plainCss, scanDeclarations } from './shared/css.mjs';
 import { scanSysTags, checkPlaceholderHosts } from './shared/sys-slots.mjs';
 import { checkMarkerContracts, scanTags } from './shared/editor.mjs';
 import { extractPageCss, checkPageCss } from './page-css.mjs';
+import { extractSections } from './shared/master-doc.mjs';
 
 // 已实测副作用、可作 layoutBase 的骨架（COMPOSED-MODE §2）。必须是常量而不是推导：
 // style.css 里有 `.nNN .content` 的骨架 29 个，其中 18 个未做副作用实测，按「有 .content 即可」推导会静默放行。
 export const LAYOUT_BASES = ['n01', 'n10', 'n11', 'n12', 'n14', 'n15', 'n18', 'n20', 'n21', 'n23', 'n24'];
 
-// 结构类白名单。`.content` 在 style.css 里没有裸定义（32 条 `.nNN .content` 规则，覆盖 29 个骨架），
+// 结构类白名单。`.content` 在 tech-blue style.css 里没有裸定义（32 条 `.nNN .content` 规则，覆盖 29 个骨架），
 // 派生法会把它判成私有类；四件套又强制它存在，故必须显式豁免。
-const STRUCT_CLASSES = [ROOT_CLASS, 'paper-noise', 'brand-top', 'after-hero', 'content', 'pg-footer'];
+const TECH_STRUCT_CLASSES = [ROOT_CLASS, 'paper-noise', 'brand-top', 'after-hero', 'content', 'pg-footer'];
 
-// 填充两枚类：定义在 style.css 共享段（.fill-grow / .fill-sink），与 COMPOSED-MODE §4.1 同步。
-// 只在本模块内消费（render 不需要这份表），不 export——多一个导出就多一条没人维护的对外契约。
-const COMPOSED_FILL_CLASSES = ['fill-grow', 'fill-sink'];
+// tech-blue 填充两枚类：定义在 style.css 共享段（.fill-grow / .fill-sink），与 COMPOSED-MODE §4.1 同步。
+const TECH_FILL_CLASSES = ['fill-grow', 'fill-sink'];
 
 // 骨架类型决定「要不要填充声明」，三档（按 `.nNN .content` 的实际规则分类，勿凭直觉）：
 //   center = 有 justify-content:center，内容天然居中、上下留白是设计意图 → 不要求，写了反而破坏居中
@@ -42,8 +42,8 @@ const SKELETON_KIND = {
 };
 
 // 取指定类的元素在 markup 里的「第一层子元素」：class 列表 + 子树是否有内容。
-// 为什么要真解析一层：判断「flex:1 是不是写在 .content 的直系子元素上」——
-// 横排里的 .rd-arm{flex:1} 是等分，写在同一份 CSS 里，只看「有没有 flex:1」会把它当成纵向填充放行。
+// 为什么要真解析一层：判断「flex:1 是不是写在内容根的直系子元素上」——
+// 横排里的等分 flex 写在同一份 CSS 里，只看「有没有 flex:1」会把它当成纵向填充放行。
 const VOID_TAGS = new Set(['img', 'br', 'hr', 'input', 'source', 'path', 'circle', 'rect', 'line', 'polyline', 'polygon', 'use', 'stop', 'ellipse']);
 function directChildrenOf(markup, cls) {
   const tagRe = /<(\/?)([a-zA-Z][\w:-]*)((?:"[^"]*"|'[^']*'|[^>"'])*?)(\/?)>/g;
@@ -89,19 +89,73 @@ function classGrows(css, cls) {
 }
 
 // data-role 合法值（components.md §0.1）。只校验「值合法 + 主标题唯一且档位匹配」，不强制全页标注。
-// page-title-compact 是密集页变体：内容多、条目密时标题走 7.2 档，别硬撑 9.3 把正文挤出去。
-const ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote', 'body', 'label', 'num'];
+// page-title-compact 是 tech-blue 的密集页变体；paper-journal 的 cover-title / page-title 统一 8cqw，不开放降档角色。
 export const TITLE_ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote'];
+const COMMON_ROLES = ['body', 'label', 'num'];
 
 // 强制角色 → 字号令牌（components.md §0.1）。**只写令牌名，不写值**——令牌「值即名」
 // （--fs-9-3 就是 9.3cqw），值从名字反解、再回查 :root 有没有这个令牌，改档时这里不用跟着改。
 // 反过来若把 10 / 9.3 抄进来，就成了第二真源，改档后校验器会拿旧值误杀。
-const ROLE_TOKEN = {
+const TECH_ROLE_TOKEN = {
   'cover-title': '--fs-10',
   'page-title': '--fs-9-3',
   'page-title-compact': '--fs-7-2',
   'closing-quote': '--fs-9-3',
 };
+const PAPER_ROLE_TOKEN = {
+  'cover-title': '--fs-8',
+  'page-title': '--fs-8',
+  'closing-quote': '--fs-9-2',
+};
+
+// paper-journal 的母版根类都共享同一套 .body 骨架，从 templates 现场派生允许集，避免再抄一份编号。
+// N26 有根级副作用（隐藏页码），借它的骨架会连系统槽一起隐藏，故显式排除。
+const PAPER_EXCLUDED_BASES = new Set(['n26']);
+function paperLayoutBases(cssFile) {
+  const tplFile = path.join(path.dirname(cssFile), 'templates.html');
+  const sections = extractSections(fs.readFileSync(tplFile, 'utf8'));
+  const out = [];
+  for (const markup of sections.values()) {
+    const { rootTag } = rootOf(markup);
+    const classes = (rootTag.match(/\bclass\s*=\s*["']([^"']*)["']/) || [, ''])[1].split(/\s+/).filter(Boolean);
+    out.push(...classes.filter((c) => /^n\d\d$/.test(c)));
+  }
+  return [...new Set(out)].filter((c) => !PAPER_EXCLUDED_BASES.has(c));
+}
+
+const STYLE_PROFILES = {
+  'tech-blue': {
+    layoutBases: LAYOUT_BASES,
+    structClasses: TECH_STRUCT_CLASSES,
+    structure: ['paper-noise', 'brand-top', 'content', 'pg-footer'],
+    contentClass: 'content',
+    fillClasses: TECH_FILL_CLASSES,
+    skeletonKind: SKELETON_KIND,
+    skeletonPattern: (base) => new RegExp(`\\.${base}\\s+\\.content\\b`),
+    roleTokens: TECH_ROLE_TOKEN,
+    titleRoles: TITLE_ROLES,
+  },
+  'paper-journal': {
+    layoutBases: paperLayoutBases,
+    structClasses: [ROOT_CLASS, 'grain', 'wash', 'decoration', 'page-header', 'heading', 'region', 'body', 'footer'],
+    structure: ['grain', 'wash', 'page-header', 'heading', 'body', 'footer'],
+    contentClass: 'body',
+    fillClasses: ['grow'],
+    skeletonKind: () => 'column',
+    skeletonPattern: () => /\.artwork-page\s*>\s*\.body\b/,
+    roleTokens: PAPER_ROLE_TOKEN,
+    titleRoles: ['cover-title', 'page-title', 'closing-quote'],
+  },
+};
+
+function styleProfile(style, cssFile) {
+  if (!Object.hasOwn(STYLE_PROFILES, style)) return null;
+  const profile = STYLE_PROFILES[style];
+  return {
+    ...profile,
+    layoutBases: typeof profile.layoutBases === 'function' ? profile.layoutBases(cssFile) : profile.layoutBases,
+  };
+}
 
 // 容差 ±0.05cqw（≈0.54px）：cqw↔px 是 10.8 倍线性关系，浏览器不给浮点留更大空间。
 const ROLE_FS_TOLERANCE = 0.05;
@@ -115,7 +169,7 @@ function tierOfToken(token) {
   return Number.isFinite(v) ? v : null;
 }
 
-// fail 7 · 全量字号扫描：节点 computedStyle 字号 ∈ :root 的 18 档关闭集。
+// fail 7 · 全量字号扫描：节点 computedStyle 字号 ∈ :root 的字号关闭集。
 // 档位从 CSS 现场派生（不抄数字），注释里的豁免单独列；只想拿「字号档」这一类，不碰行高等。
 function collectFontSizeTiers(cssText) {
   const tiers = new Set();
@@ -154,11 +208,13 @@ export function checkAllFontSizes(items, { cssText, nn = '' } = {}) {
 // fail 6 · 主标题字号对位（CDP 实测）。items = [{ role, px, tag, cls }]，来自 render 的 evaluate。
 // 为什么必须读 computedStyle：字号是继承 + 级联算出来的，`.title` 在 `.n01` 里是 10cqw、
 // 在 `.mega-hero .hero-text` 里是 9.3cqw，只按类名比表必然误判。
-export function checkRoleFontSize(items, { cssText, nn = '' } = {}) {
+export function checkRoleFontSize(items, { cssText, nn = '', style } = {}) {
+  if (!Object.hasOwn(STYLE_PROFILES, style)) return [`P${nn} 风格 "${style}" 尚未建立主标题字号契约，不能回退其它风格的档位`];
+  const profile = STYLE_PROFILES[style];
   const errors = [];
   const prefix = nn ? `P${nn} · ` : '';
   for (const it of items) {
-    const token = ROLE_TOKEN[it.role];
+    const token = profile.roleTokens[it.role];
     if (!token) continue;                       // 非强制角色（body/label/num）不查：边际收益低，见 components.md §0.1
     if (!new RegExp(`${token}\\s*:`).test(cssText)) {
       errors.push(`${prefix}${token} 在 style.css :root 中不存在——角色 ${it.role} 的档位无法定位（换风格后须先补该令牌）`);
@@ -265,7 +321,7 @@ export function checkCustomPage(markup, { baseDir = '', label = '', allowStyleBl
 // issue 槽的提示整篇只报一次（每页同质重复是噪音）；模块级标志，在同一进程的逐页校验间保持。
 let issueNoticeShown = false;
 
-export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
+export function checkComposed({ nn, page, total, cssFile, baseDir = '', style }) {
   const errors = [];
   const warns = [];
   const markup = String(page.markup || '');
@@ -288,13 +344,19 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
     }
   }
 
-  // —— fail 1：layoutBase 必填、在已实测集合内、与根类一致 ——
-  if (!base) {
-    errors.push('缺 layoutBase：自由组合页必须声明 layoutBase（借哪个母版的 .content 骨架）。注意 layout 用了 custom/composed- 前缀就按组合页判，漏 layoutBase 不会退回即兴补空——补 layoutBase，或把 layout 改成 custom/<名> 明确走补空');
+  const profile = styleProfile(style, cssFile);
+  if (!profile) {
+    errors.push(`风格 "${style}" 尚未建立自由组合页契约——请在 script/composed.mjs 补该风格的 profile，不能回退 tech-blue 规则`);
     return { errors, warns };
   }
-  if (!LAYOUT_BASES.includes(base)) {
-    errors.push(`layoutBase "${base}" 不在已实测骨架集合内（${LAYOUT_BASES.join(' / ')}）——style.css 里有 .content 的骨架更多，但未做副作用实测的不放行`);
+
+  // —— fail 1：layoutBase 必填、在已登记集合内、与根类一致 ——
+  if (!base) {
+    errors.push('缺 layoutBase：自由组合页必须声明 layoutBase（借哪个母版的骨架）。注意 layout 用了 custom/composed- 前缀就按组合页判，漏 layoutBase 不会退回即兴补空——补 layoutBase，或把 layout 改成 custom/<名> 明确走补空');
+    return { errors, warns };
+  }
+  if (!profile.layoutBases.includes(base)) {
+    errors.push(`layoutBase "${base}" 不在已登记骨架集合内（${profile.layoutBases.join(' / ')}）——有骨架不等于没有副作用，未登记的母版类不放行`);
   }
   if (!/^custom\/composed-/.test(layout)) {
     warns.push(`layout "${layout}" 带 layoutBase 但未用 custom/composed-<语义名> 命名——判档看 layoutBase 与 composed- 前缀，命名本身不额外加严，但占比统计与人读靠它`);
@@ -311,13 +373,14 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
   if (rootMasters.length !== 1) errors.push(`根上必须恰有一个母版类（即 layoutBase），实际 ${rootMasters.length} 个：${rootMasters.join(', ') || '无'}`);
   else if (rootMasters[0] !== base) errors.push(`layoutBase "${base}" 与根类 "${rootMasters[0]}" 不一致（根类决定实际骨架，两者必须同一）`);
 
-  // 骨架存在性交叉：常量按 tech-blue 写死，换风格必须重建常量表，否则整套规则会静默放行
+  // 骨架存在性交叉：按风格契约检查，换风格不能静默套用 tech-blue 的 .content。
   const cssText = readCss(cssFile);
   const css = cssText.replace(/\/\*[\s\S]*?\*\//g, '');
-  if (!LAYOUT_BASES.some((b) => new RegExp(`\\.${b}\\s+\\.content\\b`).test(css))) {
-    errors.push(`当前 style.css 里没有任何已实测骨架（.nNN .content）——本风格的 layoutBase 常量表尚未建立，自由组合通道不可用`);
-  } else if (base && !new RegExp(`\\.${base}\\s+\\.content\\b`).test(css)) {
-    errors.push(`layoutBase "${base}" 在当前 style.css 里没有 .${base} .content 骨架`);
+  const hasSkeleton = (b) => profile.skeletonPattern(b).test(css);
+  if (!profile.layoutBases.some(hasSkeleton)) {
+    errors.push(`当前 style.css 里没有任何已登记骨架（.${profile.contentClass}）——本风格的组合页契约尚未建立，自由组合通道不可用`);
+  } else if (base && !hasSkeleton(base)) {
+    errors.push(`layoutBase "${base}" 在当前 style.css 里没有 .${profile.contentClass} 骨架`);
   }
 
   // —— fail 2：类名白名单（派生词表 ∪ 结构类 ∪ 根 layoutBase ∪ 页面级自造类）——
@@ -329,14 +392,14 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
   const pageCheck = checkPageCss(pageCss, cssText);
   const pageClasses = pageCheck.classes;
   const shared = deriveSharedClasses(cssText);
-  const allowed = new Set([...shared, ...STRUCT_CLASSES, base, ...rootMasters, ...pageClasses]);
+  const allowed = new Set([...shared, ...profile.structClasses, base, ...rootMasters, ...pageClasses]);
   const used = classTokens(markup);
   const badScoped = [...new Set(used.filter((c) => /^n\d\d-/.test(c)))];
   const badUnknown = [...new Set(used.filter((c) => !allowed.has(c) && !/^n\d\d-/.test(c)))];
   if (badScoped.length) errors.push(`原样搬用了母版专属类（n<nn>- 前缀）：${badScoped.join(', ')}——本页根上只有 layoutBase 一个母版类，原样搬来拿不到它的 CSS 定义会静默失效。复制母版组件的结构是允许的：把类名改成自造名，在页内 <style> 用令牌重写样式即可（见 COMPOSED-MODE.md §5；fail 2 只拦无定义的类名，不是禁止复制）`);
   if (badUnknown.length) errors.push(`未定义类名：${badUnknown.join(', ')}——自造类必须在页内 <style> 有定义，或在 style.css 共享段有裸定义并登记 components.md`);
 
-  // —— fail 3：四件套 / 禁区 ——
+  // —— fail 3：风格骨架 / 禁区 ——
   // 禁区与内联样式用 checkCustomBasics（与 render 同一份实现），否则单跑会「绿着出坏图」。
   // 组合页放行页内 <style>（下面的令牌校验扫它），补空页不放行——两者的样式通道不同。
   errors.push(...checkCustomBasics(markup, '', { allowStyleBlock: true }));
@@ -350,15 +413,16 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
     // 不传任务工作区就查不了图。静默跳过等于「检查看似在、实际没跑」——自曝，别让人误以为已受约束。
     warns.push('WARN: [未启用] 图片检查——调用方未提供任务工作区目录（baseDir），本次只查了 markup 结构');
   }
-  for (const cls of ['paper-noise', 'brand-top', 'content', 'pg-footer']) {
-    if (!used.includes(cls)) errors.push(`四件套缺 .${cls}`);
+  for (const cls of profile.structure) {
+    const count = used.filter((c) => c === cls).length;
+    if (!count) errors.push(`风格骨架缺 .${cls}`);
+    else if (count > 1) errors.push(`.${cls} 只能有一个（骨架由 root 上的 layoutBase 提供）`);
   }
-  if (used.filter((c) => c === 'content').length > 1) errors.push('.content 只能有一个（骨架由 root 上的 layoutBase 提供）');
   const idx = (cls) => markup.search(new RegExp(`class\\s*=\\s*["'][^"']*\\b${cls}\\b`));
-  const order = ['paper-noise', 'brand-top', 'content', 'pg-footer'].map((c) => [c, idx(c)]);
+  const order = profile.structure.map((c) => [c, idx(c)]);
   for (let i = 1; i < order.length; i++) {
     const [prev, pi] = order[i - 1]; const [cur, ci] = order[i];
-    if (pi >= 0 && ci >= 0 && pi > ci) errors.push(`四件套顺序错：.${cur} 在 .${prev} 之前（应为 paper-noise → brand-top → content → pg-footer）`);
+    if (pi >= 0 && ci >= 0 && pi > ci) errors.push(`风格骨架顺序错：.${cur} 在 .${prev} 之前（应为 ${profile.structure.map((c) => '.' + c).join(' → ')}）`);
   }
   // 页面级 <style> 放行，但视觉值必须过令牌关闭集（fail 3 的一部分）。
   // 内联 style="…" 由上面的 checkCustomBasics 统一拦，不在这里重复查。
@@ -381,7 +445,7 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
   // 否则 data-layer 写在后面就会被误判成缺失（同一段 markup 有两套扫描口径必然漂移）。
   for (const t of scanTags(markup)) {
     if (t.closing) continue;
-    const kind = t.attrs.has('data-sys') ? 'data-sys' : t.attrs.has('data-role') ? 'data-role' : null;
+    const kind = t.attrs.has('data-sys') ? 'data-sys' : profile.titleRoles.includes(t.attrs.get('data-role')) ? 'data-role' : null;
     if (!kind) continue;
     const layer = t.attrs.get('data-layer');
     if (!layer || !layer.trim()) errors.push(`fail 8: <${t.tag}> 带 ${kind} 却缺 data-layer——编辑器认不到该图层，改字会失效`);
@@ -390,16 +454,17 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
 
   // —— fail 4：data-role 值与主标题唯一 ——
   const roles = [...markup.matchAll(/data-role\s*=\s*["']([^"']*)["']/g)].map((m) => m[1]);
-  const unknownRoles = [...new Set(roles.filter((r) => !ROLES.includes(r)))];
-  if (unknownRoles.length) errors.push(`data-role 取值非法：${unknownRoles.join(', ')}（合法值 ${ROLES.join(' / ')}）`);
-  const titles = roles.filter((r) => TITLE_ROLES.includes(r));
+  const knownRoles = new Set([...profile.titleRoles, ...COMMON_ROLES]);
+  const unknownRoles = [...new Set(roles.filter((r) => !knownRoles.has(r)))];
+  if (unknownRoles.length) errors.push(`data-role 取值非法：${unknownRoles.join(', ')}（合法值 ${[...knownRoles].join(' / ')}）`);
+  const titles = roles.filter((r) => profile.titleRoles.includes(r));
   const isLast = nn === String(total).padStart(2, '0');
   // 单页同时是封面又是末页：一刀切成 cover-title 会把单页金句卡（closing-quote）误拦，
-  // 故单页三种主标题角色都放行；多页仍按封面/末页/中间页各自收紧。
-  const expect = total === 1 ? ['cover-title', 'page-title', 'page-title-compact', 'closing-quote']
+  // 故单页所有主标题角色都放行；多页仍按封面/末页/中间页各自收紧。
+  const expect = total === 1 ? profile.titleRoles
     : nn === '01' ? ['cover-title']
-      : isLast ? ['page-title', 'page-title-compact', 'closing-quote']
-        : ['page-title', 'page-title-compact'];
+      : isLast ? profile.titleRoles.filter((r) => r !== 'cover-title')
+        : profile.titleRoles.filter((r) => r !== 'cover-title' && r !== 'closing-quote');
   if (titles.length !== 1) {
     errors.push(`每页必须有且只有一个主标题 data-role（${expect.join(' 或 ')}），实际 ${titles.length} 个${titles.length ? `：${titles.join(', ')}` : ''}`);
   } else if (!expect.includes(titles[0])) {
@@ -408,42 +473,43 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '' }) {
 
   // —— fail 5：填充机制（只有顶对齐的 flex 纵列需要；居中与 grid 各有天然机制）——
   // 页面级 CSS 通道放开后，填充有三种写法：
-  //   ① 共享类 .fill-grow / .fill-sink；
+  //   ① 风格共享填充类（tech-blue: .fill-grow/.fill-sink；paper-journal: .grow）；
   //   ② 页内 CSS 直接写 margin-top:auto（沉底，无歧义）；
-  //   ③ .content 的直系子元素自己写 flex:1 且子树非空——让「装内容的容器」吸收剩余空间。
+  //   ③ 内容根的直系子元素自己写 flex:1 且子树非空——让「装内容的容器」吸收剩余空间。
   // 原有的 data-fill="grow|sink" 标记已删除：它只认标记、不校验页内 CSS 是否真写了 flex:1，
   // 于是浏览器里零效果的写法也能过检。一个永不生效的通道比没有更危险——AI 会以为自己填了。
   // ④ 是排版上最该走的一条，早期版本漏了它，结果「主容器撑满」被拦、而「末尾塞个空 div」被放行，
-  // 正好奖励了假填充。裸 flex:1 只在 .content 直系子元素这一层算数：横排里的 .rd-arm{flex:1} 是等分。
-  const fills = used.filter((c) => COMPOSED_FILL_CLASSES.includes(c));
+  // 正好奖励了假填充。裸 flex:1 只在内容根直系子元素这一层算数：横排里的等分 flex 不能冒充纵向填充。
+  const fillNames = profile.fillClasses.map((c) => '.' + c).join(' / ');
+  const fills = used.filter((c) => profile.fillClasses.includes(c));
   const cssSink = /margin-top\s*:\s*auto/i.test(pageCss);
-  const contentKids = directChildrenOf(markup, 'content');
+  const contentKids = directChildrenOf(markup, profile.contentClass);
   const grewKid = contentKids.find((k) => k.hasContent && k.cls.some((c) => classGrows(pageCss, c)));
   const cssFill = cssSink || Boolean(grewKid);
   if (/data-fill\s*=/i.test(markup)) {
-    warns.push('data-fill 标记已停用（它不产生任何布局效果）——改用共享类 .fill-grow / .fill-sink，或让 .content 的直系子元素自己 flex:1');
+    warns.push(`data-fill 标记已停用（它不产生任何布局效果）——改用共享填充类 ${fillNames}，或让 .${profile.contentClass} 的直系子元素自己 flex:1`);
   }
-  const kind = SKELETON_KIND[base];
+  const kind = typeof profile.skeletonKind === 'function' ? profile.skeletonKind(base) : profile.skeletonKind[base];
   if (!fills.length && !cssFill && kind === 'column') {
     errors.push(`未声明填充机制：${base} 是顶对齐的 flex 纵列，内容少时全堆在顶部。三种合法写法：`
-      + `.fill-grow/.fill-sink 类、页内 CSS 写 margin-top:auto，或让 .content 的直系子元素自己 flex:1（推荐：容器吸收，不要新增空节点）`);
+      + `共享填充类 ${fillNames}、页内 CSS 写 margin-top:auto，或让 .${profile.contentClass} 的直系子元素自己 flex:1（推荐：容器吸收，不要新增空节点）`);
   }
   // 空节点撑开：只 WARN 不拦。共享填充类与自造空壳都算——两者都是「加了填充但没买到版面」，
   // 区别在建议：共享类是官方 API（该让它包住内容），自造壳该改用共享类。混成一条提示会指错修法。
   const hollow = contentKids.filter((k) => !k.hasContent && k.cls.length
-    && k.cls.some((c) => classGrows(pageCss, c) || COMPOSED_FILL_CLASSES.includes(c)));
-  const hollowShared = hollow.filter((k) => k.cls.some((c) => COMPOSED_FILL_CLASSES.includes(c)));
+    && k.cls.some((c) => classGrows(pageCss, c) || profile.fillClasses.includes(c)));
+  const hollowShared = hollow.filter((k) => k.cls.some((c) => profile.fillClasses.includes(c)));
   const hollowCustom = hollow.filter((k) => !hollowShared.includes(k));
   if (hollowShared.length) {
-    warns.push(`填充节点是空的（.${hollowShared.map((k) => k.cls.join('.')).join(' / .')}）：空 .fill-grow 只把页脚顶到底，撑不出内容——`
+    warns.push(`填充节点是空的（.${hollowShared.map((k) => k.cls.join('.')).join(' / .')}）：空填充类只把页脚顶到底，撑不出内容——`
       + '内容偏少就改结构 / 升字档 / 补次级信息；有内容要铺满时让这个填充节点包住它');
   }
   if (hollowCustom.length) {
-    warns.push(`自造空壳撑开（.${hollowCustom.map((k) => k.cls.join('.')).join(' / .')}）：改用共享类 .fill-grow / .fill-sink，`
+    warns.push(`自造空壳撑开（.${hollowCustom.map((k) => k.cls.join('.')).join(' / .')}）：改用共享填充类 ${fillNames}，`
       + '或把 flex:1 挪到装内容的容器上——空壳只推位置，不让版面变满');
   }
   if (fills.length && kind === 'center') {
-    warns.push(`${base} 的 .content 是居中骨架（justify-content:center），再写 .fill-* 会把居中顶歪——内容少就让它居中，别拿填充类的 margin-top:auto 兜`);
+    warns.push(`${base} 的 .${profile.contentClass} 是居中骨架（justify-content:center），再写填充类会把居中顶歪——内容少就让它居中，别拿填充类的 margin-top:auto 兜`);
   }
   if (fills.includes('fill-grow') && kind === 'grid') {
     warns.push('.fill-grow 在 grid 骨架里是空操作（flex 不作用于 grid item）——grid 行高已 1fr 均分，可直接删');
@@ -470,10 +536,14 @@ if (process.argv[1] && import.meta.url === url.pathToFileURL(path.resolve(proces
     process.exit(2);
   }
   const plan = JSON.parse(fs.readFileSync(planFile, 'utf8'));
+  if (!plan.style) {
+    console.error('plan.json 缺 style 字段');
+    process.exit(2);
+  }
   const cssArg = (process.argv.find((a) => a.startsWith('--css=')) || '').slice(6);
   const cssFile = cssArg
     ? path.resolve(cssArg)
-    : path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..', 'styles', plan.style || 'tech-blue', 'style.css');
+    : path.join(path.dirname(url.fileURLToPath(import.meta.url)), '..', 'styles', plan.style, 'style.css');
   const pages = plan.pages || [];
   const total = pages.length;
   // 图片路径相对任务工作区，任务工作区 = plan.json 所在目录（与 render 的 taskDir 一致）
@@ -490,7 +560,7 @@ if (process.argv[1] && import.meta.url === url.pathToFileURL(path.resolve(proces
     let errors; let warns;
     if (isComposed) {
       composedSeen++;
-      ({ errors, warns } = checkComposed({ nn, page, total, cssFile, baseDir }));
+      ({ errors, warns } = checkComposed({ nn, page, total, cssFile, baseDir, style: plan.style }));
     } else {
       ({ errors, warns } = checkCustomPage(String(page.markup || ''), { baseDir, label: `P${nn}: custom markup ` }));
     }

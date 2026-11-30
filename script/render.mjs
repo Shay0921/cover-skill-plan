@@ -912,7 +912,7 @@ function expandLimitKey(key) {
   for (let i = +m[2]; i <= +m[4]; i++) out.push(`${m[1]}${i}`);
   return out;
 }
-function matchesLimit(fieldKey, limitKey) {
+function matchesLocalLimit(fieldKey, limitKey) {
   return expandLimitKey(limitKey).some((key) => {
     // 通配键必须最先分流：`*` 不被 escapeRe 转义，若落入下方 `^key\d+$` 分支会构造出
     // `^*-head\d+$` 这类以 * 开头的非法正则直接抛 SyntaxError（`*-` 开头必崩、字母前缀如
@@ -923,6 +923,15 @@ function matchesLimit(fieldKey, limitKey) {
     if (new RegExp(`^${escapeRe(key)}\\d+$`).test(fieldKey)) return true;
     return false;
   });
+}
+function matchesLimit(fieldKey, limitKey) {
+  const fieldDot = fieldKey.lastIndexOf('.');
+  const keyDot = limitKey.lastIndexOf('.');
+  if (keyDot >= 0) {
+    if (fieldDot !== keyDot || fieldKey.slice(0, fieldDot) !== limitKey.slice(0, keyDot)) return false;
+    return matchesLocalLimit(fieldKey.slice(fieldDot + 1), limitKey.slice(keyDot + 1));
+  }
+  return matchesLocalLimit(fieldDot >= 0 ? fieldKey.slice(fieldDot + 1) : fieldKey, limitKey);
 }
 function wordWarnings(headerText, filledValues, layout, warns) {
   if (!headerText) return;
@@ -1114,7 +1123,7 @@ for (const page of targets) {
     }
     if (isComposed) {
       composedSeen = true;
-      const { errors: cErrors, warns: cWarns } = checkComposed({ nn, page, total: pages.length, cssFile: CSS_FILE, baseDir: taskDir });
+      const { errors: cErrors, warns: cWarns } = checkComposed({ nn, page, total: pages.length, cssFile: CSS_FILE, baseDir: taskDir, style: STYLE });
       if (cErrors.length) {
         console.error(`\n❌ P${nn} · 自由组合页校验失败（即停）：`);
         cErrors.forEach((e) => console.error('   - ' + e));
@@ -1164,13 +1173,16 @@ for (const page of targets) {
     errors.forEach((e) => console.error('   - ' + e));
     process.exit(1);
   }
-  // 字数软校验要覆盖 repeat 条目：说明头的「限制」行可能写单元短名（n/t/d），
-  // 只传顶层 fields 会让这类键静默失效；这里把数组展开成与克隆体一致的短名（-2/-3 后缀）。
+  // repeat 条目按数组命名空间隔离，避免不同数组的同名短字段互相覆盖；
+  // 说明头可用 array.field 精确限定，未限定时仍按字段短名匹配。
   const wordFields = {};
   for (const [k, v] of Object.entries(fields)) {
     if (Array.isArray(v)) v.forEach((item, i) => {
       if (!item || typeof item !== 'object') return;
-      for (const [ik, iv] of Object.entries(item)) wordFields[i === 0 ? ik : `${ik}-${i + 1}`] = iv;
+      for (const [ik, iv] of Object.entries(item)) {
+        const key = `${k}.${ik}`;
+        wordFields[i === 0 ? key : `${key}-${i + 1}`] = iv;
+      }
     });
     else wordFields[k] = v;
   }
@@ -1674,7 +1686,7 @@ try {
           });
           return out;
         })()`);
-        const roleErrors = checkRoleFontSize(roleNodes, { cssText, nn: b.nn });
+        const roleErrors = checkRoleFontSize(roleNodes, { cssText, nn: b.nn, style: STYLE });
         if (roleErrors.length) {
           console.error(`\n❌ P${b.nn} · 自由组合页主标题字号对位失败（即停）：`);
           roleErrors.forEach((e) => console.error('   - ' + e));
@@ -1726,10 +1738,13 @@ try {
           });
           // —— 密度：文本节点 + 图文内容。元素 rect 撑满不代表版面有内容——
           // 空 div 撑开、卡片拉高都能让每个盒子「不越界」，但肉眼看到的仍是半页白。
-          const content = document.querySelector('.content');
+          // 内容根按风格骨架取直接子级：tech-blue 是 .content，paper-journal 是 .body；两者都用 <main>。
+          const content = page.querySelector(':scope > .content, :scope > .body, :scope > main');
+          let contentFound = false;
           let dens = null;
           if (content) {
             const cr = content.getBoundingClientRect();
+            if (cr.width >= 1 && cr.height >= 1) contentFound = true;
             const walker = document.createTreeWalker(content, NodeFilter.SHOW_TEXT);
             const spans = [];
             let n;
@@ -1742,11 +1757,10 @@ try {
               }
             }
             // 图片与内嵌图形同样是版面内容：只数文本会把「小标题 + 大图」页判成欠填。
-            // 取 .content 内可见 img / svg 的矩形并入同一套覆盖区间（越界与否不在这里判，另有越界扫描）。
             // 不按 position 排除——绝对定位是正常的排版手段，AI 用它摆图/摆卡片不该被当成"没内容"。
             // 只排除「空的 <svg>」：没有图形子节点的 svg 画面上什么都没有，计入会让
             // 「整页空白 + 一个铺满的空 svg 骨架」算出 100% 跨高，密度检查就白做了。
-            // 面积门槛：装饰性小图标（面积 < .content 的 6%）不计。否则在页面底部放一枚 2.4cqw 的
+            // 面积门槛：装饰性小图标（面积 < 内容根的 6%）不计。否则在页面底部放一枚 2.4cqw 的
             // 小图标就能把「尾白」压成 0、把「跨越高度」拉满，真正的半页空白被静默放过。
             const contentArea = Math.max(1, cr.width * cr.height);
             for (const el of content.querySelectorAll('img, svg')) {
@@ -1782,6 +1796,13 @@ try {
                 // 只认画布根上的申报：文档写明「根节点写 data-density="airy"」，任意子元素命中就豁免等于给漏排开后门
                 airy: !!document.querySelector('.artwork-page[data-density="airy"]'),
               };
+            } else {
+              const H = cr.height;
+              dens = {
+                H: Math.round(H), spanPct: 0, coverPct: 0,
+                head: 0, tail: Math.round(H), maxGap: 0, gapAt: '',
+                airy: !!document.querySelector('.artwork-page[data-density="airy"]'),
+              };
             }
           }
           // —— fail 7 全量字号：遍历所有文本节点，记 computedStyle 字号（px）+ 豁免标记。
@@ -1805,8 +1826,8 @@ try {
             fontNodes.push({ px, cqw: px / 10.8, tag: el.tagName.toLowerCase(), cls: String(el.className || '').trim().split(/\s+/)[0] || '', text: fn.textContent.trim().slice(0, 24) });
           }
 
-          // —— 压盖：只在 .content 下取「直接承载文本的叶子块」，两两比矩形。
-          // 排除：祖先/后代包含、同一块内的相邻文本、装饰层（paper-noise/data-sys 品牌栏不在 content 内）。
+          // —— 压盖：只在内容根下取「直接承载文本的叶子块」，两两比矩形。
+          // 排除：祖先/后代包含、同一块内的相邻文本、装饰层（品牌栏与页脚不在内容根内）。
           // 阈值：重叠面积 ≥ 较小块的 25% 且两边都 >400px² 才算显著压盖（防字距级微叠误杀）。
           const blocks = [];
           if (content) {
@@ -1837,11 +1858,15 @@ try {
 
           // 孤字与塌陷已前移到截图前的全页体检（ORPHAN_AUDIT），此处只回传几何/密度/字号/压盖。
 
-          return { overflow: page.scrollWidth > page.clientWidth + 2 || page.scrollHeight > page.clientHeight + 2, bad: bad.slice(0, 8), dens,
+          return { overflow: page.scrollWidth > page.clientWidth + 2 || page.scrollHeight > page.clientHeight + 2, bad: bad.slice(0, 8), contentFound, dens,
                    fontNodes: fontNodes.slice(0, 400), overlaps: overlaps.slice(0, 8) };
         })()`);
         if (geo.overflow || geo.bad.length) {
           console.error(`\n❌ P${b.nn} · 画布越界（即停）：overflow=${geo.overflow}${geo.bad.length ? '；越界元素: ' + geo.bad.join(' | ') : ''}`);
+          process.exit(1);
+        }
+        if (!geo.contentFound || !geo.dens) {
+          console.error(`\n❌ P${b.nn} · 几何体检失败（即停）：未找到可见内容根（.content / .body / main）——custom 页必须保留风格骨架的内容根`);
           process.exit(1);
         }
         console.log(`✓ P${b.nn} 几何体检通过`);

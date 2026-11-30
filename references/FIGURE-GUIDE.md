@@ -14,7 +14,7 @@
 node script/figure.mjs <任务工作区>/figures/<名>.html <任务工作区>/figures/<名>.png --style=<风格>
 ```
 
-- **图形先于 plan 出发，且先定风格**：`--style` 必传（风格名或 style.css 路径，同级无 `style.css` 时不给就报错）；解析不到令牌拒绝出图。
+- **图形先于 plan 出发，且先定风格**：给出 `--style`（风格名或 style.css 路径），或把图形 HTML 放在 `styles/<风格>/` 下让父目录的 `style.css` 兜底；两者都没有才报错，解析不到令牌也拒绝出图。
 - **画布根**：图形 HTML 用 `<div id="figure">` 作画布根，宽高写在它上面——默认截图选择器就是 `#figure`，缺失即报错停。
 - **自画代价**：文字变像素、交付后不能改字。
 

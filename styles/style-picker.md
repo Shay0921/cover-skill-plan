@@ -10,7 +10,7 @@
 
 ## 风格目录构成（全库唯一权威定义）
 
-每风格一个目录，四个必交文件：`templates.html`（母版仓库=画廊）、`style.css`（唯一样式）、`catalog.md`（选型牌桌）、`design-system.md`（风格规范）。其余为可选或定版后产出：
+每风格一个目录，四个必交文件：`templates.html`（母版仓库=画廊）、`style.css`（唯一样式）、`catalog.md`（选型牌桌）、`design-system.md`（风格规范）。启用即兴补空或自由组合时还须 `components.md`（内容根、共享组件与填充类索引）；其余为可选或定版后产出：
 
 - `styles/assets/` 是**跨风格共享层**（手机框等共享资源），不属于任何单个风格目录。
 - `<风格>/assets/` 是可选子目录，只放本风格独有的装饰资源（tech-blue 当前没有）。
@@ -42,4 +42,4 @@
 适合文案：案例拆解 / 素材演示 / 清单与边界 / 对比观察 / 工作记录——需要证据感、阅读秩序和安静杂志气质的干货
 反例：强促销、需要多色活泼感或实时数据可视化的内容
 目录：`styles/paper-journal/`
-母版：47 张，覆盖九组语义；手机框复用 `styles/assets/iphone-frame.png`
+母版库覆盖九组语义；手机框复用 `styles/assets/iphone-frame.png`

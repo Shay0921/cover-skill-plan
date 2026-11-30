@@ -26,7 +26,10 @@ export function extractSections(tplText) {
   const map = new Map();
   const re = /<section data-layout="([^"]+)">([\s\S]*?)<\/section>/g;
   let m;
-  while ((m = re.exec(tplText))) map.set(m[1], m[2]);
+  while ((m = re.exec(tplText))) {
+    if (map.has(m[1])) throw new Error(`templates.html 重复 data-layout="${m[1]}"：同一风格内 layout 必须唯一`);
+    map.set(m[1], m[2]);
+  }
   return map;
 }
 

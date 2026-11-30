@@ -132,7 +132,7 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / items（mark/t/d） / page-no
+     槽位：issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / items（mark/t/d） / page-no
      限制：kicker≤19字；title≤21字；sub≤49字；mark≤5字；t≤11字；d≤25字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -159,8 +159,8 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / overview-crop-evidence / overview-crop-evidence-image / overview-crop-evidence-caption / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤19字；title≤21字；sub≤49字；overview-crop-evidence-caption≤18字；detail-crop-evidence-caption≤20字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / overview-crop-evidence / overview-crop-evidence-image / overview-crop-evidence-caption / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤19字；title≤21字；sub≤49字；overview-crop-evidence-caption≤18字；detail-crop-evidence-caption≤20字；done-checks.t≤11字；done-checks.d≤35字；open-checks.t≤13字；open-checks.d≤27字；issue≤20字
      hl：title 内 0-1 处
      图槽：局部横图 4:3 contain ×1；局部横图 4:3 contain ×1
 -->
@@ -186,7 +186,7 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / reading-prose / items（t/d） / page-no
+     槽位：issue / kicker / title / sub / item / reading-prose / items（t/d） / page-no
      限制：kicker≤19字；title≤21字；sub≤49字；reading-prose≤97字；t≤11字；d≤25字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -213,7 +213,7 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / overview-evidence / overview-evidence-image / detail-evidence / detail-evidence-image / pair-context / page-no
+     槽位：issue / kicker / title / sub / overview-evidence / overview-evidence-image / detail-evidence / detail-evidence-image / pair-context / page-no
      限制：kicker≤19字；title≤21字；sub≤49字；pair-context≤53字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1；手机竖图 1280:2769 cover ×1
@@ -240,7 +240,7 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / long-title-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / page-no
+     槽位：issue / title / sub / long-title-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / page-no
      限制：title≤59字；sub≤49字；long-title-explanation≤81字；detail-crop-evidence-caption≤20字；issue≤20字
      hl：无
      图槽：局部横图 4:3 contain ×1
@@ -267,7 +267,7 @@ a{color:inherit;text-decoration:none;}
      适合：开篇主张、阅读入口与首屏证据
      不适合：没有明确主题句或需要连续论证的内容
      可以变：标题、副题、清单与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / item / detail-evidence / detail-evidence-image / items（mark/t/d） / page-no
+     槽位：issue / kicker / title / item / detail-evidence / detail-evidence-image / items（mark/t/d） / page-no
      限制：kicker≤19字；title≤19字；mark≤5字；t≤11字；d≤33字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -280,7 +280,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1></div>
-<main class="body"><div class="flow-row grow"><div class="region justify-center stagger"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region cover-bleed"><div class="phone component ph-img" data-bleed="" data-fit="cover" data-label="手机画面" data-layer="detail-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="detail-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
+<main class="body"><div class="flow-row grow"><div class="region justify-center stagger"><!-- repeat ×3-4: 条目克隆；条数变化时布局自适应 --><article class="fcard component" data-label="要点卡" data-layer="item" data-repeat="items" data-type="group"><p class="ic" data-label="序字" data-layer="item-mark" data-type="text">{{mark}}</p><div><p class="t" data-label="标题" data-layer="item-t" data-type="text">{{t}}</p><p class="s" data-label="说明" data-layer="item-d" data-type="text">{{d}}</p></div></article></div><div class="region cover-bleed"><div class="phone component ph-img" data-fit="cover" data-label="手机画面" data-layer="detail-evidence" data-type="group"><img alt="" class="phone-shot" data-label="手机截图" data-layer="detail-evidence-image" data-ratio="1280:2769" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><img alt="" class="frame-img decoration" src="../assets/iphone-frame.png"/></div></div></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -300,7 +300,7 @@ a{color:inherit;text-decoration:none;}
      适合：有先后关系的整理步骤或工作流
      不适合：步骤数不是四项或步骤之间无顺序关系
      可以变：步骤标题、编号、说明与旁注在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / step / shelf-evidence / shelf-evidence-image / not-a-product-guide / not-a-product-guide-title / not-a-product-guide-detail / steps（num/t/d） / page-no
+     槽位：issue / kicker / title / sub / step / shelf-evidence / shelf-evidence-image / not-a-product-guide / not-a-product-guide-title / not-a-product-guide-detail / steps（num/t/d） / page-no
      限制：kicker≤11字；title≤19字；sub≤53字；not-a-product-guide-title≤15字；not-a-product-guide-detail≤49字；num≤5字；t≤11字；d≤41字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -334,7 +334,7 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / brewlog-evidence / brewlog-evidence-image / items（num/t/d） / page-no
+     槽位：issue / kicker / title / sub / item / brewlog-evidence / brewlog-evidence-image / items（num/t/d） / page-no
      限制：kicker≤13字；title≤17字；sub≤49字；num≤5字；t≤11字；d≤25字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -361,8 +361,8 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / check-state-explanation / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤13字；title≤17字；sub≤45字；check-state-explanation≤51字；scope-supplement-mark≤5字；scope-supplement-title≤11字；scope-supplement-detail≤33字；t≤11字；d≤35字；t≤11字；d≤33字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / check-state-explanation / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤17字；sub≤45字；check-state-explanation≤51字；scope-supplement-mark≤5字；scope-supplement-title≤11字；scope-supplement-detail≤33字；done-checks.t≤11字；done-checks.d≤35字；open-checks.t≤11字；open-checks.d≤33字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
 -->
@@ -388,8 +388,8 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / overview-evidence / overview-evidence-image / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤13字；title≤21字；sub≤35字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / overview-evidence / overview-evidence-image / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤35字；done-checks.t≤11字；done-checks.d≤35字；open-checks.t≤13字；open-checks.d≤27字；issue≤20字
      hl：无
      图槽：手机竖图 1280:2769 cover ×1
 -->
@@ -415,7 +415,7 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / items（t/d） / page-no
+     槽位：issue / kicker / title / sub / item / items（t/d） / page-no
      限制：kicker≤13字；title≤21字；sub≤39字；t≤11字；d≤33字；issue≤20字
      hl：无
      图槽：无
@@ -442,7 +442,7 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / items（t/d） / page-no
+     槽位：issue / kicker / title / sub / item / scope-supplement / scope-supplement-mark / scope-supplement-title / scope-supplement-detail / items（t/d） / page-no
      限制：kicker≤13字；title≤21字；sub≤39字；scope-supplement-mark≤5字；scope-supplement-title≤11字；scope-supplement-detail≤33字；t≤11字；d≤25字；issue≤20字
      hl：无
      图槽：无
@@ -469,8 +469,8 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤13字；title≤21字；sub≤39字；t≤11字；d≤35字；t≤13字；d≤33字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；done-checks.t≤11字；done-checks.d≤35字；open-checks.t≤13字；open-checks.d≤33字；issue≤20字
      hl：无
      图槽：无
 -->
@@ -496,8 +496,8 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / avoid-promises / avoid-promises-mark / avoid-promises-title / avoid-promises-detail / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤13字；title≤21字；sub≤39字；avoid-promises-mark≤5字；avoid-promises-title≤11字；avoid-promises-detail≤33字；t≤11字；d≤35字；t≤13字；d≤27字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / avoid-promises / avoid-promises-mark / avoid-promises-title / avoid-promises-detail / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤21字；sub≤39字；avoid-promises-mark≤5字；avoid-promises-title≤11字；avoid-promises-detail≤33字；done-checks.t≤11字；done-checks.d≤35字；open-checks.t≤13字；open-checks.d≤27字；issue≤20字
      hl：无
      图槽：无
 -->
@@ -523,8 +523,8 @@ a{color:inherit;text-decoration:none;}
      适合：逐条阅读的要点、边界或复选清单
      不适合：需要长段论证或图像本身是主角的内容
      可以变：清单条数与末项组件按 repeat 区间变化
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
-     限制：kicker≤13字；title≤15字；sub≤45字；t≤13字；d≤41字；t≤17字；d≤39字；issue≤20字
+     槽位：issue / kicker / title / sub / done-check / open-check / done-checks（t/d） / open-checks（t/d） / page-no
+     限制：kicker≤13字；title≤15字；sub≤45字；done-checks.t≤13字；done-checks.d≤41字；open-checks.t≤17字；open-checks.d≤39字；issue≤20字
      hl：无
      图槽：无
 -->
@@ -556,7 +556,7 @@ a{color:inherit;text-decoration:none;}
      适合：两种表达、两种窗口或两组前后选择
      不适合：只是并列陈列、没有对照关系的内容
      可以变：对比块文案与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-boundary / page-no
+     槽位：issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-boundary / page-no
      限制：kicker≤11字；title≤19字；sub≤49字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-boundary≤43字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -583,7 +583,7 @@ a{color:inherit;text-decoration:none;}
      适合：两种表达、两种窗口或两组前后选择
      不适合：只是并列陈列、没有对照关系的内容
      可以变：对比块文案与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / carrier-choice / carrier-choice-heading / carrier-choice-purpose / carrier-choice-reading / carrier-choice-boundary / window-choice / window-choice-heading / window-choice-purpose / window-choice-reading / window-choice-boundary / plain-choice / plain-choice-heading / plain-choice-purpose / plain-choice-reading / plain-choice-boundary / card2-choice / card2-choice-heading / card2-choice-purpose / card2-choice-reading / card2-choice-boundary / compare-count-boundary / page-no
+     槽位：issue / kicker / title / sub / carrier-choice / carrier-choice-heading / carrier-choice-purpose / carrier-choice-reading / carrier-choice-boundary / window-choice / window-choice-heading / window-choice-purpose / window-choice-reading / window-choice-boundary / plain-choice / plain-choice-heading / plain-choice-purpose / plain-choice-reading / plain-choice-boundary / card2-choice / card2-choice-heading / card2-choice-purpose / card2-choice-reading / card2-choice-boundary / compare-count-boundary / page-no
      限制：kicker≤11字；title≤21字；sub≤41字；carrier-choice-heading≤13字；carrier-choice-purpose≤28字；carrier-choice-reading≤31字；carrier-choice-boundary≤25字；window-choice-heading≤13字；window-choice-purpose≤29字；window-choice-reading≤37字；window-choice-boundary≤29字；plain-choice-heading≤11字；plain-choice-purpose≤29字；plain-choice-reading≤25字；plain-choice-boundary≤27字；card2-choice-heading≤19字；card2-choice-purpose≤35字；card2-choice-reading≤27字；card2-choice-boundary≤27字；compare-count-boundary≤47字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -610,7 +610,7 @@ a{color:inherit;text-decoration:none;}
      适合：两种表达、两种窗口或两组前后选择
      不适合：只是并列陈列、没有对照关系的内容
      可以变：对比块文案与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
+     槽位：issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
      限制：kicker≤11字；title≤19字；sub≤65字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-closing≤35字；issue≤20字
      hl：title 内 0-1 处；comparison-closing 内 0-1 处
      图槽：无
@@ -637,7 +637,7 @@ a{color:inherit;text-decoration:none;}
      适合：两种表达、两种窗口或两组前后选择
      不适合：只是并列陈列、没有对照关系的内容
      可以变：对比块文案与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
+     槽位：issue / kicker / title / sub / list-choice / list-choice-heading / list-choice-purpose / list-choice-reading / list-choice-boundary / card-choice / card-choice-heading / card-choice-purpose / card-choice-reading / card-choice-boundary / comparison-closing / page-no
      限制：kicker≤11字；title≤25字；sub≤71字；list-choice-heading≤11字；list-choice-purpose≤23字；list-choice-reading≤21字；list-choice-boundary≤27字；card-choice-heading≤13字；card-choice-purpose≤21字；card-choice-reading≤21字；card-choice-boundary≤27字；comparison-closing≤35字；issue≤20字
      hl：title 内 0-1 处；comparison-closing 内 0-1 处
      图槽：无
@@ -664,7 +664,7 @@ a{color:inherit;text-decoration:none;}
      适合：两种表达、两种窗口或两组前后选择
      不适合：只是并列陈列、没有对照关系的内容
      可以变：对比块文案与同比例截图在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / nat-window / nat-window-image / nat-window-caption / nat-choice / nat-choice-heading / nat-choice-purpose / nat-choice-reading / nat-choice-boundary / cut-window / cut-window-image / cut-window-caption / cut-choice / cut-choice-heading / cut-choice-purpose / cut-choice-reading / cut-choice-boundary / compare-window-boundary / page-no
+     槽位：issue / kicker / title / sub / nat-window / nat-window-image / nat-window-caption / nat-choice / nat-choice-heading / nat-choice-purpose / nat-choice-reading / nat-choice-boundary / cut-window / cut-window-image / cut-window-caption / cut-choice / cut-choice-heading / cut-choice-purpose / cut-choice-reading / cut-choice-boundary / compare-window-boundary / page-no
      限制：kicker≤11字；title≤25字；sub≤67字；nat-window-caption≤20字；nat-choice-heading≤15字；nat-choice-purpose≤47字；nat-choice-reading≤33字；nat-choice-boundary≤33字；cut-window-caption≤20字；cut-choice-heading≤15字；cut-choice-purpose≤43字；cut-choice-reading≤31字；cut-choice-boundary≤31字；compare-window-boundary≤53字；issue≤20字
      hl：title 内 0-1 处
      图槽：方形窗口 1:1 contain ×1；方形窗口 1:1 cover ×1
@@ -697,10 +697,10 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / flavor-detail / flavor-detail-claim / flavor-detail-source / flavor-detail-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / observation-boundary / notes（t/d） / page-no
+     槽位：issue / kicker / title / sub / note / flavor-detail / flavor-detail-claim / flavor-detail-source / flavor-detail-explanation / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / observation-boundary / notes（t/d） / page-no
      限制：kicker≤11字；title≤21字；sub≤55字；flavor-detail-claim≤37字；flavor-detail-source≤35字；flavor-detail-explanation≤57字；detail-crop-evidence-caption≤20字；observation-boundary≤39字；t≤15字；d≤47字；issue≤20字
      hl：title 内 0-1 处
-     图槽：局部横图 4:3 contain ×1
+     图槽：素材建议比 4:3 · 盒高自适应 contain ×1
 -->
 <section data-layout="N08-annotated-detail">
 <div class="artwork-page n08" data-artwork data-size="1080x1440">
@@ -710,7 +710,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="flow-row grow"><div class="region justify-center w08 gap5"><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><aside class="mn component" data-label="旁注" data-layer="note" data-repeat="notes" data-type="group"><h2 class="t" data-label="标题" data-layer="note-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="note-d" data-type="text">{{d}}</p></aside></div><div class="region grow w12"><article class="dcard component" data-label="详情卡" data-layer="flavor-detail" data-type="group"><p class="q" data-editable="text" data-label="引文" data-layer="flavor-detail-claim" data-type="text">{{flavor-detail-claim}}</p><p class="src" data-editable="text" data-label="来源" data-layer="flavor-detail-source" data-type="text">{{flavor-detail-source}}</p><p class="note" data-editable="text" data-label="注解" data-layer="flavor-detail-explanation" data-type="text">{{flavor-detail-explanation}}</p></article><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" data-label="截图" data-layer="detail-crop-evidence-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="observation-boundary" data-type="text">{{observation-boundary}}</p></div></main>
+<main class="body"><div class="flow-row grow"><div class="region justify-center w08 gap5"><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><aside class="mn component" data-label="旁注" data-layer="note" data-repeat="notes" data-type="group"><h2 class="t" data-label="标题" data-layer="note-t" data-type="text">{{t}}</h2><p class="d" data-label="说明" data-layer="note-d" data-type="text">{{d}}</p></aside></div><div class="region grow w12"><article class="dcard component" data-label="详情卡" data-layer="flavor-detail" data-type="group"><p class="q" data-editable="text" data-label="引文" data-layer="flavor-detail-claim" data-type="text">{{flavor-detail-claim}}</p><p class="src" data-editable="text" data-label="来源" data-layer="flavor-detail-source" data-type="text">{{flavor-detail-source}}</p><p class="note" data-editable="text" data-label="注解" data-layer="flavor-detail-explanation" data-type="text">{{flavor-detail-explanation}}</p></article><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="detail-crop-evidence" data-type="group"><img alt="" data-label="截图" data-layer="detail-crop-evidence-image" data-slot="image" data-type="image" data-ratio="4:3" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="detail-crop-evidence-caption" data-type="text">{{detail-crop-evidence-caption}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="observation-boundary" data-type="text">{{observation-boundary}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -724,7 +724,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / detail-evidence / detail-evidence-image / portrait-explanation / page-no
+     槽位：issue / kicker / title / sub / detail-evidence / detail-evidence-image / portrait-explanation / page-no
      限制：kicker≤11字；title≤31字；sub≤49字；portrait-explanation≤59字；issue≤20字
      hl：无
      图槽：手机竖图 1280:2769 cover ×1
@@ -751,7 +751,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
+     槽位：issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
      限制：kicker≤11字；title≤25字；sub≤43字；cap≤20字；issue≤20字
      hl：无
      图槽：局部横图 4:3 contain ×2（随克隆追加后缀）
@@ -778,7 +778,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
+     槽位：issue / kicker / title / sub / shot / shot-img / shots（cap） / page-no
      限制：kicker≤11字；title≤25字；sub≤43字；cap≤20字；issue≤20字
      hl：无
      图槽：局部横图 4:3 contain ×2（随克隆追加后缀）
@@ -805,10 +805,10 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / fill-boundary / shots（cap） / page-no
+     槽位：issue / kicker / title / sub / shot / shot-img / fill-boundary / shots（cap） / page-no
      限制：kicker≤11字；title≤23字；sub≤47字；fill-boundary≤51字；cap≤20字；issue≤20字
      hl：title 内 0-1 处
-     图槽：局部横图 4:3 cover ×4（随克隆追加后缀）
+     图槽：素材建议比 4:3 · 盒高自适应 cover ×4（随克隆追加后缀）
 -->
 <section data-layout="N27-quad-fill-bleed">
 <div class="artwork-page n27" data-artwork data-size="1080x1440">
@@ -818,7 +818,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow bleed-x"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格出血截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="fill-boundary" data-type="text">{{fill-boundary}}</p></div></main>
+<main class="body"><div class="region grow bleed-x"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格出血截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="fill-boundary" data-type="text">{{fill-boundary}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -832,7 +832,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / shelf-evidence / shelf-evidence-image / notes（t/d） / page-no
+     槽位：issue / kicker / title / sub / note / shelf-evidence / shelf-evidence-image / notes（t/d） / page-no
      限制：kicker≤11字；title≤15字；sub≤35字；t≤15字；d≤47字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -859,7 +859,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / phone / phone-img / phone-wall-note / phones（label） / page-no
+     槽位：issue / kicker / title / sub / phone / phone-img / phone-wall-note / phones（label） / page-no
      限制：kicker≤11字；title≤15字；sub≤63字；phone-wall-note≤83字；label≤20字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×3（随克隆追加后缀）
@@ -886,7 +886,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / note / calendar-detail / calendar-detail-claim / calendar-detail-source / calendar-detail-explanation / brewlog-crop-evidence / brewlog-crop-evidence-image / brewlog-crop-evidence-caption / notes（t/d） / page-no
+     槽位：issue / kicker / title / sub / note / calendar-detail / calendar-detail-claim / calendar-detail-source / calendar-detail-explanation / brewlog-crop-evidence / brewlog-crop-evidence-image / brewlog-crop-evidence-caption / notes（t/d） / page-no
      限制：kicker≤11字；title≤21字；sub≤45字；calendar-detail-claim≤49字；calendar-detail-source≤33字；calendar-detail-explanation≤57字；brewlog-crop-evidence-caption≤18字；t≤15字；d≤47字；issue≤20字
      hl：无
      图槽：局部横图 4:3 contain ×1
@@ -913,10 +913,10 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / bleed-shot / bleed-shot-image / bleed-shot-caption / bleed-summary / page-no
+     槽位：issue / kicker / title / sub / bleed-shot / bleed-shot-image / bleed-shot-caption / bleed-summary / page-no
      限制：kicker≤19字；title≤25字；sub≤45字；bleed-shot-caption≤20字；bleed-summary≤51字；issue≤20字
      hl：无
-     图槽：局部横图 4:3 cover ×1
+     图槽：素材建议比 4:3 · 盒高自适应 cover ×1
 -->
 <section data-layout="N42-hero-image-bleed">
 <div class="artwork-page n42" data-artwork data-size="1080x1440">
@@ -926,7 +926,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow bleed"><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="bleed-shot" data-type="group"><img alt="" data-label="截图" data-layer="bleed-shot-image" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="bleed-shot-caption" data-type="text">{{bleed-shot-caption}}</figcaption></figure></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="bleed-summary" data-type="text">{{bleed-summary}}</p></div></main>
+<main class="body"><div class="region grow bleed"><figure class="shot grow fill component ph-img" data-fit="cover" data-label="截图窗" data-layer="bleed-shot" data-type="group"><img alt="" data-label="截图" data-layer="bleed-shot-image" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-editable="text" data-label="图注" data-layer="bleed-shot-caption" data-type="text">{{bleed-shot-caption}}</figcaption></figure></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="bleed-summary" data-type="text">{{bleed-summary}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -940,7 +940,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / phone / phone-img / duo-phone-note / phones（label） / page-no
+     槽位：issue / kicker / title / sub / phone / phone-img / duo-phone-note / phones（label） / page-no
      限制：kicker≤11字；title≤21字；sub≤55字；duo-phone-note≤43字；label≤18字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×2（随克隆追加后缀）
@@ -967,7 +967,7 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / overview-evidence / overview-evidence-image / sidecard-title / card / sidecard-note / cards（q/src/note） / page-no
+     槽位：issue / kicker / title / sub / overview-evidence / overview-evidence-image / sidecard-title / card / sidecard-note / cards（q/src/note） / page-no
      限制：kicker≤11字；title≤21字；sub≤39字；sidecard-title≤25字；sidecard-note≤57字；q≤23字；src≤27字；note≤51字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
@@ -994,8 +994,8 @@ a{color:inherit;text-decoration:none;}
      适合：截图、手机界面与旁注共同说明可见内容
      不适合：无可用画面或需要推断截图外行为的内容
      可以变：截图、图注与旁注在相同比例和盒型内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / left-card / overview-evidence / overview-evidence-image / right-card / anchor-phone-note / left-items（t/d） / right-items（t/d） / page-no
-     限制：kicker≤11字；title≤23字；anchor-phone-note≤57字；t≤11字；d≤25字；t≤11字；d≤25字；issue≤20字
+     槽位：issue / kicker / title / left-card / overview-evidence / overview-evidence-image / right-card / anchor-phone-note / left-items（t/d） / right-items（t/d） / page-no
+     限制：kicker≤11字；title≤23字；anchor-phone-note≤57字；left-items.t≤11字；left-items.d≤25字；right-items.t≤11字；right-items.d≤25字；issue≤20字
      hl：title 内 0-1 处
      图槽：手机竖图 1280:2769 cover ×1
 -->
@@ -1027,7 +1027,7 @@ a{color:inherit;text-decoration:none;}
      适合：有明确来源、单位与口径的合成样本或账目
      不适合：无来源数字、需要动态柱高或真实经营结论的内容
      可以变：数值、标签、口径与单位在限额内替换；柱高档固定
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / metric / synthetic-sample-chart / synthetic-chart-title / synthetic-alpha-value / synthetic-beta-value / synthetic-alpha-label / synthetic-beta-label / synthetic-method / test-method-heading / method / synthetic-boundary / metrics（n/t/d） / method（k/v） / page-no
+     槽位：issue / kicker / title / sub / metric / synthetic-sample-chart / synthetic-chart-title / synthetic-alpha-value / synthetic-beta-value / synthetic-alpha-label / synthetic-beta-label / synthetic-method / test-method-heading / method / synthetic-boundary / metrics（n/t/d） / method（k/v） / page-no
      限制：kicker≤11字；title≤19字；sub≤58字；synthetic-chart-title≤28字；synthetic-alpha-value≤5字；synthetic-beta-value≤6字；synthetic-alpha-label≤9字；synthetic-beta-label≤9字；test-method-heading≤11字；synthetic-boundary≤51字；n≤6字；t≤9字；d≤34字；k≤8字；v≤17字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -1054,7 +1054,7 @@ a{color:inherit;text-decoration:none;}
      适合：有明确来源、单位与口径的合成样本或账目
      不适合：无来源数字、需要动态柱高或真实经营结论的内容
      可以变：数值、标签、口径与单位在限额内替换；柱高档固定
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / four-sample-chart / four-chart-heading / four-value-1 / four-value-2 / four-value-3 / four-value-4 / four-label-1 / four-label-2 / four-label-3 / four-label-4 / synthetic-method / test-method-heading / method / four-scale-note / method（k/v） / page-no
+     槽位：issue / kicker / title / sub / four-sample-chart / four-chart-heading / four-value-1 / four-value-2 / four-value-3 / four-value-4 / four-label-1 / four-label-2 / four-label-3 / four-label-4 / synthetic-method / test-method-heading / method / four-scale-note / method（k/v） / page-no
      限制：kicker≤11字；title≤19字；sub≤43字；four-chart-heading≤32字；four-value-1≤5字；four-value-2≤6字；four-value-3≤5字；four-value-4≤5字；four-label-1≤9字；four-label-2≤9字；four-label-3≤9字；four-label-4≤9字；test-method-heading≤11字；four-scale-note≤55字；k≤8字；v≤17字；issue≤20字
      hl：无
      图槽：无
@@ -1081,7 +1081,7 @@ a{color:inherit;text-decoration:none;}
      适合：有明确来源、单位与口径的合成样本或账目
      不适合：无来源数字、需要动态柱高或真实经营结论的内容
      可以变：数值、标签、口径与单位在限额内替换；柱高档固定
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / metric / trio-card / trio-card-mark / trio-card-title / trio-card-detail / metrics（n/t/d） / page-no
+     槽位：issue / kicker / title / sub / metric / trio-card / trio-card-mark / trio-card-title / trio-card-detail / metrics（n/t/d） / page-no
      限制：kicker≤11字；title≤21字；sub≤43字；trio-card-mark≤5字；trio-card-title≤13字；trio-card-detail≤53字；n≤5字；t≤11字；d≤33字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -1109,7 +1109,7 @@ a{color:inherit;text-decoration:none;}
      适合：有明确来源、单位与口径的合成样本或账目
      不适合：无来源数字、需要动态柱高或真实经营结论的内容
      可以变：数值、标签、口径与单位在限额内替换；柱高档固定
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / record / records（k/d/n/u） / page-no
+     槽位：issue / kicker / title / sub / record / records（k/d/n/u） / page-no
      限制：kicker≤11字；title≤19字；sub≤41字；k≤11字；d≤37字；n≤6字；u≤17字；issue≤20字
      hl：无
      图槽：无
@@ -1136,7 +1136,7 @@ a{color:inherit;text-decoration:none;}
      适合：有明确来源、单位与口径的合成样本或账目
      不适合：无来源数字、需要动态柱高或真实经营结论的内容
      可以变：数值、标签、口径与单位在限额内替换；柱高档固定
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / frame-data / frame-data-value / frame-data-name / frame-data-scope / frame-note-text / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / frame-tags-group / tags（t） / page-no
+     槽位：issue / kicker / title / sub / frame-data / frame-data-value / frame-data-name / frame-data-scope / frame-note-text / detail-crop-evidence / detail-crop-evidence-image / detail-crop-evidence-caption / frame-tags-group / tags（t） / page-no
      限制：kicker≤11字；title≤23字；sub≤59字；frame-data-value≤6字；frame-data-name≤9字；frame-data-scope≤34字；frame-note-text≤67字；detail-crop-evidence-caption≤20字；t≤13字；issue≤20字
      hl：title 内 0-1 处
      图槽：局部横图 4:3 contain ×1
@@ -1169,7 +1169,7 @@ a{color:inherit;text-decoration:none;}
      适合：收束原则并给出一个静态行动提示
      不适合：需要按钮交互、承诺效果或虚构优惠的内容
      可以变：标签、收束记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / experiment-tags / record / next-action / closing-seal / tags（t） / records（k/en/d） / page-no
+     槽位：issue / title / sub / experiment-tags / record / next-action / closing-seal / tags（t） / records（k/en/d） / page-no
      限制：title≤17字；sub≤43字；next-action≤29字；closing-seal≤5字；t≤13字；k≤8字；en≤11字；d≤45字；issue≤20字
      hl：sub 内 0-1 处
      图槽：无
@@ -1182,7 +1182,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="experiment-tags" data-type="group"><!-- repeat ×1-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="next-action" data-type="text">{{next-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-seal" data-type="text">{{closing-seal}}</p></div></div></main>
+<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="experiment-tags" data-type="group"><!-- repeat ×1-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-4: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签组" data-layer="record-k" data-type="group"><span data-editable="text" data-label="标签" data-layer="record-k-label" data-type="text">{{k}}</span><span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="next-action" data-type="text">{{next-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-seal" data-type="text">{{closing-seal}}</p></div></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -1196,7 +1196,7 @@ a{color:inherit;text-decoration:none;}
      适合：收束原则并给出一个静态行动提示
      不适合：需要按钮交互、承诺效果或虚构优惠的内容
      可以变：标签、收束记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / closing-tags-group / record / closing-tags-action / closing-tags-seal / tags（t） / records（k/en/d） / page-no
+     槽位：issue / title / sub / closing-tags-group / record / closing-tags-action / closing-tags-seal / tags（t） / records（k/en/d） / page-no
      限制：title≤17字；sub≤45字；closing-tags-action≤29字；closing-tags-seal≤5字；t≤13字；k≤8字；en≤11字；d≤45字；issue≤20字
      hl：无
      图槽：无
@@ -1209,7 +1209,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="closing-tags-group" data-type="group"><!-- repeat ×3-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="closing-tags-action" data-type="text">{{closing-tags-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-tags-seal" data-type="text">{{closing-tags-seal}}</p></div></div></main>
+<main class="body"><div class="region grow justify-center gap1"><div class="pills component" data-label="标签组" data-layer="closing-tags-group" data-type="group"><!-- repeat ×3-6: 条目克隆；条数变化时布局自适应 --><span class="pill on" data-label="重复条目" data-layer="tag-t" data-repeat="tags" data-type="text">{{t}}</span></div><!-- repeat ×2-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签组" data-layer="record-k" data-type="group"><span data-editable="text" data-label="标签" data-layer="record-k-label" data-type="text">{{k}}</span><span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><div class="flow-row align-center justify-between"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="closing-tags-action" data-type="text">{{closing-tags-action}}</p><p class="seal-lg component" data-editable="text" data-label="收束印章" data-layer="closing-tags-seal" data-type="text">{{closing-tags-seal}}</p></div></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 <div class="overlay"><div class="ghost two decoration component">收束</div></div>
 </div>
@@ -1230,7 +1230,7 @@ a{color:inherit;text-decoration:none;}
      适合：章节分隔、观点收束或行动入口
      不适合：需要继续展开的论证内容
      可以变：金句、出处、记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / experiment-quote / experiment-quote-text / experiment-quote-source / quote-explanation / closing-seal / page-no
+     槽位：issue / title / sub / experiment-quote / experiment-quote-text / experiment-quote-source / quote-explanation / closing-seal / page-no
      限制：title≤19字；sub≤45字；experiment-quote-text≤27字；experiment-quote-source≤26字；quote-explanation≤77字；closing-seal≤5字；issue≤20字
      hl：experiment-quote-text 内 0-1 处
      图槽：无
@@ -1258,7 +1258,7 @@ a{color:inherit;text-decoration:none;}
      适合：章节分隔、观点收束或行动入口
      不适合：需要继续展开的论证内容
      可以变：金句、出处、记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / gold-quote / gold-quote-text / gold-quote-source / gold-quote-credit / page-no
+     槽位：issue / title / gold-quote / gold-quote-text / gold-quote-source / gold-quote-credit / page-no
      限制：title≤19字；gold-quote-text≤31字；gold-quote-source≤26字；gold-quote-credit≤35字；issue≤20字
      hl：gold-quote-text 内 0-1 处
      图槽：无
@@ -1286,7 +1286,7 @@ a{color:inherit;text-decoration:none;}
      适合：章节分隔、观点收束或行动入口
      不适合：需要继续展开的论证内容
      可以变：金句、出处、记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / record / record-action / records（k/en/d） / page-no
+     槽位：issue / title / sub / record / record-action / records（k/en/d） / page-no
      限制：title≤21字；sub≤45字；record-action≤29字；k≤8字；en≤11字；d≤45字；issue≤20字
      hl：无
      图槽：无
@@ -1299,7 +1299,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-action" data-type="text">{{record-action}}</p></div></main>
+<main class="body"><div class="region grow justify-center gap1"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签组" data-layer="record-k" data-type="group"><span data-editable="text" data-label="标签" data-layer="record-k-label" data-type="text">{{k}}</span><span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-action" data-type="text">{{record-action}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 <div class="overlay"><div class="ghost decoration component">录</div></div>
 </div>
@@ -1314,7 +1314,7 @@ a{color:inherit;text-decoration:none;}
      适合：章节分隔、观点收束或行动入口
      不适合：需要继续展开的论证内容
      可以变：金句、出处、记录与行动提示在限额内替换
-     槽位：brand-logo / brand-name / footer-id / issue / title / sub / record / record-closing-quote / record-closing-action / records（k/en/d） / page-no
+     槽位：issue / title / sub / record / record-closing-quote / record-closing-action / records（k/en/d） / page-no
      限制：title≤27字；sub≤47字；record-closing-quote≤33字；record-closing-action≤29字；k≤8字；en≤11字；d≤45字；issue≤20字
      hl：title 内 0-1 处；record-closing-quote 内 0-1 处
      图槽：无
@@ -1327,7 +1327,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow justify-center gap22"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签" data-layer="record-k" data-type="group">{{k}}<span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div><p class="serif component" data-editable="text" data-label="金句" data-layer="record-closing-quote" data-type="text">{{record-closing-quote}}</p></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-closing-action" data-type="text">{{record-closing-action}}</p></div></main>
+<main class="body"><div class="region grow justify-center gap22"><!-- repeat ×3-3: 条目克隆；条数变化时布局自适应 --><div class="cr component" data-label="记录" data-layer="record" data-repeat="records" data-type="group"><span class="k" data-label="标签组" data-layer="record-k" data-type="group"><span data-editable="text" data-label="标签" data-layer="record-k-label" data-type="text">{{k}}</span><span class="en" data-label="英文标签" data-layer="record-en" data-type="text">{{en}}</span></span><p class="d" data-label="说明" data-layer="record-d" data-type="text">{{d}}</p></div><p class="serif component" data-editable="text" data-label="金句" data-layer="record-closing-quote" data-type="text">{{record-closing-quote}}</p></div><div class="region"><p class="cta component" data-editable="text" data-label="行动提示" data-layer="record-closing-action" data-type="text">{{record-closing-action}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 <div class="overlay"><div class="ghost decoration component">结</div></div>
 </div>
@@ -1348,10 +1348,10 @@ a{color:inherit;text-decoration:none;}
      适合：问答、素材墙或同内容不同排列的结构说明
      不适合：把版面差异写成产品效果结论的内容
      可以变：问答、素材与说明在相同结构内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / shot / shot-img / crop-boundary / shots（cap） / page-no
+     槽位：issue / kicker / title / sub / shot / shot-img / crop-boundary / shots（cap） / page-no
      限制：kicker≤11字；title≤17字；sub≤49字；crop-boundary≤49字；cap≤20字；issue≤20字
      hl：无
-     图槽：局部横图 4:3 contain ×4（随克隆追加后缀）
+     图槽：素材建议比 4:3 · 盒高自适应 contain ×4（随克隆追加后缀）
 -->
 <section data-layout="N06-quad-shot-wall">
 <div class="artwork-page n06" data-artwork data-size="1080x1440">
@@ -1361,7 +1361,7 @@ a{color:inherit;text-decoration:none;}
 <div class="issue" data-editable="text" data-label="期号" data-layer="sys-issue" data-sys="issue" data-type="text">{{issue}}</div>
 </header>
 <div class="region heading"><p class="kicker component" data-editable="text" data-label="眉题" data-layer="kicker" data-type="text">{{kicker}}</p><h1 class="h1 component" data-editable="text" data-label="主标题" data-layer="title" data-type="text">{{title}}</h1><p class="sub component" data-editable="text" data-label="副题" data-layer="sub" data-type="text">{{sub}}</p></div>
-<main class="body"><div class="region grow"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-ratio="4:3" data-slot="image" data-type="image" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="crop-boundary" data-type="text">{{crop-boundary}}</p></div></main>
+<main class="body"><div class="region grow"><div class="flow-grid grow g22"><!-- repeat ×4-4: 四格截图克隆；图槽键 shot-img 随克隆加 -2/-3/-4 后缀 --><figure class="shot grow component ph-img" data-fit="contain" data-label="截图窗" data-layer="shot" data-repeat="shots" data-type="group"><img alt="" data-label="截图" data-layer="shot-img" data-slot="image" data-type="image" data-ratio="4:3" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg=="/><figcaption class="cap" data-label="图注" data-layer="shot-cap" data-type="text">{{cap}}</figcaption></figure></div></div><div class="region"><p class="text-block component" data-editable="text" data-label="正文" data-layer="crop-boundary" data-type="text">{{crop-boundary}}</p></div></main>
 <footer class="footer"><span data-editable="text" data-label="页脚署名" data-layer="sys-footer-id" data-sys="footer-id" data-type="text">组合实验 LAB</span><span class="pageno" data-editable="text" data-label="页码" data-layer="sys-page-no" data-sys="page-no" data-type="text">{{page-no}}</span></footer>
 </div>
 </section>
@@ -1375,7 +1375,7 @@ a{color:inherit;text-decoration:none;}
      适合：问答、素材墙或同内容不同排列的结构说明
      不适合：把版面差异写成产品效果结论的内容
      可以变：问答、素材与说明在相同结构内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / faq / faqs（q/a） / page-no
+     槽位：issue / kicker / title / sub / faq / faqs（q/a） / page-no
      限制：kicker≤13字；title≤17字；sub≤49字；q≤31字；a≤72字；issue≤20字
      hl：title 内 0-1 处
      图槽：无
@@ -1402,7 +1402,7 @@ a{color:inherit;text-decoration:none;}
      适合：问答、素材墙或同内容不同排列的结构说明
      不适合：把版面差异写成产品效果结论的内容
      可以变：问答、素材与说明在相同结构内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
+     槽位：issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
      限制：kicker≤13字；title≤13字；sub≤47字；alignment-explanation≤47字；mark≤5字；t≤11字；d≤33字；issue≤20字
      hl：无
      图槽：手机竖图 1280:2769 cover ×1
@@ -1429,7 +1429,7 @@ a{color:inherit;text-decoration:none;}
      适合：问答、素材墙或同内容不同排列的结构说明
      不适合：把版面差异写成产品效果结论的内容
      可以变：问答、素材与说明在相同结构内替换
-     槽位：brand-logo / brand-name / footer-id / issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
+     槽位：issue / kicker / title / sub / item / overview-evidence / overview-evidence-image / alignment-explanation / items（mark/t/d） / page-no
      限制：kicker≤13字；title≤13字；sub≤47字；alignment-explanation≤47字；mark≤5字；t≤11字；d≤33字；issue≤20字
      hl：无
      图槽：手机竖图 1280:2769 cover ×1
