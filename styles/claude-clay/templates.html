@@ -726,8 +726,8 @@ a{color:inherit;text-decoration:none;}
      用途：效果展示页：3:2 生成效果图（ph-img）在上 + 聊天窗卡在下
      适合：AI 生图 / 生文效果展示，单条 Prompt 见效
      可以变：模型名/ID 可改；Prompt 原文 1-3 行（文本行数，非 repeat 单元）
-     槽位：n33-eyeno / n33-txt / n33-title / n33-v / 图:n33-img / n33-txt-b / n33-txt-c / n33-txt-d / n33-txt-e / n33-txt-f / n33-txt-i / n33-txt-g / n33-txt-h / n33-txt-j / n33-txt-k / n33-txt-l / page-no
-     限制：n33-eyeno≤2字符；n33-txt≤15字；n33-title≤10字；n33-v≤4字；n33-txt-b≤8字；n33-txt-c≤21字；n33-txt-d≤2字；n33-txt-e≤13字；n33-txt-f≤20字；n33-txt-g≤30字；n33-txt-h≤37字；n33-txt-i≤13字；n33-txt-j≤20字；n33-txt-k≤5字；n33-txt-l≤2字；状态栏左右；代码 6-10 行-->
+     槽位：n33-eyeno / n33-section / n33-title / n33-v / 图:n33-img / n33-desc-1 / n33-desc-2 / n33-avatar / n33-model / n33-mid / n33-dim-1 / n33-chat-1 / n33-chat-2 / n33-dim-2 / n33-desc-3 / n33-send / page-no
+     限制：n33-eyeno≤2字符；n33-section≤15字；n33-title≤10字；n33-v≤4字；n33-desc-1≤8字；n33-desc-2≤21字；n33-avatar≤2字；n33-model≤13字；n33-mid≤20字；n33-dim-1≤13字；n33-chat-1≤30字；n33-chat-2≤37字；n33-dim-2≤13字；n33-desc-3≤5字；n33-send≤2字；状态栏左右；代码 6-10 行-->
 <section data-layout="N33-prompt-effect">
   <div class="artwork-page cc-page n33" data-artwork data-size="1080x1440">
 
@@ -736,7 +736,7 @@ a{color:inherit;text-decoration:none;}
 <div class="cc-inner">
   <div class="eye">
 <span class="no" data-layer="n33-eyeno" data-label="序号" data-editable="text">{{n33-eyeno}}</span>
-<span class="t" data-layer="n33-txt" data-label="节名" data-editable="text">{{n33-txt}}</span>
+<span class="t" data-layer="n33-section" data-label="节名" data-editable="text">{{n33-section}}</span>
     <span class="rule">
 </span>
     <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
@@ -753,30 +753,30 @@ a{color:inherit;text-decoration:none;}
 </div>
   </div>
   <div class="cap-row">
-<b data-layer="n33-txt-b" data-label="说明短语" data-editable="text">{{n33-txt-b}}</b>
-<span class="muted" data-layer="n33-txt-c" data-label="说明" data-editable="text">{{n33-txt-c}}</span>
+<b data-layer="n33-desc-1" data-label="说明" data-editable="text">{{n33-desc-1}}</b>
+<span class="muted" data-layer="n33-desc-2" data-label="说明" data-editable="text">{{n33-desc-2}}</span>
 </div>
 
   <div class="w-card chatcard">
     <div class="chatbar">
-      <span class="ava" data-layer="n33-txt-d" data-label="头像字" data-editable="text">{{n33-txt-d}}</span>
+      <span class="ava" data-layer="n33-avatar" data-label="头像字" data-editable="text">{{n33-avatar}}</span>
       <span>
-<span class="model" data-layer="n33-txt-e" data-label="模型名" data-editable="text">{{n33-txt-e}}</span>
-<span class="mid" data-layer="n33-txt-f" data-label="模型标识" data-editable="text">{{n33-txt-f}}</span>
+<span class="model" data-layer="n33-model" data-label="模型名" data-editable="text">{{n33-model}}</span>
+<span class="mid" data-layer="n33-mid" data-label="模型标识" data-editable="text">{{n33-mid}}</span>
 </span>
     </div>
     <div class="chatbody">
-      <span class="dim" data-layer="n33-txt-i" data-label="变暗说明" data-editable="text">{{n33-txt-i}}</span>
+      <span class="dim" data-layer="n33-dim-1" data-label="变暗说明" data-editable="text">{{n33-dim-1}}</span>
 <br>
-<span class="cc-txt" data-layer="n33-txt-g" data-label="聊天内容" data-editable="text">{{n33-txt-g}}</span>
+<span class="cc-txt" data-layer="n33-chat-1" data-label="聊天内容" data-editable="text">{{n33-chat-1}}</span>
 <br>
-<span class="cc-txt" data-layer="n33-txt-h" data-label="聊天内容" data-editable="text">{{n33-txt-h}}</span>
+<span class="cc-txt" data-layer="n33-chat-2" data-label="聊天内容" data-editable="text">{{n33-chat-2}}</span>
 <br>
-      <span class="dim" data-layer="n33-txt-j" data-label="变暗说明" data-editable="text">{{n33-txt-j}}</span>
+      <span class="dim" data-layer="n33-dim-2" data-label="变暗说明" data-editable="text">{{n33-dim-2}}</span>
     </div>
     <div class="chatinput">
-<span data-layer="n33-txt-k" data-label="说明" data-editable="text">{{n33-txt-k}}</span>
-<span class="send" data-layer="n33-txt-l" data-label="发送" data-editable="text">{{n33-txt-l}}</span>
+<span data-layer="n33-desc-3" data-label="说明" data-editable="text">{{n33-desc-3}}</span>
+<span class="send" data-layer="n33-send" data-label="发送" data-editable="text">{{n33-send}}</span>
 </div>
   </div>
 
@@ -803,8 +803,8 @@ a{color:inherit;text-decoration:none;}
      用途：单段代码展示：编辑器窗（标签页 3 枚 / 行号 + 高亮代码 / 状态栏）+ 释义卡 + 说明行
      适合：单段 SQL / 命令的展示与讲解（6-10 行）；行内关键词用 <strong> 高亮
      可以变：标签页文案；状态栏左右；代码 6-10 行
-     槽位：n34-eyeno / n34-txt / n34-title / n34-v / n34-txt-b / n34-txt-c / n34-txt-d / n34-txt-e / n34-txt-f / items[]（t） / items-2[]（d） / n34-txt-aa / n34-txt-ab / items-5[]（t,d,n,v） / n34-txt-af / n34-txt-ag / page-no
-     限制：n34-eyeno≤2字符；items.t≤2字；items-2.d≤28字；n34-txt≤22字；n34-title≤5字；n34-v≤4字；n34-txt-b≤26字；n34-txt-c≤3字；n34-txt-d≤10字；n34-txt-e≤10字；n34-txt-f≤9字；n34-txt-aa≤19字；n34-txt-ab≤23字；items-5.t≤4字；items-5.d≤8字；items-5.n≤4字；items-5.v≤8字；n34-txt-af≤4字；n34-txt-ag≤20字
+     槽位：n34-eyeno / n34-section / n34-title / n34-v / n34-sub / n34-tab-1 / n34-tab-2 / n34-tab-3 / n34-tab-4 / items[]（ln） / items-2[]（code） / n34-status-1 / n34-status-2 / items-5[]（name,desc,kw,value） / n34-desc-1 / n34-desc-2 / page-no
+     限制：n34-eyeno≤2字符；items.ln≤2字；items-2.code≤28字；n34-section≤22字；n34-title≤5字；n34-v≤4字；n34-sub≤26字；n34-tab-1≤3字；n34-tab-2≤10字；n34-tab-3≤10字；n34-tab-4≤9字；n34-status-1≤19字；n34-status-2≤23字；items-5.name≤4字；items-5.desc≤8字；items-5.kw≤4字；items-5.value≤8字；n34-desc-1≤4字；n34-desc-2≤20字
      hl：无
      图槽：无
 -->
@@ -816,7 +816,7 @@ a{color:inherit;text-decoration:none;}
 <div class="cc-inner">
   <div class="eye">
 <span class="no" data-layer="n34-eyeno" data-label="序号" data-editable="text">{{n34-eyeno}}</span>
-<span class="t" data-layer="n34-txt" data-label="节名" data-editable="text">{{n34-txt}}</span>
+<span class="t" data-layer="n34-section" data-label="节名" data-editable="text">{{n34-section}}</span>
     <span class="rule">
 </span>
     <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
@@ -826,48 +826,48 @@ a{color:inherit;text-decoration:none;}
 <span class="cc-txt" data-layer="n34-title" data-label="主标题" data-editable="text">{{n34-title}}</span><span class="v" data-layer="n34-v" data-label="高亮词" data-editable="text">{{n34-v}}</span>
 </h1>
   <p class="sub">
-<span class="lite" data-layer="n34-txt-b" data-label="副题" data-editable="text">{{n34-txt-b}}</span>
+<span class="lite" data-layer="n34-sub" data-label="副题" data-editable="text">{{n34-sub}}</span>
 </p>
 
   <div class="editor">
     <div class="tabbar">
       <span class="tab on">
-<span class="ic" data-layer="n34-txt-c" data-label="标签页" data-editable="text">{{n34-txt-c}}</span>
-<span data-layer="n34-txt-d" data-label="标签页" data-editable="text">{{n34-txt-d}}</span>
+<span class="ic" data-layer="n34-tab-1" data-label="标签页" data-editable="text">{{n34-tab-1}}</span>
+<span data-layer="n34-tab-2" data-label="标签页" data-editable="text">{{n34-tab-2}}</span>
 </span>
       <span class="tab">
-<span data-layer="n34-txt-e" data-label="标签页" data-editable="text">{{n34-txt-e}}</span>
+<span data-layer="n34-tab-3" data-label="标签页" data-editable="text">{{n34-tab-3}}</span>
 </span>
       <span class="tab">
-<span data-layer="n34-txt-f" data-label="标签页" data-editable="text">{{n34-txt-f}}</span>
+<span data-layer="n34-tab-4" data-label="标签页" data-editable="text">{{n34-tab-4}}</span>
 </span>
     </div>
     <div class="tbody">
       <div class="lines">
 <!-- repeat ×6-10: 单元 clone；条数 6-10，短名对应 items[] -->
-<span class="cc-txt" data-layer="n34-txt-g" data-label="行号" data-editable="text" data-repeat="items">{{t}}</span>
+<span class="cc-txt" data-layer="n34-r-ln" data-label="行号" data-editable="text" data-repeat="items">{{ln}}</span>
 </div>
       <pre class="code">
 <!-- repeat ×6-10: 单元 clone；条数 6-10，短名对应 items-2[] -->
-<span class="cl" data-layer="n34-cl" data-label="代码行" data-editable="text" data-repeat="items-2">{{d}}</span>
+<span class="cl" data-layer="n34-r-code" data-label="代码行" data-editable="text" data-repeat="items-2">{{code}}</span>
 </pre>
     </div>
     <div class="statusbar">
       <span class="dot">
 </span>
-<span data-layer="n34-txt-aa" data-label="状态栏" data-editable="text">{{n34-txt-aa}}</span>
-      <span class="right" data-layer="n34-txt-ab" data-label="状态栏" data-editable="text">{{n34-txt-ab}}</span>
+<span data-layer="n34-status-1" data-label="状态栏" data-editable="text">{{n34-status-1}}</span>
+      <span class="right" data-layer="n34-status-2" data-label="状态栏" data-editable="text">{{n34-status-2}}</span>
     </div>
   </div>
 
   <div class="w-card breaks">
     <!-- repeat ×3-3: 单元 clone；条数固定 3，短名对应 items-5[] -->
 <div class="brk" data-repeat="items-5">
-<span class="k" data-layer="n34-k-e" data-label="条目名" data-editable="text">{{t}}</span>
+<span class="k" data-layer="n34-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 <span class="v">
-<span class="cc-txt" data-layer="n34-v-b" data-label="说明" data-editable="text">{{d}}</span>
-<b data-layer="n34-txt-ac" data-label="重点词" data-editable="text">{{n}}</b>
-<span class="cc-txt" data-layer="n34-v-c" data-label="值" data-editable="text">{{v}}</span>
+<span class="cc-txt" data-layer="n34-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
+<b data-layer="n34-r-kw" data-label="重点词" data-editable="text">{{kw}}</b>
+<span class="cc-txt" data-layer="n34-r-value" data-label="值" data-editable="text">{{value}}</span>
 </span>
 </div>
     
@@ -875,8 +875,8 @@ a{color:inherit;text-decoration:none;}
   </div>
 
   <div class="cap-row n34-x62">
-<b data-layer="n34-txt-af" data-label="说明短语" data-editable="text">{{n34-txt-af}}</b>
-<span class="muted" data-layer="n34-txt-ag" data-label="说明" data-editable="text">{{n34-txt-ag}}</span>
+<b data-layer="n34-desc-1" data-label="说明" data-editable="text">{{n34-desc-1}}</b>
+<span class="muted" data-layer="n34-desc-2" data-label="说明" data-editable="text">{{n34-desc-2}}</span>
 </div>
 
     <div class="pg-footer">
@@ -1175,8 +1175,8 @@ a{color:inherit;text-decoration:none;}
      用途：结构自绘图：560px 白卡内三栏拓扑（来源组 ×3 / 中心引擎卡 / 输出卡 ×4，纯 HTML 重建非截图）+ 双列 21:9 截图（ph-img）+ 说明提示块（nb-n）。
      适合：抽象关系结构化：来源 → 引擎 → 输出三类拓扑
      可以变：来源组 2-4；输出卡 3-4；连线方向
-     槽位：n38-eyeno / n38-txt / n38-title / n38-title-b / n38-v / sources[]（t,d,n,v） / n38-txt-e / n38-txt-f / n38-txt-g / items[]（t,d,n,v,k） / n38-txt-t / n38-txt-u / 图:n38-img / n38-txt-v / n38-txt-w / 图:n38-img-b / n38-txt-x / n38-txt-y / n38-txt-z / page-no
-     限制：n38-eyeno≤2字符；sources.t≤16字；sources.d≤9字；sources.n≤9字；sources.v≤11字；items.t≤22字；items.d≤12字；items.n≤15字；items.v≤16字；items.k≤14字；n38-eyeno≤2字；n38-txt≤17字；n38-title≤6字；n38-title-b≤2字；n38-v≤6字；n38-txt-e≤13字；n38-txt-f≤16字；n38-txt-g≤8字；n38-txt-t≤9字；n38-txt-u≤37字；n38-txt-v≤23字；n38-txt-w≤17字；n38-txt-x≤10字；n38-txt-y≤19字；n38-txt-z≤40字；条数 2-4，短名对应 sources[]-->
+     槽位：n38-eyeno / n38-section / n38-title / n38-title-b / n38-v / sources[]（title,desc,name,value） / n38-desc-1 / n38-desc-2 / n38-desc-3 / items[]（title,desc,pill-1,pill-2,cta） / n38-desc-4 / n38-desc-5 / 图:n38-img / n38-desc-6 / n38-desc-7 / 图:n38-img-b / n38-desc-8 / n38-desc-9 / n38-desc-10 / page-no
+     限制：n38-eyeno≤2字符；sources.title≤16字；sources.desc≤9字；sources.name≤9字；sources.value≤11字；items.title≤22字；items.desc≤12字；items.pill-1≤15字；items.pill-2≤16字；items.cta≤14字；n38-section≤17字；n38-title≤6字；n38-title-b≤2字；n38-v≤6字；n38-desc-1≤13字；n38-desc-2≤16字；n38-desc-3≤8字；n38-desc-4≤9字；n38-desc-5≤37字；n38-desc-6≤23字；n38-desc-7≤17字；n38-desc-8≤10字；n38-desc-9≤19字；n38-desc-10≤40字；条数 2-4，短名对应 sources[]-->
 <section data-layout="N38-dataflow">
   <div class="artwork-page cc-page n38" data-artwork data-size="1080x1440">
 
@@ -1185,7 +1185,7 @@ a{color:inherit;text-decoration:none;}
 <div class="cc-inner">
   <div class="eye">
 <span class="no" data-layer="n38-eyeno" data-label="序号" data-editable="text">{{n38-eyeno}}</span>
-<span class="t" data-layer="n38-txt" data-label="节名" data-editable="text">{{n38-txt}}</span>
+<span class="t" data-layer="n38-section" data-label="节名" data-editable="text">{{n38-section}}</span>
     <span class="rule">
 </span>
     <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
@@ -1203,19 +1203,19 @@ a{color:inherit;text-decoration:none;}
         <!-- repeat ×2-4: 单元 clone；条数 2-4，短名对应 sources[] -->
 <div class="src-group" data-repeat="sources">
           <div class="k">
-<span class="cc-txt" data-layer="n38-k" data-label="标题" data-editable="text">{{t}}</span>
-<span class="cnt" data-layer="n38-txt-b" data-label="数量" data-editable="text">{{d}}</span>
+<span class="cc-txt" data-layer="n38-r-title" data-label="标题" data-editable="text">{{title}}</span>
+<span class="cnt" data-layer="n38-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
 </div>
           <div class="tags">
 <span class="tag">
 <i>
 </i>
-<span class="cc-txt" data-layer="n38-tag" data-label="名称" data-editable="text">{{n}}</span>
+<span class="cc-txt" data-layer="n38-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 </span>
 <span class="tag">
 <i class="o">
 </i>
-<span class="cc-txt" data-layer="n38-tag-b" data-label="值" data-editable="text">{{v}}</span>
+<span class="cc-txt" data-layer="n38-r-value" data-label="值" data-editable="text">{{value}}</span>
 </span>
 </div>
         </div>
@@ -1224,11 +1224,11 @@ a{color:inherit;text-decoration:none;}
       </div>
 
       <div class="hub">
-        <div class="n" data-layer="n38-txt-e" data-label="说明" data-editable="text">{{n38-txt-e}}</div>
+        <div class="n" data-layer="n38-desc-1" data-label="说明" data-editable="text">{{n38-desc-1}}</div>
         <div class="s">
-<span class="cc-txt" data-layer="n38-txt-f" data-label="说明" data-editable="text">{{n38-txt-f}}</span>
+<span class="cc-txt" data-layer="n38-desc-2" data-label="说明" data-editable="text">{{n38-desc-2}}</span>
 <br>
-<span class="cc-txt" data-layer="n38-txt-g" data-label="说明" data-editable="text">{{n38-txt-g}}</span>
+<span class="cc-txt" data-layer="n38-desc-3" data-label="说明" data-editable="text">{{n38-desc-3}}</span>
 </div>
       </div>
 
@@ -1236,11 +1236,11 @@ a{color:inherit;text-decoration:none;}
         <!-- repeat ×3-4: 单元 clone；条数 3-4，短名对应 items[] -->
 <div class="out-card" data-repeat="items">
           <div class="hd">
-<span class="t" data-layer="n38-t" data-label="标题" data-editable="text">{{t}}</span>
-<span class="cnt" data-layer="n38-txt-h" data-label="数量" data-editable="text">{{d}}</span>
+<span class="t" data-layer="n38-r2-title" data-label="标题" data-editable="text">{{title}}</span>
+<span class="cnt" data-layer="n38-r2-desc" data-label="说明" data-editable="text">{{desc}}</span>
 </div>
-          <span class="pill" data-layer="n38-txt-i" data-label="胶囊" data-editable="text">{{n}}</span> <span class="pill" data-layer="n38-txt-j" data-label="胶囊" data-editable="text">{{v}}</span>
-          <span class="btn" data-layer="n38-txt-k" data-label="按钮" data-editable="text">{{k}}</span>
+          <span class="pill" data-layer="n38-r2-pill-1" data-label="胶囊" data-editable="text">{{pill-1}}</span> <span class="pill" data-layer="n38-r2-pill-2" data-label="胶囊" data-editable="text">{{pill-2}}</span>
+          <span class="btn" data-layer="n38-r2-cta" data-label="按钮" data-editable="text">{{cta}}</span>
         </div>
         
         
@@ -1249,8 +1249,8 @@ a{color:inherit;text-decoration:none;}
     </div>
   </div>
   <div class="cap-row">
-<b data-layer="n38-txt-t" data-label="说明短语" data-editable="text">{{n38-txt-t}}</b>
-<span class="muted" data-layer="n38-txt-u" data-label="说明" data-editable="text">{{n38-txt-u}}</span>
+<b data-layer="n38-desc-4" data-label="说明" data-editable="text">{{n38-desc-4}}</b>
+<span class="muted" data-layer="n38-desc-5" data-label="说明" data-editable="text">{{n38-desc-5}}</span>
 </div>
 
   <div class="duo">
@@ -1262,9 +1262,9 @@ a{color:inherit;text-decoration:none;}
 </div>
       </div>
       <div class="cap-row">
-<b data-layer="n38-txt-v" data-label="说明短语" data-editable="text">{{n38-txt-v}}</b>
+<b data-layer="n38-desc-6" data-label="说明" data-editable="text">{{n38-desc-6}}</b>
 </div>
-      <p class="muted2" data-layer="n38-txt-w" data-label="说明" data-editable="text">{{n38-txt-w}}</p>
+      <p class="muted2" data-layer="n38-desc-7" data-label="说明" data-editable="text">{{n38-desc-7}}</p>
     </div>
     <div>
       <div class="shot">
@@ -1274,15 +1274,15 @@ a{color:inherit;text-decoration:none;}
 </div>
       </div>
       <div class="cap-row">
-<b data-layer="n38-txt-x" data-label="说明短语" data-editable="text">{{n38-txt-x}}</b>
+<b data-layer="n38-desc-8" data-label="说明" data-editable="text">{{n38-desc-8}}</b>
 </div>
-      <p class="muted2" data-layer="n38-txt-y" data-label="说明" data-editable="text">{{n38-txt-y}}</p>
+      <p class="muted2" data-layer="n38-desc-9" data-label="说明" data-editable="text">{{n38-desc-9}}</p>
     </div>
   </div>
 
   <div class="note-block n38-x96">
     <span class="nb-badge nb-n">说明</span>
-<span class="cc-txt" data-layer="n38-txt-z" data-label="说明" data-editable="text">{{n38-txt-z}}</span>
+<span class="cc-txt" data-layer="n38-desc-10" data-label="说明" data-editable="text">{{n38-desc-10}}</span>
 </div>
 
     <div class="pg-footer">
@@ -3932,8 +3932,8 @@ a{color:inherit;text-decoration:none;}
      用途：内容号固定收尾：本期完 mono 记号 / 大衬线金句 / 三条
      适合：内容号每期固定收尾
      可以变：金句 ≤28 字两行；takeaways 2-4 条；说明行可省
-     槽位：n54-eyeno / n54-section / n54-endmark / n54-quote-1 / n54-count / n54-quote-2 / n54-point / takes[]（no,desc） / n54-lead-1 / n54-lead-2 / n54-arrow / n54-end-note / page-no
-     限制：n54-eyeno≤2字符；takes.no≤2字；takes.desc≤19字；n54-section≤13字；n54-endmark≤20字；n54-quote-1≤6字；n54-count≤2字；n54-quote-2≤2字；n54-point≤28字；n54-lead-1≤8字；n54-lead-2≤24字；n54-arrow≤2字；n54-end-note≤22字；条数 2-4，短名对应 takes[]-->
+     槽位：n54-eyeno / n54-section / n54-endmark / n54-quote-1 / n54-count / n54-quote-2 / n54-closing / takes[]（no,desc） / n54-lead-1 / n54-lead-2 / n54-arrow / n54-end-note / page-no
+     限制：n54-eyeno≤2字符；takes.no≤2字；takes.desc≤19字；n54-section≤13字；n54-endmark≤20字；n54-quote-1≤6字；n54-count≤2字；n54-quote-2≤2字；n54-closing≤28字；n54-lead-1≤8字；n54-lead-2≤24字；n54-arrow≤2字；n54-end-note≤22字；条数 2-4，短名对应 takes[]-->
 <section data-layout="N54-takeaways">
   <div class="artwork-page cc-page n54" data-artwork data-size="1080x1440">
 
@@ -3957,7 +3957,7 @@ a{color:inherit;text-decoration:none;}
 <span class="cc-txt" data-layer="n54-quote-2" data-label="金句" data-editable="text">{{n54-quote-2}}</span>
 </div>
 
-    <div class="tk-title" data-layer="n54-point" data-label="要点" data-editable="text">{{n54-point}}</div>
+    <div class="tk-title" data-layer="n54-closing" data-label="收尾句" data-editable="text">{{n54-closing}}</div>
     <div class="tks">
       <!-- repeat ×2-4: 单元 clone；条数 2-4，短名对应 takes[] -->
 <div class="tk" data-repeat="takes">
