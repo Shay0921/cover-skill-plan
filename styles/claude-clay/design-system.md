@@ -1,0 +1,84 @@
+# design-system.md · claude-clay 视觉规范
+
+## 1 角色 → 令牌（只写令牌名，值在 style.css `:root`）
+
+| 角色 | 令牌 | 说明 |
+|---|---|---|
+| 封面主标 | `--fs-10` | 108px，对齐 house 封面档（N01/N04/N05）；N06 手机叠放走 `--fs-9-3`（竖向预算受限，2026-12-02 拍板） |
+| 内页标题 | `--fs-9-3` | 9.3cqw ≈ 100px，对齐 house 页标题档（共享 `.title`；N24/N25/N32/N43/N49/N55 等经 `title-64` 类名回落到此档，类名为源库历史命名，值即档） |
+| 密集内容页标题 | `--fs-5-93` | 64px，N08/N15/N17–N19/N22/N29/N31–N36/N52/N57/N58/N59/N61–N63/N66–N68/N70 等密集页经 `nNN-x10/x11` helper 覆盖（源库 inline style 提升） |
+| 金句 | `--fs-7-78` | 84px，N09 判断句页（catalog 明示） |
+| 副题 / 引导句 | `--fs-2-96` / `--fs-2-78` | 32 / 30px |
+| 叙述型主体说明 | `--fs-2-59` | 28px，**body 红线**：`.body-p` 必须恰为此档 |
+| 条目说明 | `--fs-2-22` | 24px；密集清单允许降到 `--fs-2-04` |
+| 标签 / mono / 页码 | `--fs-1-94` / `--fs-1-85` / `--fs-1-76` | 21 / 20 / 19px；等宽族在前 |
+| 等宽小字 / 图注 | `--fs-1-57` / `--fs-1-39` / `--fs-1-3` | 17 / 15 / 14px，只作辅助 |
+
+档位全集见 style.css `:root`（值即名）；标题族常用：`--fs-10 / --fs-9-3 / --fs-7-78 / --fs-5-93`。改档只改 `:root` 一行；不在母版写裸 cqw。`--fs-6-3` 已随 N72 删除一并下线（2026-12-02，无使用方）。
+
+## 2 颜色
+
+暖米纸底 `--bg`、卡白 `--card`、卡边 `--card-line`、近黑墨 `--ink`、正文 `--body`；
+陶土 `--clay` 是**唯一强调色**，深一档 `--clay-deep`、淡底 `--clay-soft` 只作同一强调的层级；
+绿 `--green` / 蓝 `--gold` 仅用于语义徽章（达成 / 留意），不得当第二强调色。
+全部色值只在 `style.css :root` 的 `--c-*` 令牌；语义变量引用令牌，不写字面量。
+
+## 3 间距 / 圆角 / 行高 / 字距
+
+- 间距 `--space-*`、圆角 `--radius-*`：值即名，1cqw = 10.8px。
+- 行高 `--lh-*` 为倍数；字距 `--ls-N` = N/100 em，`--ls-nN` = 负字距。
+- 画布根 `padding:0; gap:0`，边距下沉到 `.cc-inner` 的 px padding；容器自身禁用 cqw。
+
+## 4 字体
+
+本机字体栈、零 CDN、零随包字体：serif 宋体 / SimSun；sans 苹方 / 微软雅黑；mono SF Mono / Consolas 排在 CJK 前。
+加粗一律 `700`，不写 600/900；`font-weight:400` 仅用于覆盖 `<b>` 等默认粗体。
+
+## 5 系统槽（每页三处，恰好各一次）
+
+`brand-logo` → `sys-brand-logo`（✳ 方块）；`brand-name` → `sys-brand-name`（眼眉左）；
+`page-no` → `sys-page-no`（页脚末尾，render 机械生成，封面 nn=01 隐藏）。
+节点内只准纯文本，不嵌子元素。
+
+**已删（2026-12-02）**：`issue`（眼眉 `.t`）与 `footer-id`（页脚右下 `.site`）——
+72 页全量移除，plan 不再填 `issue`，`meta.brand.footer` 不再使用；眼眉只留品牌区 + rule + `.right` 文字槽，页脚只留 `.left` + `.page-no`。
+
+## 6 图槽与手机
+
+容器 `.ph-img` + `data-fit` + 唯一 `img[data-slot="image"]`；占位 1×1 PNG；
+比例写在 img 的 `data-ratio`;填图后 render 补 `data-filled`，CSS 隐藏 `.ph-img__label`。
+源 `.ph-img[data-img]` / `--img` 背景通道已删除——图片只有替换 src 一条通道。
+手机页 `N06` 用 `frame-img` 装饰槽（不标 layer），内屏容器 `.pm-screen` 圆角裁切，框图由 render 内嵌。
+
+## 7 富文本 / SVG / 编辑器
+
+plan 字段值只允许 `span.hl`、`span.hl-line`、`br`、`strong`；源页里的 `.v`/`.lite` 等强调已拆成独立文字图层，不塞进字段值。
+SVG `<text>` 用 px 档（图形画布无 container，cqw 不可用），改字号后复核文字与容器边界；SVG 文字不进全量字号扫描，人审负责。
+全部可改文字叶子标 `data-layer` + `data-label` + `data-editable="text"`；组合容器标 `data-group`；装饰不标 layer（页码除外）。
+
+## 8 字号豁免清单
+
+占位标签 `.ph-img__label`、进度条变量 `--p`、画廊 chrome 的 px 字号不属于母版字号档；
+图形页 SVG 的 px 档按图形密度另定，见 §7。
+
+## 9 本风格与源库的差异（诚实登记）
+
+- 保留陶土色板、构图、图槽比例与手机壳尺寸；去掉 Google Fonts，改本机字体栈。
+- 标题档已对齐 house 档：封面 10cqw（`--fs-10`）、内页共享 `.title` 9.3cqw（`--fs-9-3`）、N09 金句 84px（`--fs-7-78`）、密集内容页 64px（`--fs-5-93`，helper 覆盖）。
+- 源库未定义令牌已全部归一：`--shot-radius`(20px)→`--radius-1-85`、`--radius-sm`(8px)→`--radius-0-74`、`--radius-lg`(18px)→`--radius-1-67`、`--blue`→`--gold`（陶土库的留意蓝别名）、`.note-block` 的 `--violet-soft`→`--clay-soft`。
+- **第二轮目检修改（2026-12-02，全母版交付返工）**：
+  - N03 对话气泡封面整卡删除（母版总数 70 → 69，封面组 5 → 4 张）。
+  - N04 通知卡 3 张写死 → `notifs[]` repeat ×3-4（条目 a/n/t/h/b/d，b 可省）；末条自动为钩子卡（陶土描边，CSS nth-child 分层）。
+  - N05 对话窗 chrome 改 mac 红绿灯（红/黄/绿三圆点），删除假地址栏文字 `avaraui.com / chat`（N34 install 同步删）。
+  - N07 目录重构：删 toc-note 收尾注；删两条写死 hot 行；行改 `items[]` repeat ×6-9（条目 t/d/n/v + hot 标记，`" hot"` 即高亮）；行高弹性均分（flex:1），末行无下划线。
+  - N08 定义页：删两枚陶土箭头槽（n08-txt-e/f）；图槽 2:1 → 3:2（限宽 76% 居中）；导语/步骤/图/指标的上下间距整体放宽。
+  - **标题空隙修复（风格级）**：title/sub 块内 `</span>` 与 `<span>` 之间的换行会被 HTML 塌缩成可见空格（高亮词前空格的根因），58 处边界已并接，脚本沉淀 `script/join-title-spans.mjs`。
+- **第三轮目检修改（2026-12-02 深夜，v3 交付）**：
+  - N08：箭头复原（sunit 包裹 repeat 单元，display:contents + 末单元箭头隐藏，卡间陶土箭头自动跟随 2-4 卡）。
+  - N09：副题 26→30px（fs-2-78）、出处行 19→22px（fs-2-04）；主标题 84px（fs-7-78=金句档）不动——7.78cqw 即 84px house 档，非独立新档（1cqw=10.8px，令牌名即值）。
+  - N11：重构为参考 A11 的三行同列交错网格——mrow/maxis 改 flex 定宽格（184px），mpair display:contents 包裹（上排 pair=[卡,空位]×3 隐末空位，下排 pair=[空位,卡]×2 + 静态第 5 格）；轴 5 节点（items×4 + 写死空心 next）；上排末卡文字自动转灰（=未到）。曾因替换多带一个 </div> 导致 cc-inner 提前闭合、页脚落错容器——区块级模板替换后必须核对 div 配平。
+  - N14：清单 3-8 行 → 4-5 行，list-card flex:1 + trow flex:1 弹性均分，align 由 baseline 改 center。
+  - N15：items 固定 3 条、shots 固定 6 格（2 列×3 行），左右各 3 行一一对位；cap-row 整块删除（n15-txt-c/d 槽位同步移除）。
+  - N29：图槽 2:1 → 3:2（data-ratio + CSS + 预裁件三处同步），seg-head 间距收紧（3-15→2-59）；说明头图槽行去歧义（4 图各一键，非 ×4 每键）。
+  - 新工具：measure.mjs（headless 几何体检：画布溢出/页脚重叠/横向滚动/行数间距，零图片配额，可全量回归）。
+  - **遗留（既有缺陷，v1/v2 已存在）**：9 页内容超高把页脚顶出画布——N34（-266px 最重）、N28（-150px）、N32（-91px）、N43（-56px）、N39（-33px）、N55（-20px）、N38（-19px）、N17（-12px）、N50（-10px），待单独返工。（N21 -1px 已随 2026-12-03 母版删减一并移除）
