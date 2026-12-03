@@ -2786,8 +2786,8 @@ a{color:inherit;text-decoration:none;}
      用途：分场景图展：3 组各带组名/说明 + 横排 3 图条。组头给语境，
      适合：多场景对比、案例集（如装机 / 定制 / 上线三阶段）
      可以变：组数固定 3；组内图 3 张固定；组名 ≤6 字
-     槽位：n22-eyeno / n22-section / n22-title / n22-v / items[]（no,desc-1,desc-2） / n22-desc-1 / n22-desc-2 / page-no
-     限制：n22-eyeno≤2字符；items.no≤2字；items.desc-1≤3字；items.desc-2≤12字；n22-section≤18字；n22-title≤5字；n22-v≤4字；n22-desc-1≤4字；n22-desc-2≤31字；条数固定 3，短名对应 items[]-->
+     槽位：n22-eyeno / n22-section / n22-title / n22-v / items[]（no,name,desc-2） / n22-desc-1 / n22-desc-2 / page-no
+     限制：n22-eyeno≤2字符；items.no≤2字；items.name≤3字；items.desc-2≤12字；n22-section≤18字；n22-title≤5字；n22-v≤4字；n22-desc-1≤4字；n22-desc-2≤31字；条数固定 3，短名对应 items[]-->
 <section data-layout="N22-group-gallery">
   <div class="artwork-page cc-page n22" data-artwork data-size="1080x1440">
 
@@ -2812,7 +2812,7 @@ a{color:inherit;text-decoration:none;}
       <div class="ghead">
 <span class="gname">
 <span class="no" data-layer="n22-r-no" data-label="序号" data-editable="text">{{no}}</span>
-<span class="cc-txt" data-layer="n22-r-desc-1" data-label="说明" data-editable="text">{{desc-1}}</span>
+<span class="cc-txt" data-layer="n22-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 </span>
 <span class="gdesc" data-layer="n22-r-desc-2" data-label="说明" data-editable="text">{{desc-2}}</span>
 </div>
@@ -3518,8 +3518,8 @@ a{color:inherit;text-decoration:none;}
      用途：招募页：左权益卡（标题 + 三行 ✓ 权益，行线分割），
      适合：社群 / 内测 / 订阅的招募转化页
      可以变：权益 2-3 行；CTA 文案随场景换；码可换头像卡
-     槽位：n49-eyeno / n49-section / n49-title / n49-title-b / n49-v / n49-desc-1 / n49-desc-2 / groups[]（no,desc-1,desc-2） / n49-desc-3 / n49-title-2 / n49-title-3 / 图:n49-img / n49-t-note / n49-cta / n49-desc-4 / n49-kw / n49-desc-5 / page-no
-     限制：n49-eyeno≤2字符；groups.no≤2字；groups.desc-1≤9字；groups.desc-2≤19字；n49-section≤12字；n49-title≤5字；n49-title-b≤2字；n49-v≤3字；n49-desc-1≤7字；n49-desc-2≤9字；n49-desc-3≤20字；n49-title-2≤12字；n49-title-3≤10字；n49-t-note≤14字；n49-cta≤12字；n49-desc-4≤4字；n49-desc-5≤31字；n49-kw≤4字；条数 2-3，短名对应 groups[]-->
+     槽位：n49-eyeno / n49-section / n49-title / n49-title-b / n49-v / n49-desc-1 / n49-desc-2 / groups[]（no,name,desc-2） / n49-desc-3 / n49-title-2 / n49-title-3 / 图:n49-img / n49-t-note / n49-cta / n49-desc-4 / n49-kw / n49-desc-5 / page-no
+     限制：n49-eyeno≤2字符；groups.no≤2字；groups.name≤9字；groups.desc-2≤19字；n49-section≤12字；n49-title≤5字；n49-title-b≤2字；n49-v≤3字；n49-desc-1≤7字；n49-desc-2≤9字；n49-desc-3≤20字；n49-title-2≤12字；n49-title-3≤10字；n49-t-note≤14字；n49-cta≤12字；n49-desc-4≤4字；n49-desc-5≤31字；n49-kw≤4字；条数 2-3，短名对应 groups[]-->
 <section data-layout="N49-community-recruit">
   <div class="artwork-page cc-page n49" data-artwork data-size="1080x1440">
 
@@ -3550,7 +3550,7 @@ a{color:inherit;text-decoration:none;}
 <div class="gr" data-repeat="groups">
 <span class="mk" data-layer="n49-r-no" data-label="序号" data-editable="text">{{no}}</span>
 <span>
-<span class="gt" data-layer="n49-r-desc-1" data-label="说明" data-editable="text">{{desc-1}}</span>
+<span class="gt" data-layer="n49-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 <span class="gd n49-x21" data-layer="n49-r-desc-2" data-label="说明" data-editable="text">{{desc-2}}</span>
 </span>
 </div>
@@ -3680,8 +3680,8 @@ a{color:inherit;text-decoration:none;}
      用途：社证墙：三条阶梯缩进评价卡（mono 星级 / 衬线引文 / 圆头像 + 名 + 身份），不旋转；第三条诚实扣分；mono 来源声明行 + 灰徽章说明（nb-g）。
      适合：2-4 条有名有身份的真实评价
      可以变：卡 2-4；缩进步进 11%；星级 3-5
-     槽位：n51-eyeno / n51-section / n51-title / n51-v / reviews[]（stars,quote,avatar,name,key） / n51-desc-1 / n51-desc-2 / n51-desc-3 / n51-kw / n51-desc-4 / page-no
-     限制：n51-eyeno≤2字符；reviews.stars≤5字；reviews.quote≤40字；reviews.avatar≤2字；reviews.name≤2字；reviews.key≤13字；n51-section≤12字；n51-title≤6字；n51-v≤5字；n51-desc-1≤24字；n51-desc-2≤3字；n51-desc-3≤3字；n51-desc-4≤22字；n51-kw≤6字；条数 2-4，短名对应 reviews[]-->
+     槽位：n51-eyeno / n51-section / n51-title / n51-v / reviews[]（stars,quote,avatar,name,persona） / n51-desc-1 / n51-desc-2 / n51-desc-3 / n51-kw / n51-desc-4 / page-no
+     限制：n51-eyeno≤2字符；reviews.stars≤5字；reviews.quote≤40字；reviews.avatar≤2字；reviews.name≤2字；reviews.persona≤13字；n51-section≤12字；n51-title≤6字；n51-v≤5字；n51-desc-1≤24字；n51-desc-2≤3字；n51-desc-3≤3字；n51-desc-4≤22字；n51-kw≤6字；条数 2-4，短名对应 reviews[]-->
 <section data-layout="N51-ugc">
   <div class="artwork-page cc-page n51" data-artwork data-size="1080x1440">
 
@@ -3710,7 +3710,7 @@ a{color:inherit;text-decoration:none;}
       <div class="who">
         <span class="av a" data-layer="n51-r-avatar" data-label="头像字" data-editable="text">{{avatar}}</span>
         <span class="nm" data-layer="n51-r-name" data-label="条目名" data-editable="text">{{name}}</span>
-<span class="role" data-layer="n51-r-key" data-label="键" data-editable="text">{{key}}</span>
+<span class="role" data-layer="n51-r-persona" data-label="人群签" data-editable="text">{{persona}}</span>
       </div>
     </div>
     
