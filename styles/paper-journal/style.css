@@ -57,13 +57,13 @@
   --space-0-6:.6cqw;  --space-0-7:.7cqw;  --space-0-8:.8cqw;  --space-1:1cqw;
   --space-1-2:1.2cqw;  --space-1-3:1.3cqw;  --space-1-4:1.4cqw;
   --space-1-5:1.5cqw;  --space-1-6:1.6cqw;  --space-1-7:1.7cqw;
-  --space-1-8:1.8cqw;  --space-1-9:1.9cqw;  --space-2:2cqw;
+  --space-1-8:1.8cqw;  --space-2:2cqw;
   --space-2-2:2.2cqw;  --space-2-3:2.3cqw;  --space-2-4:2.4cqw;
   --space-2-5:2.5cqw;  --space-2-6:2.6cqw;  --space-2-8:2.8cqw;
   --space-3:3cqw;  --space-3-2:3.2cqw;  --space-3-4:3.4cqw;
   --space-3-8:3.8cqw;  --space-4:4cqw;  --space-4-2:4.2cqw;
-  --space-4-5:4.5cqw;  --space-4-6:4.6cqw;  --space-5:5cqw;
-  --space-6-6:6.6cqw;  --space-6-9:6.9cqw;  --space-8-4:8.4cqw;
+  --space-4-5:4.5cqw;  --space-5:5cqw;
+  --space-6-9:6.9cqw;  --space-8-4:8.4cqw;  --space-11:11cqw;
   --space-list-indent:1.2em;
   --bleed-edge:12.4cqw;
 }
@@ -76,7 +76,9 @@
   --fs-2-5:2.5cqw;  --fs-2-6:2.6cqw;  --fs-2-8:2.8cqw;
   --fs-3:3cqw;  --fs-3-2:3.2cqw;  --fs-4-6:4.6cqw;
   --fs-4-8:4.8cqw;  --fs-5-4:5.4cqw;  --fs-7:7cqw;
-  --fs-8:8cqw;  --fs-9-2:9.2cqw;  --fs-20:20cqw;  --fs-40:40cqw;
+  --fs-20:20cqw;  --fs-40:40cqw;
+  /* 标题主档与 tech-blue 对齐（值即名）：默认 9.3 / 封面 10；本集不设 8 / 9.2 档。 */
+  --fs-9-3:9.3cqw;  --fs-10:10cqw;
 
   --lh-1:1;  --lh-1-15:1.15;  --lh-1-18:1.18;  --lh-1-2:1.2;
   --lh-1-3:1.3;  --lh-1-4:1.4;  --lh-1-48:1.48;  --lh-1-6:1.6;
@@ -92,7 +94,8 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .artwork-page{
   position:relative;
   isolation:isolate;
-  margin:0 auto;
+  display:flex;flex-direction:column;  /* 与 tech-blue 同构：flex column 顺流，四行自然排布 */
+  gap:0;margin:0 auto;                  /* 容器自身不得出现 cqw：它相对 viewport 解析，缩放会漂移 */
   width:1080px;
   height:1440px;
   container-type:size;
@@ -101,18 +104,16 @@ html,body{margin:0;padding:0;background:var(--ink);}
   color:var(--ink);
   font-family:var(--sans);
   line-height:var(--lh-1-6);
+  text-wrap:pretty;                     /* 与 tech-blue 同设置：末行不落孤字 */
   -webkit-font-smoothing:antialiased;
-  display:grid;
-  grid-template-rows:auto auto minmax(0,1fr) auto;
-  gap:var(--space-3-8);
-  padding:var(--space-4-6) 0 var(--space-4-2);
 }
-/* cqw 相对外层容器解析，基础字号由容器的直接子项继承。 */
+/* cqw 只在子元素上用（相对固定 1080px 画布，不随视口漂移）。
+   四行间距/上下边距全部下沉到直接子项的 margin——产品级边距真源在这里。 */
 .artwork-page>*{font-size:var(--fs-2-2);}
-.artwork-page>.page-header,
-.artwork-page>.heading,
-.artwork-page>.body,
-.artwork-page>.footer{margin-inline:var(--space-page);}
+.artwork-page>.page-header{margin:var(--space-3) var(--space-page) 0;}
+.artwork-page>.heading{margin:var(--space-3-8) var(--space-page) 0;}
+.artwork-page>.body{margin:var(--space-3-8) var(--space-page) 0;}
+.artwork-page>.footer{margin:var(--space-3-8) var(--space-page) var(--space-4-2);}
 .artwork-page.dark{
   --paper:#0E0D0C;
   --paper-2:#1A1714;
@@ -138,10 +139,10 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .wash{background:linear-gradient(180deg,var(--wash-ink-top),var(--wash-ink-mid) 55%,var(--wash-ink-bottom));}
 .artwork-page.dark .grain{mix-blend-mode:screen;opacity:.32;background-image:radial-gradient(var(--grain-light) .7px,transparent .8px);}
 .artwork-page.dark .wash{background:radial-gradient(70% 55% at 24% 10%,var(--wash-dark-accent),transparent 62%),linear-gradient(180deg,var(--wash-dark-top),var(--wash-dark-bottom));}
-.page-header{grid-row:1;display:flex;justify-content:space-between;align-items:flex-start;min-height:4.2cqw;position:relative;z-index:3;}
-.artwork-page>.heading{grid-row:2;}
-.artwork-page>.body{grid-row:3;}
-.artwork-page>.footer{grid-row:4;}
+.page-header{display:flex;justify-content:space-between;align-items:flex-start;min-height:4.2cqw;position:relative;z-index:3;flex:none;}
+.artwork-page>.heading{flex:none;}
+.artwork-page>.body{flex:1;min-height:0;}
+.artwork-page>.footer{flex:none;}
 .brand{display:flex;align-items:center;gap:var(--space-1-5);}
 .seal{width:4.2cqw;aspect-ratio:1;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--serif);font-size:var(--fs-2-6);border-radius:var(--radius-seal);box-shadow:inset 0 0 0 .18cqw var(--seal-ring);flex:none;}
 .seal img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit;}
@@ -152,9 +153,17 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .has-issue .issue{display:block;}
 .issue::first-line{font-family:var(--sans);font-size:var(--fs-1-4);color:var(--muted);}
 .artwork-page>.heading{display:flex;flex-direction:column;gap:var(--space-1-4);padding-top:var(--space-1-4);}
-.h1{font-size:var(--fs-8);line-height:var(--lh-1-18);font-weight:700;letter-spacing:var(--ls-n2);overflow-wrap:anywhere;line-break:strict;}
+/* 主标题：默认 9.3cqw（对齐 tech-blue Hero/内页大标题），封面组升 10cqw。
+   断行分三层，别混：① 根 text-wrap:pretty 优化末行均衡（与 tech-blue 同设置）；
+   ② line-break:strict 守中文标点禁则；③ 长英文/数字串溢出由 [data-editable="text"] 的
+   overflow-wrap:anywhere 兜底，此处不重复写（重复即第二处真源）。
+   真正的断行位置由内容侧用 <br> 在语义边界决定，见 styles/content-rules.md「断行位置」。 */
+.h1{font-size:var(--fs-9-3);line-height:var(--lh-1-18);font-weight:700;letter-spacing:var(--ls-n2);line-break:strict;}
+.n02 .h1,.n04 .h1,.n14 .h1,.n26 .h1{font-size:var(--fs-10);}
+/* 主标题高亮两式（与 tech-blue 同机制）：.hl 改色；.hl-line 也只改色（取消下划线）。 */
 .hl{color:var(--accent);}
-.sub{font-size:var(--fs-2-5);line-height:var(--lh-1-75);color:var(--muted);}
+.hl-line{color:var(--accent);}
+.sub{font-size:var(--fs-3);line-height:var(--lh-1-75);color:var(--muted);}
 .sub .hl{font-weight:700;}
 .kicker{display:flex;align-items:center;gap:var(--space-1-6);font-size:var(--fs-2-1);letter-spacing:var(--ls-20);color:var(--muted);font-weight:700;}
 .kicker::before{content:"";width:3cqw;height:.5cqw;background:var(--accent);border-radius:var(--radius-pill);flex:none;}
@@ -176,7 +185,7 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .bleed-right{margin-right:calc(0px - var(--space-page));}
 .bleed-x{margin-inline:calc(0px - var(--space-page));}
 .bleed-bottom{margin-bottom:calc(0px - var(--bleed-edge));}
-.flow-row>.region.cover-bleed{flex:0 0 54cqw;margin-right:calc(0px - var(--space-2-6));margin-bottom:calc(0px - var(--bleed-edge) - 22cqw);justify-content:flex-end;}
+.flow-row>.region.cover-bleed{flex:0 0 54cqw;margin-right:calc(0px - var(--space-2-6));margin-bottom:calc(0px - var(--bleed-edge) - 17cqw);justify-content:flex-end;}
 .cover-bleed>.phone{width:100%;height:auto;max-height:none;flex:none;z-index:4;}
 .timeline{padding-left:var(--space-6-9);}
 .timeline>.step{position:relative;flex:1 1 0;}
@@ -188,7 +197,7 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .decoration{pointer-events:none;}
 .footer{display:flex;justify-content:space-between;align-items:baseline;gap:var(--space-2);border-top:1px solid var(--line);padding-top:var(--space-1-7);font-size:var(--fs-1-6);letter-spacing:var(--ls-10);color:var(--muted);position:relative;z-index:3;}
 .pageno{font-variant-numeric:tabular-nums;white-space:nowrap;}
-.fcard{display:flex;align-items:center;gap:var(--space-1-6);width:100%;max-width:42cqw;flex:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-1-7) var(--space-2-3);box-shadow:0 1.4cqw 3cqw var(--shadow-card),0 .4cqw 1cqw var(--shadow-card-close);}
+.fcard{display:flex;align-items:center;gap:var(--space-1-6);width:100%;max-width:50cqw;flex:none;background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:var(--space-1-7) var(--space-2-3);box-shadow:0 1.4cqw 3cqw var(--shadow-card),0 .4cqw 1cqw var(--shadow-card-close);}
 .fcard.compact{padding:var(--space-1-7);}
 .fcard>div,.frow>div,.ck>div,.step>div,.ldr>div{min-width:0;}
 .fcard>div{flex:1;}
@@ -196,7 +205,9 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .fcard .t{font-weight:700;font-size:var(--fs-2-1);line-height:var(--lh-1-3);}
 .fcard .s{font-size:var(--fs-1-6);color:var(--muted);margin-top:var(--space-0-5);}
 .frow,.ck{display:flex;gap:var(--space-2);align-items:flex-start;padding:var(--space-2-2) 0;border-bottom:1px solid var(--line);flex:none;}
-.frow:last-child,.ck:last-child{border-bottom:0;}
+/* 末条去下划线：用「后面没有同类兄弟」判，不用 :last-child——可选槽留空时它仍占 :last-child 位，
+   末条会白白多一条线（N13/N18 实测）。:has(~ .x) 与可选槽是否隐藏无关。 */
+.frow:not(:has(~ .frow)),.ck:not(:has(~ .ck)){border-bottom:0;}
 .frow .t,.ck .t{font-weight:700;font-size:var(--fs-2-6);line-height:var(--lh-1-4);}
 .frow .d,.ck .n{font-size:var(--fs-1-95);line-height:var(--lh-1-6);color:var(--muted);margin-top:var(--space-0-7);}
 .cno{width:4.2cqw;aspect-ratio:1;border-radius:50%;border:.3cqw solid var(--accent);color:var(--accent);display:grid;place-items:center;font-family:var(--serif);font-size:var(--fs-2);font-variant-numeric:lining-nums;flex:none;background:var(--card);}
@@ -224,7 +235,7 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .serif{font-family:var(--serif);font-size:var(--fs-3-2);line-height:var(--lh-1-65);}
 .quote{display:flex;flex-direction:column;gap:var(--space-3);}
 .quote .serif{font-size:var(--fs-3);line-height:var(--lh-1-65);}
-.quote.hero .serif{font-size:var(--fs-9-2);line-height:var(--lh-1-48);}
+.quote.hero .serif{font-size:var(--fs-9-3);line-height:var(--lh-1-48);}
 .quote .source{font-size:var(--fs-2);color:var(--muted);}
 .rule{width:10cqw;height:.5cqw;background:var(--accent);border-radius:var(--radius-pill);flex:none;}
 .quote .credit{font-size:var(--fs-1-9);letter-spacing:var(--ls-20);color:var(--muted);}
@@ -241,7 +252,10 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .ledger .n{font-family:var(--serif);font-size:var(--fs-7);line-height:var(--lh-1);color:var(--accent);flex:none;font-variant-numeric:tabular-nums;text-align:right;}
 .ledger .u{font-size:var(--fs-2-2);font-family:var(--sans);color:var(--muted);margin-left:var(--space-0-8);}
 .region.bleed{margin-inline:calc(0px - var(--space-page));}
-.ghost{position:absolute;right:0;bottom:8cqw;font-family:var(--serif);font-size:var(--fs-40);color:var(--ink);opacity:.05;line-height:var(--lh-1);z-index:-1;}
+/* ghost 已从 overlay 拖出为 artwork-page 直接子元素。
+   pointer-events:none + z-index:-1：编辑器不抢焦点、渲染层完全在主内容之下，
+   不会遮挡 shot 图槽 / phone / body 任何内容。opacity .05 极淡保证可见但不干扰。 */
+.ghost{position:absolute;right:0;bottom:var(--space-11);font-family:var(--serif);font-size:var(--fs-40);color:var(--ink);opacity:.05;line-height:var(--lh-1);z-index:-1;pointer-events:none;}
 .ghost.two{font-size:var(--fs-20);}
 .overlay{position:absolute;inset:0;pointer-events:none;z-index:-1;}
 .step{display:flex;gap:var(--space-2-6);align-items:flex-start;padding:var(--space-1-8) 0;}
@@ -266,8 +280,8 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .bars .labs{display:flex;gap:var(--space-2-4);font-size:var(--fs-1-7);color:var(--muted);}
 .bars .labs>span{flex:1;text-align:center;}
 .ba{padding:var(--space-2-8) var(--space-3-4);border-radius:var(--radius-shot);}
-.ba.before{background:var(--paper-2);}
-.ba.after{background:var(--card);border:1px solid var(--line);border-left:.7cqw solid var(--accent);}
+.ba.before{background:var(--paper-2);border:1px solid transparent;}
+.ba.after{background:var(--card);border:1px solid var(--line);box-shadow:inset .7cqw 0 0 var(--accent);}
 .ba .bt{font-size:var(--fs-2-5);font-weight:700;margin-bottom:var(--space-1-8);}
 .ba.before .bt{color:var(--muted);text-decoration:line-through;text-decoration-thickness:.25cqw;}
 .ba.after .bt{color:var(--accent);}
@@ -286,14 +300,23 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .dcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-shot);box-shadow:0 2cqw 5.5cqw var(--shadow-dcard);padding:var(--space-3-8) var(--space-4-2);display:flex;flex-direction:column;gap:var(--space-2-6);}
 .dcard .q{font-family:var(--serif);font-size:var(--fs-3-2);line-height:var(--lh-1-7);}
 .dcard .src{font-size:var(--fs-2);color:var(--muted);}
+/* N44 双卡结构专用：dcard.val 表示"评价值/维度值"，与 N08 的 dcard.src（来源）语义分离。
+   样式沿用 .dcard .src 的 muted 小字，但在 .n44 下用 --accent 强调，让评价值更醒目。 */
+.dcard .val{font-size:var(--fs-2-4);color:var(--muted);}
+.n44 .dcard .val{font-family:var(--serif);font-size:var(--fs-3);color:var(--accent);font-variant-numeric:tabular-nums;}
 .dcard .note{border-left:.5cqw solid var(--accent);padding-left:var(--space-1-8);font-size:var(--fs-2);}
 .darkcard{background:var(--ink-card);color:var(--on-ink-card);border:1px solid var(--on-ink-line);border-radius:var(--radius-shot);padding:var(--space-3-2) var(--space-4);}
 .darkcard .h{font-size:var(--fs-2-5);font-weight:700;margin-bottom:var(--space-1-4);}
 .darkcard .r{display:flex;justify-content:space-between;gap:var(--space-2);padding:var(--space-1-8) 0;border-bottom:1px solid var(--line);}
 .darkcard .r:last-child{border:0;}
 .darkcard .n{font-family:var(--serif);color:var(--accent);}
-.seal-lg{width:8cqw;aspect-ratio:1;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--serif);font-size:var(--fs-4-8);border-radius:var(--radius-seal-lg);align-self:flex-start;}
+/* 印章：writing-mode:vertical-rl 强制竖写，
+   单字居中自然，双字自动上下排成传统印章样式。
+   用 block + height:auto 让文本自然撑开高度，
+   不用 grid/flex（会与 writing-mode 冲突导致裁切）。 */
+.seal-lg{width:6cqw;height:auto;background:var(--accent);color:var(--on-accent);display:inline-block;font-family:var(--serif);font-size:var(--fs-2-6);line-height:var(--lh-1-2);border-radius:var(--radius-seal-lg);box-shadow:inset 0 0 0 .18cqw var(--seal-ring);flex:none;writing-mode:vertical-rl;text-orientation:upright;overflow:visible;}
 .qa{border-bottom:1px solid var(--line);padding:var(--space-2-2) 0;}
+.qa:not(:has(~ .qa)){border-bottom:0;padding-bottom:0;}
 .qa .question{font-size:var(--fs-2-8);font-weight:700;}
 .qa .answer{font-size:var(--fs-2-2);color:var(--muted);line-height:var(--lh-1-8);margin-top:var(--space-1-3);}
 .region.tight,.flow-col.tight{gap:0;}
@@ -313,8 +336,107 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .flow-grid.g1c2r{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,auto);align-content:center;max-width:46cqw;margin-inline:auto;}
 .flow-grid.g3c{grid-template-columns:repeat(3,minmax(0,1fr));align-content:center;}
 .shot>img.ar43{aspect-ratio:1280/960;}
-.shot.sq{aspect-ratio:1/1;flex:none;width:100%;}
-.fcard.w50{max-width:50cqw;}
+/* 方形窗口：比例定在 img 上，figure 上的 aspect-ratio 只管外框——
+   `.shot>img{height:0;flex:1 1 0}` 按「框高减图注」重算图片盒，1:1 被拉成 1.11，
+   contain 左右留白、cover 上下各裁半行（N40 文字重叠的成因）。
+   定宽 33cqw 落在 img 上反算高，两窗同尺寸。 */
+.shot.sq{flex:none;width:33cqw;margin-inline:auto;}
+.shot.sq>img{width:100%;height:auto;flex:none;aspect-ratio:1/1;}
+/* 放大裁切窗：素材与窗口同为 1:1 时 cover 不会真裁，差异要靠模板侧放大产生——
+   这样图槽比例、素材比例、盒形比例三者一致（预检与盒形体检都不告警），
+   画面仍能如实表现「边缘被切掉」。裁切用 img 自己的 clip-path 而不是父级 overflow：
+   父级 overflow 会把窗口下方的图注一起埋掉，左右两窗一边有图注、一边没有。 */
+.shot.zoom{overflow:hidden;}
+.shot.zoom>img{object-fit:cover;object-position:center;transform:scale(1.5);clip-path:inset(16.6667%);}
+
+/* 可选槽：plan 留空 → render 把占位符清空 → 空节点按 :empty 隐藏，随之让出 flex gap。
+   fcard 有两个槽，用双 :has 判「标题与说明都空」；单槽文本块直接 :empty。 */
+[data-optional]:empty{display:none;}
+.fcard:has(> div > .t:empty):has(> div > .s:empty){display:none;}
 
 /* ===== 专属段 · 母版私有布局 ===== */
+/* N40 双窗对照：一页装两窗 + 两卡 + 一条通栏句，纵向预算不足，卡片内边距与条间距按本母版单独收紧。
+   并排两卡同高由 grid 行高决定，否则一边多折一行就底边不齐（实测差 37px）。 */
+.n40 .ba{flex:1 1 auto;padding:var(--space-2-4) var(--space-3-4);}
+.n40 .ba li{margin-top:var(--space-1);}
+/* N11 金句页：印章单占 main 末尾一条 region 会让正文与页脚空出 150px、像漂在页脚上，
+   故并进金句区末尾、右对齐、压一条通栏细线作落款；说明文字限宽让行长贴近金句。 */
+/* 落款行横排由 seal-row 的 flex-direction:row 决定：seal-lg 在 flex column 里被 min-height:auto
+   按文本撑成红纸条（2 字实测 86×166），横排后宽高锁 8cqw 才保持方形印章。
+   SVG/figure 页的 px 字号不归 fail 7 管，这里是 cqw 排版域。 */
+.n11 .seal-row{flex-direction:row;align-items:flex-end;justify-content:flex-end;border-top:1px solid var(--line);padding-top:var(--space-2-6);width:100%;flex:none;}
+.n11 .text-block{max-width:76cqw;}
+/* 双栏容纳说明头允许的最长 5 字；宽高与字号已由基础 `.seal-lg` 锁死，这里只改排字方式。 */
+.n11 .seal-row .seal-lg{align-self:flex-end;}
+/* N42 单图出血：图注占图片下方独立一行（32px + 15px 间距）会把图片盒压到 1.56，偏离声明的 3:2；
+   图注压在图片下沿作字幕条，图片吃满整个 region，盒比例回到 1.46 ≈ 3:2，出血吃满。 */
+/* N44 手机+双卡：页底那条通栏 note 会把手机高度挤掉 83px（region 剩 740，机宽 373）。
+   sidecard-note 属右侧卡片，并入右栏后 flow-row 拿到整块 823，机宽 415；
+   栏宽按 0.92:1.08 分，手机贴左栏满高、卡片栏更宽。 */
+/* N45 居中手机两侧标注：三条真流式栏（左卡栏/手机/右卡栏）垂直居中并排时，卡片与手机内容没有对应关系。
+   舞台 + 两侧浮动层：卡片绝对定位，位置读 plan 坐标槽（data-pin，percent 参照系 = 舞台整块），
+   卡片中心落在给点；不传坐标时落到左右默认位。卡宽 24cqw，舞台两侧各留 26cqw，卡片不压手机。 */
+/* N08 右栏顶对齐时，详情卡 + 4:3 图吃满高度，图片下沿离页底通栏句剩 3px，图注与那句重叠；
+   整栏垂直居中让图与下方留白对称。 */
+.n08 .region.w12{justify-content:center;gap:var(--space-2);}
+.n08 .dcard{padding:var(--space-3) var(--space-4-2);}
+/* .shot.natural 是 flex:0 1 auto，会连同图注一起被压缩：图注被挤出 figure、直接压到页底句上。
+   本页右栏宽度即图宽，禁用收缩后改由 90% 宽度留出余量。 */
+.n08 .shot.natural{flex:none;}
+.n08 .shot.natural>img{width:90%;margin-inline:auto;}
+.n45-stage{position:relative;display:flex;align-items:center;justify-content:center;flex:1;min-height:0;min-width:0;}
+.n45-stage>.phone{flex:none;height:100%;width:auto;max-width:100%;}
+.n45-pins{position:absolute;inset:0;pointer-events:none;}
+.n45-note{position:absolute;width:24cqw;max-width:24cqw;transform:translateY(-50%);}
+.n45-pins-left .n45-note{left:var(--space-3-4);}
+.n45-pins-right .n45-note{right:var(--space-3-4);}
+.n45-pins-left .n45-note:nth-of-type(1){top:22%;}
+.n45-pins-left .n45-note:nth-of-type(2){top:60%;}
+.n45-pins-right .n45-note:nth-of-type(1){top:30%;}
+.n45-pins-right .n45-note:nth-of-type(2){top:68%;}
+.n44 .flow-row>.region{flex:.92 1 0;}
+.n44 .flow-row>.region:last-child{flex:1.08 1 0;}
+.n44 .region .region{gap:var(--space-1-6);flex:none;}
+.n42 .shot{position:relative;}
+.n42 .shot>.cap{position:absolute;left:0;right:0;bottom:0;text-align:left;padding:var(--space-1-2) var(--space-page);background:color-mix(in srgb, var(--paper) 84%, transparent);backdrop-filter:blur(.6cqw);}
+/* N46 结论摘要：内容页标题降 7 档，主结论用 lead 档，发现条用标题/正文两档；
+   结论卡与发现区保持纵向主次，不引入新颜色。 */
+.n46 .h1{font-size:var(--fs-7);}
+.n46 .n46-summary{display:flex;flex-direction:column;gap:var(--space-1-8);padding:var(--space-3-2) var(--space-4);}
+.n46 .n46-head{font-size:var(--fs-2-4);font-weight:700;letter-spacing:var(--ls-12);color:var(--muted);}
+.n46 .n46-lead{font-size:var(--fs-3-2);line-height:var(--lh-1-65);}
+.n46 .n46-foot{font-size:var(--fs-1-9);color:var(--muted);line-height:var(--lh-1-6);}
+.n46 .n46-row{display:flex;align-items:flex-start;gap:var(--space-3-4);padding-bottom:var(--space-2-4);border-bottom:1px dashed var(--line);}
+.n46 .n46-row:last-child{padding-bottom:0;border-bottom:none;}
+.n46 .n46-row>div{flex:1;min-width:0;}
+.n46 .n46-row .k{font-family:var(--serif);font-size:var(--fs-2-8);color:var(--accent);flex:none;width:8cqw;line-height:var(--lh-1-3);}
+.n46 .n46-row .t{font-weight:700;font-size:var(--fs-2-6);line-height:var(--lh-1-5);}
+.n46 .n46-row .d{font-size:var(--fs-2-05);color:var(--muted);line-height:var(--lh-1-7);margin-top:var(--space-1);}
+/* N47 · 资源入口（内容页）：2×2 资源卡 + 使用边界卡。档位同 N46 内容页——标题 7 / 卡题 2.6 / 正文 2.05 / 备注 1.9。 */
+.n47 .h1{font-size:var(--fs-7);}
+.n47>.heading{gap:var(--space-1-2);}
+.n47 .body>.region{gap:var(--space-2-6);}
+.n47 .n47-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-2-6);}
+.n47 .n47-card{display:flex;flex-direction:column;padding:var(--space-3) var(--space-3-4);}
+.n47 .n47-card .tag{font-size:var(--fs-2);color:var(--accent);letter-spacing:var(--ls-10);font-weight:700;}
+.n47 .n47-card .t{font-size:var(--fs-2-6);font-weight:700;line-height:var(--lh-1-4);margin-top:var(--space-1-2);}
+.n47 .n47-card .d{font-size:var(--fs-2-05);color:var(--muted);line-height:var(--lh-1-6);margin-top:var(--space-0-7);}
+.n47 .n47-bounds{display:flex;flex-direction:column;gap:var(--space-1-2);padding:var(--space-2-6) var(--space-3-4);}
+.n47 .n47-bounds .head{font-size:var(--fs-2-4);font-weight:700;letter-spacing:var(--ls-12);color:var(--muted);}
+.n47 .n47-bounds .foot{font-size:var(--fs-1-9);color:var(--muted);line-height:var(--lh-1-6);}
 .n26 .pageno{display:none;}
+/* N35a 三指标配图：shot 图槽撑满 region 宽度，contain 4:3 自然高。 */
+.n35a .shot.natural{flex:none;width:100%;margin-top:var(--space-2);}
+
+/* 手机模型放大（N01/N04/N09/N28/N44 人工复核项）：手机宽度由 height × aspect-ratio(910/1806) 反算，
+   不由右栏 region 宽度决定——画布 3:4 比手机 910/1806 宽，手机吃满 region 全高后横向留出空隙（实测 86px），
+   所以左栏放给 44cqw 撑宽 fcard，右侧空隙靠 align-self:flex-end 贴右对齐吃掉。
+   手机 height:100% 要同时覆盖全局 max-height，否则反算出的高度溢出 region 底部。 */
+.n01 .flow-row>.region:first-child{flex:0 1 44cqw;min-width:0;}
+.n01 .flow-row>.region:last-child{flex:1 1 0;min-width:0;align-items:flex-end;justify-content:flex-start;}
+.n01 .flow-row>.region:first-child .fcard{max-width:none;}
+.n01 .phone{height:100%;max-height:none;max-width:none;align-self:flex-end;}
+.n04 .phone{height:100%;min-height:60cqw;max-height:88cqw;}
+.n09 .phone{height:auto;width:auto;min-height:56cqw;max-height:none;flex:1 1 auto;}
+.n28 .phone{height:100%;min-height:60cqw;max-height:108cqw;}
+.n44 .phone.h75{height:82cqw;min-height:70cqw;max-height:82cqw;}

@@ -7,21 +7,21 @@
 
 1. 先按 `catalog.md` 选语义匹配的 `layoutBase`，再按本篇挑共享组件。组件三个来源：共享类直接用；复制母版结构并改自造类名；完全自造并在页内 `<style>` 定义。
 2. 文案写死，只保留 `{{page-no}}` / `{{progress}}`，且必须挂在对应 `data-sys` 节点内。品牌三槽与机械槽建议带 `data-sys`，render 惰性注入。
-3. 每页有且只有一个标题角色并带 `data-role`：封面用 `cover-title`，中间页用 `page-title`，末页可用 `closing-quote`；标题节点同时写 `data-layer` 与 `data-editable="text"`。
+3. **每个自由组合页**（`custom/composed-*`）有且只有一个标题角色并带 `data-role`：封面用 `cover-title`，中间页用 `page-title`，末页可用 `closing-quote`；标题节点同时写 `data-layer` 与 `data-editable="text"`。**固定母版页不写 `data-role`**——字号由 `.h1` 与根类级联决定；下表强制列只对组合页生效。
 4. 先跑 `node script/composed.mjs <任务工作区>/plan.json`，再按 `references/COMPOSED-MODE.md` 做出图前与出图后体检。
 
 ### 0.1 `data-role` 约定
 
 | 值 | 强制 | 绑定令牌 | 用途 |
 |---|---|---|---|
-| `cover-title` | 第 1 页必填（唯一） | `--fs-8` | 封面主标题 |
-| `page-title` | 中间页必填（唯一）；末页可与 `closing-quote` 二选一 | `--fs-8` | 页面主标题 |
-| `closing-quote` | 末页可选（与 `page-title` 二选一） | `--fs-9-2` | 收尾金句 |
-| `body` | 可选 | 不强制 | 叙述正文 |
-| `label` | 可选 | 不强制 | 标签、眉标、小字 |
-| `num` | 可选 | 不强制 | 数字 |
+| `cover-title` | 组合页第 1 页要有，1 个 | `--fs-10` 或 `--fs-9-3` | 封面主标题（分档读 `style.css` 的 `.h1` 覆写行） |
+| `page-title` | 组合页中间页要有，1 个；末页可与 `closing-quote` 二选一 | `--fs-9-3` 或 `--fs-10` | 页面主标题（`.h1` 按根类分档） |
+| `closing-quote` | 组合页末页可选（与 `page-title` 二选一） | `--fs-9-3` | 收尾金句（Hero 金句档） |
+| `body` | 可留空 | 留空即按继承 | 叙述正文 |
+| `label` | 可留空 | 留空即按继承 | 标签、眉标、小字 |
+| `num` | 可留空 | 留空即按继承 | 数字 |
 
-本风格不开放 `page-title-compact`：`cover-title` / `page-title` 统一走 `--fs-8`，`closing-quote` 走 `--fs-9-2`；密度不足时改结构或提炼文案，不缩标题。令牌值只在 `style.css :root` 维护。
+本风格不开放 `page-title-compact`：`cover-title` / `page-title` 都走共享类 `.h1`，字号由根类级联决定——分档类清单读 `style.css` 的 `.h1` 覆写行，`--fs-*` 值读该文件 `:root`，本文不抄类名与 cqw 值。`closing-quote` 走 `--fs-9-3`。两档都由 `.h1` 级联出来，别用自造类跳档；密度不足时改结构或提炼文案，不缩标题。
 
 ## 1. 画布与骨架
 
@@ -48,9 +48,9 @@
 | 品牌栏 | `.brand` / `.seal` / `.nm` / `.tg` | logo、品牌名走系统槽；副标是固定风格文字 |
 | 期号 | `.issue` / `.has-issue` | 纯文本两行；根加 `.has-issue` 才显示 |
 | 主副标题 | `.heading` / `.h1` / `.sub` / `.kicker` | 主标题无衬线；副题与眉题按语义使用 |
-| 要点卡 | `.fcard` / `.ic` / `.t` / `.s` | 序号圆点、标题、一句说明；可 `.compact` / `.w50` |
+| 要点卡 | `.fcard` / `.ic` / `.t` / `.s` | 序号圆点、标题、一句说明；最大宽 50cqw；可 `.compact` |
 | 清单行 | `.frow` / `.ck` / `.cno` / `.box` | 普通行或复选行；`.done` 表示已完成 |
-| 截图窗 | `.shot` / `.cap` | 默认等比容纳；`.fill` 铺满裁切；`.sq` 方形窗口 |
+| 截图窗 | `.shot` / `.cap` | 默认等比容纳；`.fill` 铺满裁切；`.sq` 方形窗口（定宽 33cqw，比例定在 img 上）；`.zoom` 在方窗内放大 1.5 倍取裁切 |
 | 手机单元 | `.phone` / `.phone-shot` / `.frame-img` / `.phone-cell` | 壳图固定，内屏绝对定位；不要在组合页自造第二套框 |
 | 旁注 | `.mn` / `.mn.lead` | 左侧竖线或右侧引线 |
 | 时间线 | `.timeline` / `.step` / `.num` | 有序步骤；序号与说明分开 |
