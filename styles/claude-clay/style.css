@@ -2234,6 +2234,7 @@ html, body{
   font-size:var(--fs-1-67);
   font-weight:700;
   z-index:2;
+  transform:translate(-50%,-50%);  /* 坐标=钉心（与 render 注入态同一套语义，见下方钉位注释） */
   box-shadow:0 0 0 var(--space-0-46) rgba(217,119,87,.16)
 }
 
@@ -2285,10 +2286,22 @@ html, body{
 
 
 /* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
-.n23 [data-layer="n23-pin-1"]{ left:12%; top:26% }  /* n23-x17 */
-.n23 [data-layer="n23-pin-2"]{ left:47%; top:62% }  /* n23-x18 */
-.n23 [data-layer="n23-pin-3"]{ left:70%; top:30% }  /* n23-x19 */
-.n23 [data-layer="n23-pin-4"]{ left:86%; top:58% }  /* n23-x20 */
+
+/* 钉位：首选 plan 坐标槽 n23-pin-1-pos..n23-pin-4-pos（参照系 percent：{x,y} = 截图框内百分比，
+   钉心落在给点，render 注入内联 left/top/transform 覆盖下面四条）——换任意截图都能钉准；
+   不传坐标才落到下面这组兜底默认。
+
+   坐标语义 = 钉心，由 .n23 .dmark 的 translate(-50%,-50%) 实现（与注入态同一套，不留第二套）。
+   下面四条不是手调值，是「原值 + 半颗钉」：left/top = 原值 + var(--space-3-33)/2（= 1.665cqw），
+   用 calc 写、不四舍五入——取整成 1.93% / 3.88% 会留约 0.04px 残差（实测），肉眼不可见但破坏逐像素回归基线。
+   参考换算：横向 1.665 ÷ 86.29 = 1.93%，纵向 1.665 ÷ 42.96 = 3.88%
+   （框 2:1，纵向百分比刻度约两倍；差 0.1 来自 2px 边框，内框实为 2.009:1）。
+   原值（源页校准）留在每条行尾注释里，n23-xNN 溯源不断。
+   ⚠ 贴边：.shot 是 overflow:hidden，钉心语义下贴边会裁掉半颗钉——给点留横向 3%–97%、纵向 4%–96%。 */
+.n23 [data-layer="n23-pin-1"]{ left:calc(12% + var(--space-3-33)/2); top:calc(26% + var(--space-3-33)/2) }  /* n23-x17 原 12/26 + 半钉 */
+.n23 [data-layer="n23-pin-2"]{ left:calc(47% + var(--space-3-33)/2); top:calc(62% + var(--space-3-33)/2) }  /* n23-x18 原 47/62 + 半钉 */
+.n23 [data-layer="n23-pin-3"]{ left:calc(70% + var(--space-3-33)/2); top:calc(30% + var(--space-3-33)/2) }  /* n23-x19 原 70/30 + 半钉 */
+.n23 [data-layer="n23-pin-4"]{ left:calc(86% + var(--space-3-33)/2); top:calc(58% + var(--space-3-33)/2) }  /* n23-x20 原 86/58 + 半钉 */
 .n23 .note-block{ margin-top:var(--space-2-59) }  /* n23-x45 */
 
 /* ---------- N24 · 手机叠图 ---------- */

@@ -2971,8 +2971,8 @@ a{color:inherit;text-decoration:none;}
 <!-- ============ N23 · 标注截图 ============
      用途：截图深读页：全宽 2:1 大图（ph-img），图上叠 4 枚陶土底白字
      适合：一张信息密度高的截图 + 3-4 个可指认的局部亮点；不适合：标注点多于 4 个；截图无明确局部；需要多图并置
-     可以变：标注点 3-4 个（超过记不住）；图例 2×2 固定
-     槽位：n23-eyeno / n23-section / n23-title / n23-v / n23-sub / n23-pin-1 / n23-pin-2 / n23-pin-3 / n23-pin-4 / n23-desc-1 / n23-desc-2 / items[]（pin,title,desc） / n23-desc-3 / n23-kw / n23-desc-4 / page-no
+     可以变：标注点 3-4 个（超过记不住）；图例 2×2 固定；钉位可配（坐标槽 n23-pin-1-pos..n23-pin-4-pos 传 {x,y} = 钉心在截图框内的百分比，AI 看图给点，不传保留母版默认校准）；给点须留边——横向 3%–97%、纵向 4%–96%，截图框 overflow:hidden，贴边会裁掉半颗钉
+     槽位：n23-eyeno / n23-section / n23-title / n23-v / n23-sub / n23-pin-1 / n23-pin-2 / n23-pin-3 / n23-pin-4 / n23-pin-1-pos/n23-pin-2-pos/n23-pin-3-pos/n23-pin-4-pos（可选坐标槽 {x,y}=钉心，参照系 percent=截图框） / n23-desc-1 / n23-desc-2 / items[]（pin,title,desc） / n23-desc-3 / n23-kw / n23-desc-4 / page-no
      限制：n23-eyeno≤2字符；items.pin≤2字；items.title≤16字；items.desc≤16字；n23-section≤18字；n23-title≤6字；n23-v≤4字；n23-sub≤25字；n23-pin-1≤2字；n23-pin-2≤2字；n23-pin-3≤2字；n23-pin-4≤2字；n23-desc-1≤7字；n23-desc-2≤23字；n23-desc-3≤5字；n23-desc-4≤24字；n23-kw≤3字；条数 3-4，短名对应 items[]
 
      hl：n23-v（高亮词槽）
@@ -3004,10 +3004,10 @@ a{color:inherit;text-decoration:none;}
 <img class="ph-img__img" data-slot="image" data-layer="n23-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="2:1">
 <span class="ph-img__label">SCREENSHOT · 产品主界面 · 2:1</span>
 </div>
-    <span class="dmark" data-layer="n23-pin-1" data-label="钉号" data-editable="text">{{n23-pin-1}}</span>
-    <span class="dmark" data-layer="n23-pin-2" data-label="钉号" data-editable="text">{{n23-pin-2}}</span>
-    <span class="dmark" data-layer="n23-pin-3" data-label="钉号" data-editable="text">{{n23-pin-3}}</span>
-    <span class="dmark" data-layer="n23-pin-4" data-label="钉号" data-editable="text">{{n23-pin-4}}</span>
+    <span class="dmark" data-layer="n23-pin-1" data-label="钉号" data-editable="text" data-pin="n23-pin-1-pos" data-pin-frame="percent">{{n23-pin-1}}</span>
+    <span class="dmark" data-layer="n23-pin-2" data-label="钉号" data-editable="text" data-pin="n23-pin-2-pos" data-pin-frame="percent">{{n23-pin-2}}</span>
+    <span class="dmark" data-layer="n23-pin-3" data-label="钉号" data-editable="text" data-pin="n23-pin-3-pos" data-pin-frame="percent">{{n23-pin-3}}</span>
+    <span class="dmark" data-layer="n23-pin-4" data-label="钉号" data-editable="text" data-pin="n23-pin-4-pos" data-pin-frame="percent">{{n23-pin-4}}</span>
   </div>
   <div class="cap-row">
 <b data-layer="n23-desc-1" data-label="说明" data-editable="text">{{n23-desc-1}}</b>
