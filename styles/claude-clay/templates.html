@@ -1441,7 +1441,7 @@ a{color:inherit;text-decoration:none;}
 
   <div class="toc">
     <!-- repeat ×6-9: 单元 clone；条数动态 6-9（下限防守：少于 6 目录偏疏；联动：行距弹性均分），短名对应 items[]；hot:" hot" 为高亮行，普通行填 "-" -->
-<div class="row{{hot}}" data-optional data-repeat="items">
+<div class="row{{hot}}" data-repeat="items">
 <span class="no" data-layer="n07-r-no" data-label="序号" data-editable="text">{{no}}</span>
 <span class="name" data-layer="n07-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 <span class="d" data-layer="n07-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
@@ -1728,7 +1728,7 @@ a{color:inherit;text-decoration:none;}
 
   <div class="mile">
     <div class="mrow up">
-      <!-- repeat ×3-3: 固定 3 单元，短名对应 cells[]；每单元 = 卡 + 空位，末单元空位由 CSS 隐藏（占列 1/3/5） -->
+      <!-- repeat ×3-3: 单元 clone；条数固定 3，短名对应 cells[]；每单元 = 卡 + 空位，末单元空位由 CSS 隐藏（占列 1/3/5） -->
 <div class="mpair" data-repeat="cells">
 <div class="mcell"><div class="w-card mcard up">
         <div class="m-when" data-layer="n11-r-time" data-label="时间" data-editable="text">{{time}}</div>
@@ -1739,7 +1739,7 @@ a{color:inherit;text-decoration:none;}
 </div>
     </div>
     <div class="maxis">
-      <!-- repeat ×4-4: 固定 4 实心节点，短名对应 items[]；末位空心 next 节点写死在后（共 5 节点） -->
+      <!-- repeat ×4-4: 单元 clone；条数固定 4，短名对应 items[]；末位空心 next 节点写死在后（共 5 节点） -->
 <span class="ncell" data-repeat="items">
 <span class="nd">
 </span>
@@ -1750,7 +1750,7 @@ a{color:inherit;text-decoration:none;}
 </span>
     </div>
     <div class="mrow down">
-      <!-- repeat ×2-2: 固定 2 单元，短名对应 cells-2[]；每单元 = 空位 + 卡 + 空位，末单元尾部空位由 CSS 隐藏（占列 2/4） -->
+      <!-- repeat ×2-2: 单元 clone；条数固定 2，短名对应 cells-2[]；每单元 = 空位 + 卡 + 空位，末单元尾部空位由 CSS 隐藏（占列 2/4） -->
 <div class="mpair" data-repeat="cells-2">
 <div class="mcell"></div>
 <div class="mcell"><div class="w-card mcard down">
@@ -2068,7 +2068,7 @@ a{color:inherit;text-decoration:none;}
 
   <div class="tg-wrap">
     <div class="tg-rows">
-      <!-- repeat ×3-3: 固定 3 条，短名对应 items[]；行距弹性均分 -->
+      <!-- repeat ×3-3: 单元 clone；条数固定 3，短名对应 items[]；行距弹性均分 -->
 <div class="tg-row" data-repeat="items">
 <span class="no" data-layer="n15-r-no" data-label="序号" data-editable="text">{{no}}</span>
 <span>
@@ -2083,7 +2083,7 @@ a{color:inherit;text-decoration:none;}
       
     </div>
     <div class="tg-grid">
-      <!-- repeat ×6-6: 固定 6 格（2 列 × 3 行），短名对应 shots[] -->
+      <!-- repeat ×6-6: 单元 clone；条数固定 6（2 列 × 3 行），短名对应 shots[] -->
 <div class="shot" data-repeat="shots">
 <div class="ph-img" data-fit="cover" data-filled>
 <img class="ph-img__img" data-slot="image" data-layer="n15-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="3:4">
