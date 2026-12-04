@@ -6,7 +6,7 @@
  * 这时候任务工作区的 plan.json 通常已经没了，重跑 render 这条路走不通；
  * 本脚本只读交付目录里的 P 页 HTML，就地补出 editor.manifest.json，PNG 与页面一个字都不动。
  *
- * 只补 manifest，不补 fields.json：编辑器不读生成期 fields（pageApp 契约自述「读生成期初稿」尚未实现），
+ * 只补 manifest，不补 fields.json：编辑器不读生成期 fields（shared/editor-template.html 全文没有 fields.json 这个字），
  * 而事后从 HTML 反解文本填 fields 会破 span.hl 结构、且天然拿不到图槽的 crop——为一个没有消费者的文件
  * 造第二条转写路径，只会让「键 = data-layer」这条单一真源出现两个版本。要 fields 就走重跑 render 那条路。
  *
@@ -97,4 +97,4 @@ if (before === after) {
 
 for (const w of preWarns) console.warn('⚠ ' + w);
 console.log('ℹ 未生成 fields.json：编辑器不读生成期 fields（打开看到的就是 HTML 终稿）；需要它就重跑 render 加 --with-editor');
-console.log(`\n下一步：node <pageApp>/demo/pack.mjs "${dir}"，再打开 covers-edit.html`);
+console.log(`\n下一步：node script/editor-pack.mjs "${dir}"，再打开 covers-edit.html`);

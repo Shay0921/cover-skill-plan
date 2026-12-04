@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="非晚封面工坊 · 刘非晚学AI 的本地封面编辑器">
+<link rel="icon" href="data:,">
+<title>非晚封面工坊 · 本地封面编辑器</title>
+<style>
+:root{color-scheme:dark;--bg:#121416;--panel:#1d2024;--raised:#272b30;--line:#343a40;--text:#f0f1f3;--muted:#a3abb5;--accent:#b8e3c3;--blue:#85aef8}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:13px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;color:var(--text);background:var(--bg)}
+button,input,textarea,select{font:inherit}
+button,summary{cursor:pointer}button{color:inherit}button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#ed-app{display:flex;flex-direction:column;height:100dvh;min-width:760px}
+#ed-topbar{height:70px;flex:none;display:flex;align-items:center;padding:0 24px;gap:14px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ed-logo{width:32px;height:32px;background:var(--accent);color:#15201b;border-radius:9px;display:grid;place-items:center;font-size:22px;font-weight:700}
+.ed-title{font-weight:650;font-size:17px;letter-spacing:1px}.ed-subtitle{font-size:10px;letter-spacing:2px;color:var(--muted)}
+.ed-badge{font-size:11px;border:1px solid #405347;padding:3px 8px;border-radius:20px;color:var(--accent);margin-left:8px}
+.ed-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+.ed-btn{border:1px solid var(--line);border-radius:7px;background:var(--raised);padding:7px 12px;color:var(--text);white-space:nowrap}
+.ed-btn:not(:disabled):hover{background:#343b41}.ed-btn-primary{background:var(--accent);border-color:var(--accent);color:#17241c;font-weight:650}.ed-btn-primary:not(:disabled):hover{background:#ccecd2}
+.ed-iconbtn{width:32px;height:32px;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:transparent;font-size:17px}
+.ed-download{position:relative}.ed-download summary{list-style:none}.ed-download summary::-webkit-details-marker{display:none}
+.ed-download-menu{position:absolute;right:0;top:44px;min-width:240px;padding:8px;background:var(--panel);border:1px solid var(--line);border-radius:9px;z-index:50;box-shadow:0 12px 35px #0008}
+.ed-download-menu button{display:block;text-align:left;width:100%;background:transparent;border:0;padding:10px;border-radius:5px}.ed-download-menu button:hover{background:var(--raised)}
+#ed-main{display:flex;flex:1;min-height:0}
+#ed-sidebar{width:222px;flex:none;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow:auto}
+.ed-section{padding:18px 14px;border-bottom:1px solid var(--line)}
+.ed-section-title{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1px;color:var(--muted);margin:0 0 12px;font-weight:500}
+#ed-sample-list{max-height:330px;overflow:auto;padding-right:2px}
+.ed-sample{display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;background:transparent;border-radius:7px;padding:8px;text-align:left;margin-bottom:4px}
+.ed-sample:hover{background:var(--raised)}.ed-sample.active{border-color:#577460;background:#293830}
+.ed-swatch{width:30px;height:38px;display:grid;place-items:center;border-radius:3px;color:#39291e;font-size:11px;font-weight:700;flex:none}
+.ed-sample small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+#ed-layer-list{list-style:none;padding:0;margin:0}
+.ed-layer{display:flex;align-items:center;gap:6px;margin:2px 0;border-radius:5px;min-height:33px}.ed-layer.sel{background:#34443c}.ed-layer.off{opacity:.55}
+.ed-layer-select{flex:1;min-width:0;background:none;border:0;display:flex;align-items:center;gap:8px;text-align:left;padding:6px 0;font-size:12px}
+.ed-ltype{width:20px;font-size:10px;color:var(--muted);flex:none}.ed-lname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-eye{border:0;background:transparent;font-size:13px;color:var(--muted);padding:4px}.ed-layer.sel .ed-lname{color:#d6f4df}
+.ed-motto{margin-top:auto;padding:16px 14px 0;color:var(--accent);font-size:12px;line-height:1.8;letter-spacing:.5px}
+.ed-tip{margin-top:0;padding:14px 18px 18px;color:var(--muted);font-size:11px;line-height:1.9}.ed-tip strong{color:#ced4dc;font-weight:500}
+#ed-center{flex:1;min-width:0;display:flex;flex-direction:column}
+#ed-canvasbar{height:46px;padding:0 20px;display:flex;align-items:center;gap:8px;border-bottom:1px solid #272b30;color:var(--muted);font-size:11px;flex:none}
+#ed-canvasbar strong{font-weight:500;color:#d8dde3;font-size:12px}#ed-dirty{margin-left:auto;color:var(--accent)}
+#ed-viewport{flex:1;min-height:0;overflow:auto;background-color:#15181b;background-image:radial-gradient(#353b414f .8px,transparent .8px);background-size:16px 16px;display:flex;padding:32px}
+#ed-zoomer{position:relative;flex:none;margin:auto;box-shadow:0 20px 65px #0005}
+#ed-scale{position:absolute;top:0;left:0;width:1080px;height:1440px;transform-origin:0 0;touch-action:none}
+#artwork-root{position:relative;width:1080px;height:1440px;overflow:hidden;user-select:none;touch-action:none;color:#2b1b13;font-size:16px;line-height:normal}
+#ed-overlay{position:absolute;inset:0;pointer-events:none;overflow:visible;z-index:100}
+.ed-selbox{position:absolute;border:2px solid var(--blue);pointer-events:none}
+.ed-handle{position:absolute;background:white;border:1px solid #578ced;border-radius:2px;pointer-events:auto;touch-action:none;padding:0}
+.ed-handle.tl,.ed-handle.br{cursor:nwse-resize}.ed-handle.tr,.ed-handle.bl{cursor:nesw-resize}
+#ed-toolbar{height:48px;display:flex;align-items:center;gap:7px;border-top:1px solid #2e343a;padding:0 18px;color:var(--muted);font-size:11px;flex:none}
+#ed-toolbar .ed-btn{font-size:11px;padding:4px 8px}#ed-zoom-val{width:42px;text-align:center;font-variant-numeric:tabular-nums}#ed-toolbar .ed-spacer{flex:1}
+#ed-props{width:270px;flex:none;background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px}
+#ed-props h2{font-size:11px;font-weight:500;color:var(--muted);margin:0 0 18px;letter-spacing:1px}
+.ed-prop-title{font-size:16px;font-weight:550;margin-bottom:3px}.ed-prop-sub{font-size:11px;color:var(--muted);margin-bottom:22px}
+.ed-field{margin-bottom:14px;min-width:0}.ed-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}
+.ed-field input[type=number],.ed-field textarea,.ed-field select{width:100%;border:1px solid var(--line);background:#171a1e;color:var(--text);border-radius:6px;padding:8px 9px;min-width:0}
+.ed-field textarea{min-height:62px;resize:vertical;line-height:1.7}.ed-row{display:flex;gap:10px}.ed-row>.ed-field{flex:1}
+.ed-hint{font-size:11px;color:var(--muted);line-height:1.8;margin:8px 0 15px}.ed-prop-divider{border:0;border-top:1px solid var(--line);margin:20px 0}
+.ed-empty{padding:50px 0;text-align:center;color:var(--muted);line-height:2}.ed-empty b{display:block;font-size:24px;font-weight:400;color:#74867a;margin-bottom:10px}
+.ed-image-preview{width:100%;height:135px;object-fit:contain;background:#131619;border:1px solid var(--line);border-radius:8px;margin:0 0 12px}
+.ed-image-btns{display:flex;gap:6px;flex-wrap:wrap}.ed-image-btns button{font-size:11px;padding:6px 9px}
+#ed-statusbar{height:30px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);color:var(--muted);background:var(--panel);font-size:10px;flex:none}
+#ed-toast{position:fixed;top:84px;left:50%;transform:translateX(-50%);padding:12px 18px;border:1px solid #5b7565;border-radius:8px;background:#25362c;color:#e2f2e7;z-index:100;max-width:75vw;display:none;box-shadow:0 8px 40px #0005}
+#ed-toast.show{display:block}input[type=file]{display:none}#ed-busy{position:fixed;inset:0;background:#0e1117ad;z-index:70;display:grid;place-items:center;backdrop-filter:blur(3px)}#ed-busy[hidden]{display:none}#ed-busy div{padding:22px 32px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.ed-picker-note{position:fixed;inset:0;background:#0e1117cc;z-index:80;display:grid;place-items:center;backdrop-filter:blur(3px)}.ed-picker-note[hidden]{display:none}
+.ed-picker-note-card{width:min(460px,90vw);padding:22px 24px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 18px 60px #0009}
+.ed-picker-note-card h3{margin:0 0 10px;font-size:16px;font-weight:650}.ed-picker-note-card p{margin:0 0 10px;font-size:12px;line-height:1.9;color:var(--muted)}
+.ed-picker-note-card .ed-note-key{color:#b8e3c3;font-weight:600}.ed-picker-note-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+@media(max-width:1120px){#ed-topbar{padding:0 14px}.ed-badge{display:none}#ed-sidebar{width:184px}#ed-props{width:236px;padding:14px}#ed-viewport{padding:20px}.ed-btn{padding:7px 9px}}
+@media(max-width:840px){.ed-subtitle{display:none}.ed-title{font-size:14px}#ed-sidebar{width:165px}#ed-props{width:210px}#ed-topbar{gap:8px}.ed-actions{gap:5px}.ed-tip{display:none}#ed-statusbar span:last-child{display:none}}
+</style>
+<style id="ed-art-style"></style>
+</head>
+<body>
+<div id="ed-app">
+<header id="ed-topbar">
+  <div class="ed-logo" aria-hidden="true">▧</div><div><div class="ed-title">非晚封面工坊</div><div class="ed-subtitle">COVER STUDIO / FEIWAN</div></div><span class="ed-badge">本地 · 无后端</span>
+  <div class="ed-actions">
+    <button class="ed-btn" id="ed-import" title="载入存档 JSON，恢复全部页的编辑状态。必须打开导出它时用的同一套封面编辑器，否则模板不匹配。首次需选文件，之后浏览器会记住上次目录。">恢复存档</button>
+    <button class="ed-btn" id="ed-download-project" title="导出全部页的编辑状态为一个 JSON。它只记录改动，不含页面母版，必须在同一套封面的编辑器里才能恢复。">存档 JSON（全部页）</button>
+    <details class="ed-download" id="ed-download"><summary class="ed-btn">下载当前页 ▾</summary><div class="ed-download-menu">
+      <button id="ed-download-html" title="只下载当前停留的这一页为独立 HTML，图片已内嵌，可离线打开，但不含其它页">当前页 HTML</button><button id="ed-export" title="只下载当前停留的这一页为 1080×1440 PNG 图片">当前页 PNG</button>
+    </div></details>
+    <button class="ed-btn ed-btn-primary" id="ed-save" title="把全部页的 HTML 和 PNG、一份存档 JSON、一份使用说明，一起写入一个以项目名和时间命名的文件夹。首次需选位置，之后浏览器会记住上次目录。">导出全部文件</button>
+  </div>
+</header>
+<main id="ed-main">
+<aside id="ed-sidebar">
+  <div class="ed-section"><h2 class="ed-section-title">刘非晚学AI <span id="ed-sample-count"></span></h2><div id="ed-sample-list"></div></div>
+  <div class="ed-section"><h2 class="ed-section-title">图层 <span id="ed-layer-count"></span></h2><ul id="ed-layer-list"></ul></div>
+  <div class="ed-motto">现在开始，永远不晚。</div>
+  <div class="ed-tip"><strong>从生成结果，到你的版本。</strong><br>点选图层，再拖动位置。<br>拖动四角可等比缩放。<br>方向键微调，Shift 加速。<br>文本图层可在右侧逐段改字。</div>
+</aside>
+<section id="ed-center" aria-label="封面画布">
+  <div id="ed-canvasbar"><strong id="ed-cover-name"></strong><span> / 1080 × 1440</span><span id="ed-dirty">原始作品</span></div>
+  <div id="ed-viewport"><div id="ed-zoomer"><div id="ed-scale"><div id="artwork-root"></div><div id="ed-overlay"></div></div></div></div>
+  <div id="ed-toolbar"><button class="ed-iconbtn" id="ed-undo" title="撤销 Ctrl+Z" aria-label="撤销">↶</button><button class="ed-iconbtn" id="ed-redo" title="重做 Ctrl+Shift+Z" aria-label="重做">↷</button><button class="ed-btn" id="ed-reset">重置本页</button><span class="ed-spacer"></span><button class="ed-iconbtn" id="ed-zoom-out" aria-label="缩小画布">−</button><span id="ed-zoom-val"></span><button class="ed-iconbtn" id="ed-zoom-in" aria-label="放大画布">+</button><button class="ed-btn" id="ed-zoom-fit">适配</button></div>
+</section>
+<aside id="ed-props"><h2>图层属性</h2><div id="ed-props-body"></div></aside>
+</main>
+<footer id="ed-statusbar"><span id="ed-capability">正在加载本地作品…</span><span>PNG 为浏览器重绘，纹理与混合效果可能与原稿有差异</span></footer>
+</div>
+<div id="ed-toast" role="status" aria-live="polite"></div>
+<div id="ed-busy" hidden><div id="ed-busy-message">处理中…</div></div>
+<div class="ed-picker-note" id="ed-picker-note" hidden><div class="ed-picker-note-card" role="dialog" aria-modal="true" aria-labelledby="ed-picker-note-title">
+  <h3 id="ed-picker-note-title">接下来会打开系统窗口</h3>
+  <p id="ed-picker-note-body"></p>
+  <div class="ed-picker-note-actions"><button class="ed-btn" id="ed-picker-cancel">取消</button><button class="ed-btn ed-btn-primary" id="ed-picker-ok">我知道了，继续</button></div>
+</div></div>
+<input type="file" id="ed-file-input" accept="image/png,image/jpeg,image/webp">
+<input type="file" id="ed-project-input" accept=".json,application/json">
+<script id="ed-samples" type="application/json">__SAMPLES_JSON__</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const samples = JSON.parse($('ed-samples').textContent);
+const root = $('artwork-root'), overlay = $('ed-overlay'), scaleWrap = $('ed-scale');
+const ART_W = 1080, ART_H = 1440;
+const SWATCHES = ['#f6e7d8','#eddfb9','#f0d5da','#e7e2d3','#dde6df','#e9ddd2','#dfe3ea','#f2e3cf','#e4e0d8','#d9cfc4','#efe3da','#e2ddd2'];
+const LABELS = {
+  grain:'纹理',wash:'渐变',brand:'品牌行',pageno:'页码',kicker:'眉题',h1:'主标题',sub:'副标题',footer:'页脚',
+  phone:'手机模型','phone-screen':'手机屏幕',island:'灵动岛',ghost:'水印字',rule:'装饰线',seal:'印章','seal-lg':'大印章',
+  fcard:'功能卡',timeline:'时间线',stage:'手机展示',head:'标题区',vline:'竖线',vs:'对比标记',step:'步骤',
+  bars:'数据条',pills:'标签组',darkcard:'深色卡',dcard:'引文卡',mn:'旁注',ba:'对比卡',cta:'按钮',vrt:'竖排文字',
+  serif:'衬线文字',frame:'画框',qc:'摘录卡',week:'周视图',nav:'导航',vf:'取景器',ocr:'OCR 条',shutter:'快门',
+  mini:'迷你手机',mrow:'数据行',mweek:'周条',mgraph:'关系图',ldr:'排行',cr:'条目',pulse:'动效点'
+};
+const BLOCK_SEL = 'div,section,p,ul,ol,li,h1,h2,h3,h4,h5,h6,article,figure,header,footer,nav,aside,main,form,table,blockquote';
+const ROOT_KEEP = new Set(['font-family','font-size','font-weight','font-style','line-height','color','letter-spacing','word-spacing','text-align','text-rendering','font-variant','font-feature-settings','-webkit-font-smoothing','-moz-osx-font-smoothing']);
+const defaults = () => ({x:0,y:0,s:1,hidden:false,locked:false,segments:null,fontSize:null,lineHeight:null,letterSpacing:null,gap:null,src:null,fit:'cover',position:0});
+const pages = [];
+let active=0,layers=[],selected=null,zoom=.4,drag=null,pendingSlot=null,busy=false,dirty=false,fitMode=true;
+let lastSaved='',toastTimer;
+const page = () => pages[active];
+const esc = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const round = value => Math.round(value*100)/100;
+const clamp = (value,min,max) => Math.min(max,Math.max(min,value));
+const normText = value => String(value).replace(/[\t \r]*\n[\t \r]*/g,' ').replace(/ {2,}/g,' ');
+function textNodes(el){const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);const result=[];while(walker.nextNode())result.push(walker.currentNode);return result;}
+function visibleTextNodes(el){return textNodes(el).map((node,index)=>({node,index})).filter(item=>item.node.nodeValue.trim()!=='');}
+function sampleDocument(sample){return new DOMParser().parseFromString('<!doctype html><html><head></head><body>'+sample.html+'</body></html>','text/html');}
+
+function autoDefs(rootEl){
+  const seen=new Map();
+  return [...rootEl.children].map((el,index)=>{
+    const cls=el.classList[0]||'';
+    let base=(cls||el.id||el.tagName.toLowerCase()).replace(/[^a-zA-Z0-9_-]/g,'')||'layer';
+    const count=(seen.get(base)||0)+1;seen.set(base,count);
+    const id=count===1?base:base+'-'+count;
+    const nodes=textNodes(el);
+    const hasText=nodes.some(node=>node.nodeValue.trim());
+    const isImage=el.tagName==='IMG';
+    const hasBlock=!!el.querySelector(BLOCK_SEL);
+    const type=isImage?'image':(hasBlock||!hasText?'group':'text');
+    const label=isImage?'图片':(LABELS[cls]||(cls?'图层 '+cls:el.tagName==='P'?'段落':'容器'));
+    return {id,name:count>1?label+' '+count:label,type,selector:null,index,textCount:type==='text'?nodes.length:0};
+  });
+}
+function prepare(sample){
+  const doc=sampleDocument(sample);
+  const rootEl=doc.querySelector(sample.root||'.cover')||doc.body.firstElementChild;
+  if(!rootEl)throw new Error('模板缺少根元素：'+sample.id);
+  const defs=sample.layers?.length?sample.layers.map(layer=>{
+    const el=rootEl.querySelector(layer.selector);
+    if(!el)throw new Error('模板缺少图层 '+layer.selector);
+    return {...layer,index:null,textCount:layer.type==='text'?textNodes(el).length:0};
+  }):autoDefs(rootEl);
+  return {...sample,defs,rootHtml:rootEl.outerHTML};
+}
+
+function scopeSelector(selectorText){
+  const kept=[];
+  for(const raw of selectorText.split(',')){
+    const part=raw.trim();if(!part)continue;
+    if(/^(html|body)$/.test(part)){kept.push('#artwork-root');continue;}
+    if(part===':root'){kept.push('#artwork-root');continue;}
+    if(part.startsWith(':root')){kept.push('#artwork-root'+part.slice(5));continue;}
+    kept.push('#artwork-root '+part);
+  }
+  return kept.join(',');
+}
+function rootRule(rule){
+  const kept=[];
+  for(const prop of rule.style){
+    if(ROOT_KEEP.has(prop))kept.push(prop+':'+rule.style.getPropertyValue(prop)+';');
+  }
+  return kept.length?'#artwork-root{'+kept.join('')+'}':'';
+}
+function scopeRules(rules){
+  const output=[];
+  for(const rule of rules){
+    if(rule.selectorText!==undefined){
+      const rootish=rule.selectorText.split(',').every(part=>/^\s*(html|body)\s*$/.test(part));
+      if(rootish){const scoped=rootRule(rule);if(scoped)output.push(scoped);continue;}
+      const selector=scopeSelector(rule.selectorText);
+      if(selector)output.push(selector+'{'+rule.style.cssText+'}');
+      continue;
+    }
+    const text=rule.cssText||'';
+    if(/^@(media|supports|container|layer|scope)\b/i.test(text)&&rule.cssRules){
+      const head=text.slice(0,text.indexOf('{')).trim();
+      output.push(head+'{'+scopeRules(rule.cssRules)+'}');
+      continue;
+    }
+    output.push(text);
+  }
+  return output.join('\n');
+}
+function scopedCss(css){
+  const sheet=new CSSStyleSheet();sheet.replaceSync(css);
+  return scopeRules(sheet.cssRules);
+}
+
+function gapTarget(el){
+  for(const child of el.children)if(child.classList.contains('sub'))return {el:child,prop:'marginTop'};
+  const display=getComputedStyle(el).display;
+  if(/flex|grid/.test(display))return {el,prop:'gap'};
+  return null;
+}
+function applyLayer(layer){
+  const {el,state:s}=layer;
+  el.style.transform=s.x||s.y||s.s!==1?`translate(${s.x}px,${s.y}px) scale(${s.s})`+(layer.originalTransform?' '+layer.originalTransform:''):layer.originalTransform;
+  el.style.transformOrigin='0 0';el.style.visibility=s.hidden?'hidden':'';
+  if(layer.type==='text'){
+    const values=s.segments||layer.originalSegments;
+    textNodes(el).forEach((node,i)=>{if(values[i]!==undefined)node.nodeValue=values[i];});
+    el.style.whiteSpace='pre-wrap';
+    el.style.fontSize=s.fontSize===null?'':s.fontSize+'px';el.style.lineHeight=s.lineHeight===null?'':String(s.lineHeight);el.style.letterSpacing=s.letterSpacing===null?'':s.letterSpacing+'px';
+  }
+  if(layer.gap)layer.gap.el.style[layer.gap.prop]=s.gap===null?'':s.gap+'px';
+  if(layer.type==='image'){
+    el.src=s.src||layer.originalSrc;el.style.width=layer.originalWidth+'px';el.style.height=layer.originalHeight+'px';el.style.objectFit=s.fit;el.style.objectPosition='50% '+s.position+'%';el.draggable=false;
+  }
+}
+async function mount(index){
+  active=index;selected=null;overlay.replaceChildren();root.innerHTML=page().sample.rootHtml;$('ed-art-style').textContent=scopedCss(page().sample.css);
+  await Promise.all([...root.querySelectorAll('img')].map(img=>img.decode()));
+  const mounted=root.querySelector(page().sample.root||'.cover')||root.firstElementChild;
+  layers=page().sample.defs.map(def=>{
+    const el=def.selector?root.querySelector(def.selector):mounted.children[def.index];
+    if(!el)throw new Error('图层未找到：'+def.id);
+    el.dataset.edLayer=def.id;el.dataset.edLabel=def.name;
+    if(def.type==='text')el.dataset.edEditable='text';
+    if(def.type==='group')el.dataset.edGroup=def.id;
+    if(def.type==='image')el.dataset.edSlot=def.id;
+    return {...def,el,state:page().states[def.id],originalSegments:def.type==='text'?textNodes(el).map(node=>normText(node.nodeValue)):null,originalTransform:el.style.transform,originalWidth:def.type==='image'?el.offsetWidth:0,originalHeight:def.type==='image'?el.offsetHeight:0,originalSrc:def.type==='image'?el.src:null,gap:def.type==='group'?gapTarget(el):null};
+  });
+  layers.forEach(applyLayer);await Promise.all([...root.querySelectorAll('img')].map(img=>img.decode()));
+  $('ed-cover-name').textContent=page().sample.name;renderSamples();renderLayers();renderProps();if(fitMode)fitZoom();else renderSelection();updateHistoryButtons();
+}
+function renderSamples(){
+  $('ed-sample-count').textContent=String(samples.length).padStart(2,'0');
+  $('ed-sample-list').innerHTML=samples.map((s,i)=>`<button class="ed-sample ${i===active?'active':''}" data-index="${i}" aria-pressed="${i===active}"><span class="ed-swatch" style="background:${SWATCHES[i%SWATCHES.length]}">${String(i+1).padStart(2,'0')}</span><span>${esc(s.name)}<small>${esc(s.source)}</small></span></button>`).join('');
+}
+function depth(layer){let count=0,p=layer.el.parentElement;while(p&&p!==root){if(p.dataset.edLayer)count++;p=p.parentElement;}return count;}
+function isLocked(layer){let el=layer.el;while(el&&el!==root){const ancestor=layers.find(l=>l.el===el);if(ancestor?.state.locked)return true;el=el.parentElement;}return false;}
+function renderLayers(){
+  $('ed-layer-count').textContent=layers.length;
+  $('ed-layer-list').innerHTML=layers.map(l=>`<li class="ed-layer ${selected===l?'sel':''} ${l.state.hidden?'off':''}" data-key="${l.id}" style="padding-left:${depth(l)*12}px"><button class="ed-layer-select" data-select="${l.id}" aria-label="选择${l.name}"><span class="ed-ltype">${l.type==='group'?'组':l.type==='text'?'T':'图'}</span><span class="ed-lname">${l.name}${l.state.locked?' · 锁定':''}</span></button><button class="ed-eye" data-eye="${l.id}" aria-label="${l.state.hidden?'显示':'隐藏'}${l.name}">${l.state.hidden?'○':'◉'}</button></li>`).join('');
+}
+function select(layer){selected=layer;renderLayers();renderProps();renderSelection();}
+function rect(layer){const r=layer.el.getBoundingClientRect(),a=root.getBoundingClientRect();return{x:(r.x-a.x)/zoom,y:(r.y-a.y)/zoom,w:r.width/zoom,h:r.height/zoom};}
+function renderSelection(){
+  overlay.replaceChildren();if(!selected)return;
+  if(getComputedStyle(selected.el).visibility==='hidden')return;
+  const r=rect(selected),border=document.createElement('div');border.className='ed-selbox';border.style.cssText=`left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;border-width:${1.5/zoom}px`;overlay.append(border);
+  if(isLocked(selected)||selected.type==='image')return;
+  const corners={tl:[r.x,r.y],tr:[r.x+r.w,r.y],bl:[r.x,r.y+r.h],br:[r.x+r.w,r.y+r.h]};
+  for(const [corner,[x,y]] of Object.entries(corners)){const h=document.createElement('button');h.className='ed-handle '+corner;h.dataset.corner=corner;h.setAttribute('aria-label',corner+'缩放手柄');h.style.cssText=`left:${x-5/zoom}px;top:${y-5/zoom}px;width:${10/zoom}px;height:${10/zoom}px`;overlay.append(h);}
+}
+function numberField(id,label,value,min,max,step=1){return `<div class="ed-field"><label for="${id}">${label}</label><input id="${id}" type="number" value="${round(value)}" min="${min}" max="${max}" step="${step}"></div>`;}
+function renderProps(){
+  const body=$('ed-props-body');if(!selected){body.innerHTML='<div class="ed-empty"><b>↖</b>点选左侧图层或画布上的文字<br>在这里改文案、调位置</div><p class="ed-hint">改完可点「下载当前页」保存这一页；要保留全部 '+samples.length+' 页的改动，请用「存档 JSON（全部页）」或「导出全部文件」。</p>';return;}
+  const l=selected,s=l.state,cs=getComputedStyle(l.el);
+  let html=`<div class="ed-prop-title">${esc(l.name)}</div><div class="ed-prop-sub">${l.type==='group'?'组合图层':l.type==='text'?'可编辑文本':'图片槽位'} / ${l.id}</div>`;
+  if(l.type!=='image'){
+    html+='<div class="ed-row">'+numberField('ed-p-x','偏移 X',s.x,-5000,5000)+numberField('ed-p-y','偏移 Y',s.y,-5000,5000)+'</div>'+numberField('ed-p-s','等比缩放 %',s.s*100,10,300);
+  }
+  if(l.type==='text'){
+    const nodes=visibleTextNodes(l.el);
+    html+='<hr class="ed-prop-divider">';
+    html+=nodes.map(({node,index})=>`<div class="ed-field"><label for="ed-text-${index}">${nodes.length===1?'文案':node.parentElement.closest('.hl')?'高亮文案':'文案片段 '+(index+1)}</label><textarea id="ed-text-${index}" data-text-index="${index}" spellcheck="false">${esc(node.nodeValue)}</textarea></div>`).join('');
+    if(textNodes(l.el).length>1)html+='<p class="ed-hint">按片段编辑，保留原有高亮、换行与装饰结构。</p>';
+    html+='<div class="ed-row">'+numberField('ed-p-font','字号 px',parseFloat(cs.fontSize),8,200)+numberField('ed-p-line','行高',s.lineHeight??(parseFloat(cs.lineHeight)/parseFloat(cs.fontSize)||1.2),.5,4,.05)+'</div>'+numberField('ed-p-letter','字距 px',parseFloat(cs.letterSpacing)||0,-10,30,.5);
+  }
+  if(l.gap){
+    const gap=l.gap.prop==='marginTop'?parseFloat(getComputedStyle(l.gap.el).marginTop):parseFloat(cs.gap)||0;
+    html+=numberField('ed-p-gap',l.gap.prop==='marginTop'?'标题 / 副标题间距 px':'元素间距 px',gap,0,120);
+  }
+  if(l.type==='image'){
+    const alt=samples.find((sample,i)=>i!==active&&sample.defs.some(def=>def.type==='image'));
+    html+='<img class="ed-image-preview" id="ed-image-preview" alt="当前截图预览"><div class="ed-image-btns"><button class="ed-btn" id="ed-p-pick">选择本地图片</button>'+(alt?'<button class="ed-btn" id="ed-p-sample">试换另一张截图</button>':'')+'</div><p class="ed-hint">图片固定在手机屏幕内，不改变外壳尺寸。拖动手机请选「手机展示」。支持 PNG / JPEG / WebP，最大 12 MB。</p><div class="ed-field"><label for="ed-p-fit">适配方式</label><select id="ed-p-fit"><option value="cover">填满屏幕（裁剪）</option><option value="contain">完整显示（留白）</option></select></div>'+numberField('ed-p-position','纵向裁剪位置 %',s.position,0,100);
+  }
+  html+='<hr class="ed-prop-divider"><div class="ed-image-btns"><button class="ed-btn" id="ed-p-lock">'+(s.locked?'解锁图层':'锁定图层')+'</button><button class="ed-btn" id="ed-p-hide">'+(s.hidden?'显示图层':'隐藏图层')+'</button></div>';
+  body.innerHTML=html;
+  const bind=(id,key,min,max,factor=1)=>{const input=$(id);if(!input)return;input.addEventListener('input',()=>{if(isLocked(l))return;const value=input.valueAsNumber;if(!Number.isFinite(value))return;s[key]=clamp(value,min,max)*factor;applyLayer(l);renderSelection();markChanged();});input.addEventListener('change',checkpoint);};
+  bind('ed-p-x','x',-5000,5000);bind('ed-p-y','y',-5000,5000);bind('ed-p-s','s',10,300,.01);bind('ed-p-font','fontSize',8,200);bind('ed-p-line','lineHeight',.5,4);bind('ed-p-letter','letterSpacing',-10,30);bind('ed-p-gap','gap',0,120);bind('ed-p-position','position',0,100);
+  body.querySelectorAll('[data-text-index]').forEach(ta=>{ta.addEventListener('input',()=>{if(isLocked(l))return;s.segments=textNodes(l.el).map(n=>n.nodeValue);s.segments[Number(ta.dataset.textIndex)]=ta.value;applyLayer(l);renderSelection();markChanged();});ta.addEventListener('change',checkpoint);});
+  if(l.type==='image'){
+    $('ed-image-preview').src=l.el.src;$('ed-p-fit').value=s.fit;
+    $('ed-p-fit').addEventListener('change',e=>{s.fit=e.target.value;applyLayer(l);checkpoint();});
+    $('ed-p-pick').addEventListener('click',()=>{pendingSlot={layer:l,page:active};$('ed-file-input').click();});
+    const sampleBtn=$('ed-p-sample');
+    if(sampleBtn)sampleBtn.addEventListener('click',()=>{const other=samples.find((sample,i)=>i!==active&&sample.defs.some(def=>def.type==='image'));const imageDef=other.defs.find(def=>def.type==='image');const src=sampleDocument(other).querySelector(imageDef.selector).src;s.src=src;applyLayer(l);$('ed-image-preview').src=src;checkpoint();toast('已替换截图，手机外壳保持不变');});
+  }
+  $('ed-p-hide').addEventListener('click',()=>{s.hidden=!s.hidden;applyLayer(l);renderSelection();renderLayers();renderProps();checkpoint();});
+  $('ed-p-lock').addEventListener('click',()=>{s.locked=!s.locked;renderProps();renderSelection();renderLayers();checkpoint();});
+  if(isLocked(l))body.querySelectorAll('input,textarea,select,button:not(#ed-p-lock)').forEach(el=>el.disabled=true);
+}
+function setZoom(value){zoom=clamp(value,.08,1.5);scaleWrap.style.transform=`scale(${zoom})`;$('ed-zoomer').style.width=ART_W*zoom+'px';$('ed-zoomer').style.height=ART_H*zoom+'px';$('ed-zoom-val').textContent=Math.round(zoom*100)+'%';renderSelection();}
+function fitZoom(){fitMode=true;setZoom(Math.min(($('ed-viewport').clientWidth-70)/ART_W,($('ed-viewport').clientHeight-70)/ART_H));}
+function parentScale(layer){let s=1,p=layer.el.parentElement;while(p&&p!==root){const ancestor=layers.find(l=>l.el===p);if(ancestor)s*=ancestor.state.s;p=p.parentElement;}return s;}
+function point(e){const r=root.getBoundingClientRect();return{x:(e.clientX-r.x)/zoom,y:(e.clientY-r.y)/zoom};}
+scaleWrap.addEventListener('pointerdown',e=>{
+  if(e.button!==0||busy)return;
+  const corner=e.target.dataset.corner;
+  if(!corner){
+    const target=e.target.closest('[data-ed-layer]');let l=layers.find(item=>item.el===target);
+    if(selected?.type==='group'&&selected.el.contains(target)&&!e.altKey)l=selected;
+    if(!l){select(null);return;}select(l);if(l.type==='image'||isLocked(l))return;
+  }
+  if(!selected||isLocked(selected))return;
+  e.preventDefault();checkpoint();const p=point(e),r=rect(selected);const anchor={tl:[r.x+r.w,r.y+r.h],tr:[r.x,r.y+r.h],bl:[r.x+r.w,r.y],br:[r.x,r.y]}[corner];
+  drag={layer:selected,start:p,x:selected.state.x,y:selected.state.y,s:selected.state.s,parent:parentScale(selected),corner,anchor,moved:false};
+  scaleWrap.setPointerCapture(e.pointerId);
+});
+scaleWrap.addEventListener('pointermove',e=>{
+  if(!drag)return;const p=point(e),d=drag,l=d.layer,s=l.state;
+  if(Math.hypot(p.x-d.start.x,p.y-d.start.y)<2&&!d.moved)return;d.moved=true;
+  if(!d.corner){s.x=clamp(d.x+(p.x-d.start.x)/d.parent,-5000,5000);s.y=clamp(d.y+(p.y-d.start.y)/d.parent,-5000,5000);applyLayer(l);}
+  else{
+    const [ax,ay]=d.anchor,vx=d.start.x-ax,vy=d.start.y-ay,ratio=((p.x-ax)*vx+(p.y-ay)*vy)/(vx*vx+vy*vy);
+    s.s=clamp(d.s*ratio,.1,3);s.x=d.x;s.y=d.y;applyLayer(l);const r=rect(l);
+    const after={tl:[r.x+r.w,r.y+r.h],tr:[r.x,r.y+r.h],bl:[r.x+r.w,r.y],br:[r.x,r.y]}[d.corner];
+    s.x+=(ax-after[0])/d.parent;s.y+=(ay-after[1])/d.parent;applyLayer(l);
+  }
+  renderSelection();markChanged();for(const [id,value] of [['ed-p-x',s.x],['ed-p-y',s.y],['ed-p-s',s.s*100]])if($(id))$(id).value=round(value);
+});
+function endDrag(e){if(!drag)return;const changed=drag.moved;drag=null;if(scaleWrap.hasPointerCapture(e.pointerId))scaleWrap.releasePointerCapture(e.pointerId);if(changed)checkpoint();}
+scaleWrap.addEventListener('pointerup',endDrag);scaleWrap.addEventListener('pointercancel',endDrag);scaleWrap.addEventListener('lostpointercapture',()=>{if(drag){drag=null;checkpoint();}});
+root.addEventListener('dragstart',e=>e.preventDefault());
+$('ed-viewport').addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();fitMode=false;setZoom(zoom*Math.exp(-e.deltaY*.002));}},{passive:false});
+function snapshot(p){return JSON.stringify(p.states);}
+function checkpoint(){const p=page(),state=snapshot(p);if(p.history[p.cursor]!==state){p.history=p.history.slice(0,p.cursor+1);p.history.push(state);if(p.history.length>30)p.history.shift();p.cursor=p.history.length-1;}markChanged();updateHistoryButtons();}
+function markChanged(){dirty=projectJson()!==lastSaved;$('ed-dirty').textContent=dirty?'有未保存修改':'已保存';}
+function updateHistoryButtons(){$('ed-undo').disabled=page().cursor<=0;$('ed-redo').disabled=page().cursor>=page().history.length-1;}
+function restoreHistory(delta){const p=page(),next=p.cursor+delta;if(next<0||next>=p.history.length)return;p.cursor=next;p.states=JSON.parse(p.history[next]);layers.forEach(l=>{l.state=p.states[l.id];applyLayer(l);});renderSelection();renderLayers();renderProps();updateHistoryButtons();markChanged();}
+function projectJson(){return JSON.stringify({format:'cover-studio-demo',version:1,active,pages:pages.map(p=>({id:p.sample.id,layers:p.states}))},null,2);}
+const EXPORT_BASE='html,body{margin:0;padding:0;width:1080px;height:1440px;overflow:hidden;background:#000}.ed-canvas{position:relative;width:1080px;height:1440px;overflow:hidden}';
+function standaloneHtml(){
+  const clone=root.cloneNode(true);
+  clone.querySelectorAll('[data-ed-layer]').forEach(el=>{delete el.dataset.edLayer;delete el.dataset.edLabel;delete el.dataset.edEditable;delete el.dataset.edGroup;delete el.dataset.edSlot;});
+  clone.querySelectorAll('img').forEach(img=>img.removeAttribute('draggable'));
+  return '<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>'+esc(page().sample.name)+'</title><style>'+page().sample.css+'</style><style>'+EXPORT_BASE+'</style></head><body><div class="ed-canvas">'+clone.innerHTML+'</div></body></html>';
+}
+function download(name,content,type){const blob=content instanceof Blob?content:new Blob([content],{type});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+// 从编辑器所在路径取项目名，作为导出文件夹/存档文件的默认名（浏览器禁止自动写入该目录，但可用其名字）。
+function projectName(){
+  const path=decodeURIComponent(location.pathname||'').replace(/\\/g,'/');
+  const parts=path.split('/').filter(Boolean);const dir=parts.length>1?parts[parts.length-2]:'';
+  return (dir||'封面项目').replace(/[\\/:*?"<>|]/g,'_').slice(0,60);
+}
+function readableStamp(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+}
+// showSaveFilePicker 带 id 让浏览器记住上次目录；失败回退 a.download（路径由浏览器决定）。
+async function saveJsonFile(suggested,text){
+  if(typeof window.showSaveFilePicker==='function'){
+    if(!await nativePickerNote('save','接下来保存存档 JSON','存档 JSON 会<b class="ed-note-key">记录你改过的文字、位置和样式</b>。可用于日后恢复本次修改的存档。可打开「<b class="ed-note-key">'+projectName()+'</b>」这套封面的编辑器，点「<b class="ed-note-key">恢复存档</b>」按钮，选择此时保存的文件，就能恢复存档；<br>这个存档只适用于本套封面，换别的封面会恢复失败。选好位置和文件名保存即可，点「取消」不会改动当前内容。'))return null;
+    try{
+      const handle=await showSaveFilePicker({id:'cover-studio-json',suggestedName:suggested,types:[{description:'封面存档 JSON',accept:{'application/json':['.json']}}]});
+      const writable=await handle.createWritable();await writable.write(text);await writable.close();return handle.name;
+    }catch(err){if(err.name==='AbortError')return null;/* 其它错误回退下载 */}
+  }
+  download(suggested,text,'application/json');return suggested+'（浏览器下载目录）';
+}
+async function renderPng(){
+  const frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:-20000px;top:0;width:1080px;height:1440px;border:0;pointer-events:none';
+  const loaded=new Promise(resolve=>frame.addEventListener('load',resolve,{once:true}));frame.srcdoc=standaloneHtml();document.body.append(frame);
+  try{
+    await loaded;const doc=frame.contentDocument;await doc.fonts.ready;await Promise.all([...doc.images].map(img=>img.decode()));
+    const bodyStyle=frame.contentWindow.getComputedStyle(doc.body);
+    const wrapper=document.createElement('div');wrapper.setAttribute('xmlns','http://www.w3.org/1999/xhtml');
+    wrapper.style.cssText='width:1080px;height:1440px;overflow:hidden;'+['font-family','font-size','line-height','color','-webkit-font-smoothing','text-rendering'].map(key=>key+':'+bodyStyle.getPropertyValue(key)).join(';');
+    for(const style of doc.head.querySelectorAll('style'))wrapper.append(style.cloneNode(true));
+    wrapper.append(doc.querySelector('.ed-canvas').cloneNode(true));
+    const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440"><foreignObject width="100%" height="100%">'+new XMLSerializer().serializeToString(wrapper)+'</foreignObject></svg>';
+    const image=new Image();image.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await image.decode();
+    const canvas=document.createElement('canvas');canvas.width=ART_W;canvas.height=ART_H;canvas.getContext('2d').drawImage(image,0,0);
+    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('PNG 编码失败')),'image/png'));
+  }finally{frame.remove();}
+}
+function describeError(err){
+  const m=(err&&err.message)||String(err);
+  if(m==='不是本套封面的存档 JSON')return '这不是本套封面的存档 JSON，请选「'+projectName()+'」这套封面导出的存档文件';
+  if(/项目模板不匹配|缺少图层|文本片段不合法|图层数值不合法|图层状态不合法|图片必须/.test(m))return '存档与「'+projectName()+'」这套封面不匹配。请确认选的是这套封面导出的存档 JSON';
+  return '操作未完成：'+m;
+}
+async function runBusy(message,fn){if(busy)return;busy=true;$('ed-busy').hidden=false;$('ed-busy-message').textContent=message;try{return await fn();}catch(err){toast(describeError(err));console.error(err);}finally{busy=false;$('ed-busy').hidden=true;}}
+function toast(message){$('ed-toast').textContent=message;$('ed-toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('ed-toast').classList.remove('show'),6000);}
+function closeMenu(){$('ed-download').open=false;}
+// 三类原生选择器各解释一次：做什么、选什么、取消会怎样。
+const pickerNoteSeen=new Set();
+function nativePickerNote(kind,title,body){
+  if(pickerNoteSeen.has(kind))return Promise.resolve(true);
+  $('ed-picker-note-title').textContent=title;
+  $('ed-picker-note-body').innerHTML=body;
+  $('ed-picker-note').hidden=false;
+  return new Promise(resolve=>{
+    const done=ok=>{$('ed-picker-note').hidden=true;pickerNoteSeen.add(kind);resolve(ok);};
+    $('ed-picker-ok').onclick=()=>done(true);
+    $('ed-picker-cancel').onclick=()=>done(false);
+  });
+}
+$('ed-download-project').addEventListener('click',async()=>{
+  const data=projectJson(),name=projectName()+'-存档-'+readableStamp()+'.json';
+  const saved=await saveJsonFile(name,data);if(!saved)return;
+  lastSaved=data;dirty=false;$('ed-dirty').textContent='已存档';
+  toast('已存「'+saved+'」（记录了全部 '+samples.length+' 页的改动）；恢复时请打开同一套封面的编辑器，点「恢复存档」选这个文件');
+});
+$('ed-download-html').addEventListener('click',()=>{closeMenu();download(page().sample.id+'-edited.html',standaloneHtml(),'text/html');toast('当前页 HTML 已下载（仅此一页、图片内嵌）；要保留全部页编辑状态请用「存档 JSON（全部页）」或「导出全部文件」');});
+$('ed-export').addEventListener('click',()=>{closeMenu();runBusy('正在生成 1080 × 1440 PNG…',async()=>{const blob=await renderPng();download(page().sample.id+'.png',blob);toast('PNG 已下载；纹理、阴影和混合效果请与原稿核对');});});
+async function writeFile(dir,name,content){const file=await dir.getFileHandle(name,{create:true}),writer=await file.createWritable();try{await writer.write(content);await writer.close();}catch(err){await writer.abort().catch(()=>{});throw err;}}
+$('ed-save').addEventListener('click',async()=>{
+  if(typeof window.showDirectoryPicker!=='function'){toast('此环境不支持直接写文件夹；请用「存档 JSON（全部页）」+「下载当前页」逐项保存');return;}
+  if(!await nativePickerNote('folder','接下来选择保存的路径','选一个文件夹，用来<b class="ed-note-key">存放导出的全部文件</b>：<b class="ed-note-key">每页的 HTML 和 PNG、一份存档 JSON、一份使用说明</b>。选好后点「允许」，文件会<b class="ed-note-key">保存进这个文件夹</b>。'))return;
+  // 浏览器不允许脚本指定起始目录或绝对路径：startIn 只接受少数固定目录且会盖掉 id 记忆，所以只传 id，让浏览器记住上次选择。
+  let parent;try{parent=await showDirectoryPicker({id:'cover-studio-save-dir',mode:'readwrite'});}catch(err){if(err.name==='AbortError')return;toast('未获得文件夹授权，可改用「存档 JSON（全部页）」+「下载当前页」逐项保存');return;}
+  const proj=projectName(),folder=proj+'-编辑导出-'+readableStamp();
+  await runBusy('正在逐页导出全部 '+samples.length+' 页（HTML + PNG），请稍候…',async()=>{
+    const dir=await parent.getDirectoryHandle(folder,{create:true});
+    const original=active;
+    try{
+      for(let i=0;i<pages.length;i++){
+        await mount(i);
+        const base=String(i+1).padStart(2,'0')+'-'+page().sample.id;
+        await writeFile(dir,base+'.html',standaloneHtml());
+        await writeFile(dir,base+'.png',await renderPng());
+      }
+    }finally{await mount(original);}
+    const json=projectJson();
+    await writeFile(dir,proj+'-存档.json',json);
+    const readme=[
+      '# 编辑导出说明',
+      '',
+      '项目：'+proj,
+      '导出时间：'+new Date().toLocaleString('zh-CN'),
+      '页数：'+samples.length+' 页',
+      '',
+      '## 文件夹里有什么',
+      '- 01-xxx.html ~ '+String(samples.length).padStart(2,'0')+'-xxx.html：每一页的独立成品，图片已内嵌，双击即可离线打开。',
+      '- 01-xxx.png ~ '+String(samples.length).padStart(2,'0')+'-xxx.png：每一页的 1080×1440 成图。',
+      '- '+proj+'-存档.json：全部页的编辑状态（文字、位置、样式改动）。',
+      '',
+      '## 怎么恢复到编辑器继续改',
+      '1. 先打开这一套封面的编辑器 covers-edit.html（必须是同一套，页面模板要一致）。',
+      '2. 点顶部「恢复存档」，选择本文件夹里的 '+proj+'-存档.json。',
+      '3. 全部页的改动会一次性还原。',
+      '',
+      '注意：存档 JSON 只记录改动，不含页面母版本身，所以换一套封面的编辑器会提示模板不匹配。',
+      'HTML / PNG 是最终成品，不需要编辑器就能看和发布。',
+      ''
+    ].join('\n');
+    await writeFile(dir,'使用说明.txt',readme);
+    lastSaved=json;dirty=false;$('ed-dirty').textContent='已导出';
+    toast('已导出全部 '+samples.length+' 页到「'+folder+'」：每页 HTML+PNG、存档 JSON、使用说明，原文件未覆盖');
+  });
+});
+async function loadProjectFile(file){
+  if(!file)return;
+  await runBusy('正在恢复存档…',async()=>{
+    if(file.size>55e6)throw new Error('存档过大，限制 55 MB');const data=validateProject(JSON.parse(await file.text()));
+    for(const states of data.states)for(const s of Object.values(states))if(s.src){const img=new Image();img.src=s.src;await img.decode();}
+    if(dirty&&!confirm('恢复存档将替换当前未保存的修改，是否继续？'))return;
+    pages.forEach((p,i)=>{p.states=data.states[i];p.history=[snapshot(p)];p.cursor=0;});await mount(data.active);lastSaved=projectJson();dirty=false;$('ed-dirty').textContent='存档已恢复';toast('已恢复全部页面（'+samples.length+' 张）的编辑状态');
+  });
+}
+$('ed-import').addEventListener('click',async()=>{
+  // 优先用 showOpenFilePicker：带 id 记住上次目录，且只让选 JSON；本地文件模式下可用，失败回退隐藏 input。
+  if(typeof window.showOpenFilePicker==='function'){
+    if(!await nativePickerNote('open','接下来选择存档文件','选中「<b class="ed-note-key">'+projectName()+'</b>」这套封面<b class="ed-note-key">之前导出的存档 JSON</b> 即可<b class="ed-note-key">恢复全部页</b>。选错文件会提示不匹配，<b class="ed-note-key">不会覆盖当前内容</b>。'))return;
+    try{
+      const [handle]=await showOpenFilePicker({id:'cover-studio-open-dir',multiple:false,types:[{description:'封面存档 JSON',accept:{'application/json':['.json']}}]});
+      await loadProjectFile(await handle.getFile());return;
+    }catch(err){if(err.name==='AbortError')return;/* 其它错误回退 input */}
+  }
+  $('ed-project-input').click();
+});
+function validateProject(value){
+  if(!value||value.format!=='cover-studio-demo'||value.version!==1||!Array.isArray(value.pages)||value.pages.length!==samples.length||!Number.isInteger(value.active)||value.active<0||value.active>=samples.length)throw new Error('不是本套封面的存档 JSON');
+  const ranges={x:[-5000,5000],y:[-5000,5000],s:[.1,3],fontSize:[8,200],lineHeight:[.5,4],letterSpacing:[-10,30],gap:[0,120],position:[0,100]};
+  const clean=value.pages.map((p,index)=>{
+    const sample=pages[index].sample;
+    if(p.id!==sample.id||!p.layers)throw new Error('项目模板不匹配');
+    return Object.fromEntries(sample.defs.map(def=>{
+      const incoming=p.layers[def.id];if(!incoming||typeof incoming!=='object')throw new Error('缺少图层 '+def.id);const s=defaults();
+      for(const [key,[min,max]] of Object.entries(ranges)){const n=incoming[key];if(n===null&&s[key]===null)continue;if(typeof n!=='number'||!Number.isFinite(n)||n<min||n>max)throw new Error('图层数值不合法：'+key);s[key]=n;}
+      for(const key of ['hidden','locked']){if(typeof incoming[key]!=='boolean')throw new Error('图层状态不合法');s[key]=incoming[key];}
+      if(incoming.segments!==null){if(def.type!=='text'||!Array.isArray(incoming.segments)||incoming.segments.length!==def.textCount||incoming.segments.some(t=>typeof t!=='string'||t.length>5000))throw new Error('文本片段不合法');s.segments=[...incoming.segments];}
+      if(incoming.src!==null){if(def.type!=='image'||typeof incoming.src!=='string'||incoming.src.length>18e6||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(incoming.src))throw new Error('图片必须为内嵌 PNG / JPEG / WebP');s.src=incoming.src;}
+      if(!['cover','contain'].includes(incoming.fit))throw new Error('图片适配方式不合法');s.fit=incoming.fit;
+      if(def.type==='image'&&(s.x!==0||s.y!==0||s.s!==1))throw new Error('图片槽位不可脱离手机外壳');
+      return [def.id,s];
+    }));
+  });
+  return {active:value.active,states:clean};
+}
+$('ed-project-input').addEventListener('change',async e=>{
+  const file=e.target.files[0];e.target.value='';await loadProjectFile(file);
+});
+$('ed-file-input').addEventListener('change',async e=>{
+  const file=e.target.files[0],target=pendingSlot;e.target.value='';pendingSlot=null;if(!file||!target)return;
+  await runBusy('正在读取本地图片…',async()=>{
+    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>12*1024*1024)throw new Error('请选择不超过 12 MB 的 PNG / JPEG / WebP 图片');
+    const src=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(new Error('读取图片失败'));r.readAsDataURL(file);});
+    const img=new Image();img.src=src;await img.decode();if(img.naturalWidth*img.naturalHeight>24e6)throw new Error('图片超过 2400 万像素，请先缩小');
+    if(target.page!==active)return;target.layer.state.src=src;applyLayer(target.layer);renderProps();checkpoint();toast('本地图片已插入手机屏幕，未上传网络');
+  });
+});
+$('ed-sample-list').addEventListener('click',e=>{const btn=e.target.closest('[data-index]');if(btn&&Number(btn.dataset.index)!==active){checkpoint();runBusy('切换页面…',async()=>{await mount(Number(btn.dataset.index));markChanged();});}});
+$('ed-layer-list').addEventListener('click',e=>{
+  const sel=e.target.closest('[data-select]');if(sel)select(layers.find(l=>l.id===sel.dataset.select));
+  const eye=e.target.closest('[data-eye]');if(eye){const l=layers.find(l=>l.id===eye.dataset.eye);if(isLocked(l)){toast('请先解锁图层');return;}l.state.hidden=!l.state.hidden;applyLayer(l);renderLayers();renderSelection();renderProps();checkpoint();}
+});
+$('ed-reset').addEventListener('click',()=>{if(!confirm('重置当前页面？可通过撤销恢复。'))return;page().states=Object.fromEntries(page().sample.defs.map(def=>[def.id,defaults()]));runBusy('正在重置…',async()=>{await mount(active);checkpoint();});});
+$('ed-undo').addEventListener('click',()=>restoreHistory(-1));$('ed-redo').addEventListener('click',()=>restoreHistory(1));
+$('ed-zoom-in').addEventListener('click',()=>{fitMode=false;setZoom(zoom*1.2);});$('ed-zoom-out').addEventListener('click',()=>{fitMode=false;setZoom(zoom/1.2);});$('ed-zoom-fit').addEventListener('click',fitZoom);
+window.addEventListener('resize',()=>{if(fitMode)fitZoom();else renderSelection();});
+window.addEventListener('keydown',e=>{
+  if(busy||e.isComposing)return;const editing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName);
+  if(editing)return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();restoreHistory(e.shiftKey?1:-1);return;}
+  if(e.key==='Escape'){select(null);return;}
+  if(!selected||selected.type==='image'||isLocked(selected))return;const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!delta)return;
+  e.preventDefault();const step=e.shiftKey?10:1;selected.state.x=clamp(selected.state.x+delta[0]*step,-5000,5000);selected.state.y=clamp(selected.state.y+delta[1]*step,-5000,5000);applyLayer(selected);renderSelection();renderProps();checkpoint();
+});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+runBusy('正在加载本地封面…',async()=>{
+  await document.fonts.ready;
+  for(let i=0;i<samples.length;i++)samples[i]=prepare(samples[i]);
+  for(const sample of samples)pages.push({sample,states:Object.fromEntries(sample.defs.map(def=>[def.id,defaults()])),history:[],cursor:0});
+  pages.forEach(p=>p.history=[snapshot(p)]);
+  await mount(0);lastSaved=projectJson();dirty=false;$('ed-dirty').textContent='原始作品';
+  $('ed-capability').textContent=(typeof window.showDirectoryPicker==='function'?'支持导出到文件夹':'请通过下载保存')+' · 本地离线运行 · '+samples.length+' 页封面';
+  document.documentElement.dataset.ready='true';
+});
+})();
+</script>
+</body>
+</html>

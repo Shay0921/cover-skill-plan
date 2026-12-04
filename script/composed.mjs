@@ -1,7 +1,7 @@
 // 自由组合页静态校验（layout: custom/composed-* + layoutBase）
 // 定位：custom/ 下两条路都查——有 layoutBase 的走本模块组合页规则（checkComposed），
 //   无 layoutBase 的走 checkCustomBasics（根三件套 / 禁区 / 内联 style）。
-//   图层 id 唯一属编辑器契约，真源在 shared/editor.mjs（render 与 CLI 都调那一份，不在这里重复）。
+//   图层 id 唯一属编辑器契约，真源在 shared/editor-markers.mjs（入口 shared/editor.mjs，render 与 CLI 都调那一份，不在这里重复）。
 //   图片两边都查，且与 render 同源（shared/image.mjs 的 checkImgTags）——否则「单跑绿、出图红」
 //   会从图片这一项重新长回来。系统槽的静态检查在 checkComposed 内部（scanSysTags）。
 // 边界：本模块自身只做 markup / plan 字符串级检查；字号档需 computedStyle，由 render 在 CDP 会话采集后交
@@ -12,11 +12,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import url from 'node:url';
 import { rootOf, maskStyleBlocks } from './shared/markup.mjs';
-import { CANVAS_SIZE_ATTR, ROOT_CLASS } from './shared/canvas.mjs';
+import { CANVAS_SIZE_ATTR, ROOT_CLASS, PX_PER_CQW } from './shared/canvas.mjs';
 import { checkImgTags } from './shared/image.mjs';
 import { plainCss, scanDeclarations } from './shared/css.mjs';
 import { scanSysTags, checkPlaceholderHosts } from './shared/sys-slots.mjs';
-import { checkMarkerContracts, scanTags } from './shared/editor.mjs';
+import { checkMarkerContracts, canvasNodes } from './shared/editor.mjs';
 import { extractPageCss, checkPageCss } from './page-css.mjs';
 import { extractSections } from './shared/master-doc.mjs';
 
@@ -89,7 +89,8 @@ function classGrows(css, cls) {
 }
 
 // data-role 合法值（components.md §0.1）。只校验「值合法 + 主标题唯一且档位匹配」，不强制全页标注。
-// page-title-compact 是 tech-blue 的密集页变体；paper-journal 的 cover-title / page-title 统一 8cqw，不开放降档角色。
+// page-title-compact 是 tech-blue 的密集页变体；paper-journal 不开放降档角色，
+// 其主标题按 layoutBase 走 9.3/10cqw 两档（见 PAPER_ROLE_TOKEN），由 .h1 级联决定。
 export const TITLE_ROLES = ['cover-title', 'page-title', 'page-title-compact', 'closing-quote'];
 const COMMON_ROLES = ['body', 'label', 'num'];
 
@@ -102,10 +103,22 @@ const TECH_ROLE_TOKEN = {
   'page-title-compact': '--fs-7-2',
   'closing-quote': '--fs-9-3',
 };
+// paper-journal 主标题 `.h1` 是分档的：封面组根类 10cqw、其余 9.3cqw；Hero 金句 9.3cqw。
+// 故用数组收两档——若按 layoutBase 精确判档，就得在 JS 里再抄一份「base→档」映射，
+// 而档位真源只在 style.css :root 与 .h1 选择器，抄一份就是第二真源、改档必失同步。
+// 校验仍有效：两档都是 .h1 级联出来的，自造类用别的字号照样被拦。
 const PAPER_ROLE_TOKEN = {
-  'cover-title': '--fs-8',
-  'page-title': '--fs-8',
-  'closing-quote': '--fs-9-2',
+  'cover-title': ['--fs-9-3', '--fs-10'],
+  'page-title': ['--fs-9-3', '--fs-10'],
+  'closing-quote': ['--fs-9-3'],
+};
+// claude-clay 的标题档用 house 档令牌（值读 style.css :root）：
+// 数组收两档，理由同 paper-journal——档位值在 style.css :root 定义，JS 抄一份 base→档映射会在改档后按没同步的令牌名误杀。
+const CLAY_ROLE_TOKEN = {
+  'cover-title': ['--fs-10'],
+  'page-title': ['--fs-9-3', '--fs-10'],
+  'page-title-compact': ['--fs-5-93'],
+  'closing-quote': ['--fs-9-3'],
 };
 
 // paper-journal 的母版根类都共享同一套 .body 骨架，从 templates 现场派生允许集，避免再抄一份编号。
@@ -122,6 +135,10 @@ function paperLayoutBases(cssFile) {
   }
   return [...new Set(out)].filter((c) => !PAPER_EXCLUDED_BASES.has(c));
 }
+
+// claude-clay 的骨架从 templates 现场派生（根类 .nNN），与 paper-journal 同一算法：
+// 档位/骨架真源在母版与 style.css，脚本不抄一份编号。
+const clayLayoutBases = (cssFile) => paperLayoutBases(cssFile);
 
 const STYLE_PROFILES = {
   'tech-blue': {
@@ -142,13 +159,24 @@ const STYLE_PROFILES = {
     contentClass: 'body',
     fillClasses: ['grow'],
     skeletonKind: () => 'column',
-    skeletonPattern: () => /\.artwork-page\s*>\s*\.body\b/,
+    skeletonPattern: () => new RegExp(`\\.${ROOT_CLASS}\\s*>\\s*\\.body\\b`),
     roleTokens: PAPER_ROLE_TOKEN,
     titleRoles: ['cover-title', 'page-title', 'closing-quote'],
   },
+  'claude-clay': {
+    layoutBases: clayLayoutBases,
+    structClasses: [ROOT_CLASS, 'cc-inner', 'eye', 'cc-brand', 'pg-footer', 'progress'],
+    structure: ['cc-inner', 'eye', 'pg-footer'],
+    contentClass: 'cc-inner',
+    fillClasses: ['fill-grow', 'fill-sink'],
+    skeletonKind: () => 'column',
+    skeletonPattern: () => new RegExp(`\\.${ROOT_CLASS}\\s*>\\s*\\.cc-inner\\b`),
+    roleTokens: CLAY_ROLE_TOKEN,
+    titleRoles: TITLE_ROLES,
+  },
 };
 
-function styleProfile(style, cssFile) {
+export function styleProfile(style, cssFile) {
   if (!Object.hasOwn(STYLE_PROFILES, style)) return null;
   const profile = STYLE_PROFILES[style];
   return {
@@ -157,7 +185,7 @@ function styleProfile(style, cssFile) {
   };
 }
 
-// 容差 ±0.05cqw（≈0.54px）：cqw↔px 是 10.8 倍线性关系，浏览器不给浮点留更大空间。
+// 容差 ±0.05cqw（≈0.54px）：cqw↔px 换算取自 canvas.mjs 的 PX_PER_CQW，浏览器不给浮点留更大空间。
 const ROLE_FS_TOLERANCE = 0.05;
 
 // 「值即名」反解：`--fs-9-3` → 9.3、`--fs-10` → 10；不合规则返回 null。
@@ -214,18 +242,26 @@ export function checkRoleFontSize(items, { cssText, nn = '', style } = {}) {
   const errors = [];
   const prefix = nn ? `P${nn} · ` : '';
   for (const it of items) {
-    const token = profile.roleTokens[it.role];
-    if (!token) continue;                       // 非强制角色（body/label/num）不查：边际收益低，见 components.md §0.1
-    if (!new RegExp(`${token}\\s*:`).test(cssText)) {
-      errors.push(`${prefix}${token} 在 style.css :root 中不存在——角色 ${it.role} 的档位无法定位（换风格后须先补该令牌）`);
-      continue;
+    const configured = profile.roleTokens[it.role];
+    if (!configured) continue;                  // 非强制角色（body/label/num）不查：边际收益低，见 components.md §0.1
+    // 单值（tech-blue）与多档（paper-journal 的 .h1 分档）统一走数组；档位只从令牌名反解，不写死数字。
+    const tokens = Array.isArray(configured) ? configured : [configured];
+    const tiers = [];
+    for (const token of tokens) {
+      if (!new RegExp(`${token}\\s*:`).test(cssText)) {
+        errors.push(`${prefix}${token} 在 style.css :root 中不存在——角色 ${it.role} 的档位无法定位（换风格后须先补该令牌）`);
+        continue;
+      }
+      const want = tierOfToken(token);
+      if (want === null) { errors.push(`${prefix}令牌名不合「值即名」规则，无法反解档位：${token}`); continue; }
+      tiers.push({ token, want });
     }
-    const want = tierOfToken(token);
-    if (want === null) { errors.push(`${prefix}令牌名不合「值即名」规则，无法反解档位：${token}`); continue; }
-    const got = it.px / 10.8;                   // 1080 画布：cqw × 10.8 = px
-    if (Math.abs(got - want) > ROLE_FS_TOLERANCE) {
-      errors.push(`${prefix}主标题 ${it.role} 字号 ${got.toFixed(2)}cqw（${it.px}px）≠ 应有 ${want}cqw（${token}）`
-        + `——节点 <${it.tag}${it.cls ? ` class="${it.cls}"` : ''}> 用错了类？主标题必须用走 ${token} 的那个共享类`);
+    if (!tiers.length) continue;
+    const got = it.px / PX_PER_CQW;             // cqw↔px 唯一换算在 canvas.mjs
+    if (!tiers.some((t) => Math.abs(got - t.want) <= ROLE_FS_TOLERANCE)) {
+      const list = tiers.map((t) => `${t.want}cqw（${t.token}）`).join(' 或 ');
+      errors.push(`${prefix}主标题 ${it.role} 字号 ${got.toFixed(2)}cqw（${it.px}px）≠ 应有 ${list}`
+        + `——节点 <${it.tag}${it.cls ? ` class="${it.cls}"` : ''}> 用错了类？主标题必须用走上述令牌的共享类`);
     }
   }
   return errors;
@@ -273,7 +309,7 @@ function classTokens(html) {
 export const CUSTOM_FORBIDDEN_RE = /position\s*:\s*fixed|@media|@import|@font-face|url\s*\(|<\s*\/?\s*(?:script|animate|animatetransform|animatemotion|set)\b|animation\s*:|transition\s*:/i;
 
 // 通用硬检查：根三件套 + 禁区属性 + 内联样式。
-// 图层 id 唯一不在这里查：那是编辑器契约（pageApp 构建期报错项），真源在 shared/editor.mjs，
+// 图层 id 唯一不在这里查：那是编辑器契约（打包器构建期报错项），真源在 shared/editor-markers.mjs，
 // 由 render 的统一契约校验与 CLI 的同一次调用覆盖——这里再写一份正则，会让同一个重复 id 报两条。
 // render 对所有 custom 页调用，CLI 经 checkComposed 调用——同一份实现，两个入口不许各写一套。
 // allowStyleBlock：组合页有页内 <style>（视觉值走令牌校验），补空页连 <style> 块都禁——
@@ -340,7 +376,7 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '', style })
     // 值不会从 plan 填进去。这是知识性提示、不是每页的错，整篇只提示一次，避免刷屏。
     if (!issueNoticeShown && /\bdata-sys\s*=\s*["']issue["']/i.test(markup)) {
       issueNoticeShown = true;
-      warns.push('data-sys="issue" 在组合页没有注入通道——它只是图层标记，期号文案要直接写进 markup（本篇不再重复提示）');
+      warns.push('data-sys="issue" 在组合页没有注入通道——它只是图层标记，期号文案要直接写进 markup（同一篇只报一次）');
     }
   }
 
@@ -352,7 +388,7 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '', style })
 
   // —— fail 1：layoutBase 必填、在已登记集合内、与根类一致 ——
   if (!base) {
-    errors.push('缺 layoutBase：自由组合页必须声明 layoutBase（借哪个母版的骨架）。注意 layout 用了 custom/composed- 前缀就按组合页判，漏 layoutBase 不会退回即兴补空——补 layoutBase，或把 layout 改成 custom/<名> 明确走补空');
+    errors.push('缺 layoutBase：自由组合页要声明 layoutBase（借哪个母版的骨架）。注意 layout 用了 custom/composed- 前缀就按组合页判，漏 layoutBase 不会退回即兴补空——补 layoutBase，或把 layout 写成 custom/<名> 明确走补空');
     return { errors, warns };
   }
   if (!profile.layoutBases.includes(base)) {
@@ -437,19 +473,18 @@ export function checkComposed({ nn, page, total, cssFile, baseDir = '', style })
 
   // —— fail 8：编辑器标注（收窄口径）——
   // 母版是「所有文本都标 data-layer + data-editable」，但组合页 markup 是 AI 现写的，全量标注成本高且
-  // 编辑器 pack.mjs 只认有 data-layer 的节点。故只强制两类最该可编辑的节点：
+  // 编辑器 editor-pack.mjs 只认有 data-layer 的节点。故只强制两类最该可编辑的节点：
   //   ① 系统槽（data-sys=...）——注入链路已认它，标注后品牌/期号/页码可在编辑器里改；
   //   ② 主标题（data-role=cover-title/page-title/closing-quote）——最高频改字对象。
   // 其余文本节点不强制（写了 data-layer 就必须唯一，由 shared/editor.mjs 的契约校验查）。
-  // 标签扫描共用 shared/editor.mjs 的引号感知实现：属性值里出现 > 时不能截断标签，
-  // 否则 data-layer 写在后面就会被误判成缺失（同一段 markup 有两套扫描口径必然漂移）。
-  for (const t of scanTags(markup)) {
-    if (t.closing) continue;
-    const kind = t.attrs.has('data-sys') ? 'data-sys' : profile.titleRoles.includes(t.attrs.get('data-role')) ? 'data-role' : null;
+  // 标签口径共用 shared/editor.mjs 的画布节点遍历（与图层契约同一份解析），不在这里再写一套正则。
+  for (const node of canvasNodes(markup)) {
+    const attrs = node.attrs;
+    const kind = attrs['data-sys'] ? 'data-sys' : profile.titleRoles.includes(attrs['data-role']) ? 'data-role' : null;
     if (!kind) continue;
-    const layer = t.attrs.get('data-layer');
-    if (!layer || !layer.trim()) errors.push(`fail 8: <${t.tag}> 带 ${kind} 却缺 data-layer——编辑器认不到该图层，改字会失效`);
-    else if (t.attrs.get('data-editable') !== 'text') errors.push(`fail 8: <${t.tag}> 带 ${kind} 却缺 data-editable="text"——编辑器认到图层但不可编辑`);
+    const layer = attrs['data-layer'];
+    if (!layer || !layer.trim()) errors.push(`fail 8: <${node.tag}> 带 ${kind} 却缺 data-layer——编辑器认不到该图层，改字会失效`);
+    else if (attrs['data-editable'] !== 'text') errors.push(`fail 8: <${node.tag}> 带 ${kind} 却缺 data-editable="text"——编辑器认到图层但不可编辑`);
   }
 
   // —— fail 4：data-role 值与主标题唯一 ——

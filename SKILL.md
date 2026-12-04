@@ -8,7 +8,7 @@ agent_created: true
 
 母版与样式表只读不改；AI 定内容、选版式、填字，出图交给脚本。
 
-**术语**：全篇「编辑器」专指 pageApp 封面编辑器（`references/EDITOR.md`），非代码编辑器；用户说「打开编辑器 / 面板改字 / 改封面」一律走该文件。
+**术语**：全篇「编辑器」专指本技能内置的封面编辑器（`references/EDITOR.md`，运行时在 `script/shared/editor-template.html`），非代码编辑器；用户说「打开编辑器 / 面板改字 / 改封面」一律走该文件。
 
 **路径锚点**：下文 `$SKILL_DIR` = 本文件所在目录（技能根），`$RUN` = 本次任务工作区（agent 临时会话目录，只放 `plan.json` / 素材 / 清单 md），`$TMP` = 本次会话的系统临时目录（渲染中间件落点，脚本自建自删）。所有 `node script/...` 命令都在 `$SKILL_DIR` 下执行；命令参数写绝对路径（脚本按当前目录解析），只有 `plan.json` 内的素材路径相对任务工作区。
 
@@ -20,13 +20,13 @@ agent_created: true
 - **即兴补空**：母版对，但槽撑不满，又得保留它的私有结构——借它的骨架补空。
 - **自由组合**：没匹配或装不下——AI 在当前风格里自己排版，组件可复制现有结构，也可自造。
 
-**全母版快路径**：catalog 里每页都能找到匹配母版、槽位也装得下时，后两条不用走——`COMPOSED-MODE.md`、`components.md`、`style.css`、`design-system.md` 一律不必打开；**选母版只读 catalog 与 `templates.html` 说明头**，内容、风格、识图仍按下方步骤表读取。确认某页确实装不下，再回来读对应文档。**注意**：快路径成立的前提是"装得下"——过完第 5 步末尾的反例清单才算数，别把结构性留白、跨组雷同当成"装得下"放过。
+**全母版快路径**：catalog 里每页都能找到匹配母版、槽位也装得下时，后两条不用走——`COMPOSED-MODE.md`、`components.md`、`style.css`、`design-system.md` 这四份各自不必打开；**选母版读 catalog，槽位键与条数用 `node script/layout.mjs <slug> --style=<风格>` 单查该母版说明头，不通读 `templates.html`**（单查输出已含 repeat 区间与图槽比例），内容、风格、识图仍按下方步骤表逐行读取。确认某页确实装不下，再回来读对应文档。**注意**：快路径成立的前提是"装得下"——过完第 5 步末尾的反例清单才算数，别把结构性留白、跨组同类形态当成"装得下"放过。
 
 后两条出 `custom/` 页，共用一套手写页硬检与几何体检（`--check-geometry`）；自由组合另走令牌约束，规则真源是 `references/COMPOSED-MODE.md`。机器契约见 `references/CONTRACT.md`；契约与代码说的不一致时，以 `script/render.mjs` 为准（字号值、槽位条数分别以 `style.css`、`templates.html` 说明头为准）。
 
 ## 先读什么
 
-**只读当前这步要用的，别处文档不作为验收依据。** 全母版快路径（第 23 行）按下方第 2–7 步对应行读取；走到哪一步才读哪一行，不预先通读：
+**只读当前这步要用的，别处文档不作为验收依据。** 全母版快路径（见上一节）按下方第 2–7 步对应行读取；走到哪一步才读哪一行，不预先通读：
 
 | 走到哪步 | 才读 |
 |---|---|
@@ -38,7 +38,7 @@ agent_created: true
 | 第 7 步 填字段 | `styles/content-rules.md`（选词/断行/符号）；plan 键名与系统槽 → `references/CONTRACT.md` |
 | 只在走手写页时 | 补空 → `references/IMPROVISATION.md`；组合 → `references/COMPOSED-MODE.md` + `styles/<风格>/components.md`（类名真源仍是 `style.css`）、`design-system.md` |
 | 只在画图形时 | `references/FIGURE-GUIDE.md` + `design-system.md`「自绘图形」节 |
-| 只在需要时 | 报错看不懂时补查 `references/CONTRACT.md`；GUI 改字 → `references/EDITOR.md`（本机 pageApp 依赖） |
+| 只在需要时 | 报错看不懂时补查 `references/CONTRACT.md`；GUI 改字 → `references/EDITOR.md`，它要的属性表与打包前置条件在 `references/EDITOR-CONTRACT.md` |
 
 ## 工作流程
 
@@ -70,12 +70,10 @@ agent_created: true
 
    **命中同类第一眼匹配后，必须在该类里再横比一轮再定**——catalog 关键条目已写「同类横比」判据（结尾 / 流程 / 术语族），别停在语义匹配的第一行。判据只给方向，最终按本页内容特征选；条数以母版说明头为准（如 N41 固定 4 张，不能填 2/3）。
 
-   **一次出多篇（同批两个及以上 plan）**：第一篇定完，把它的 `layout` 列表带进第二篇再选牌——两篇共用母版 ≤ ⌊页数/3⌋（7 页即 2 张）、不能同一页位（第 3 页对第 3 页）、封面不能同款。机器一次只读一个 plan，跨篇不算节奏，这条只能人判。
-
    整篇节奏按 `CONTRACT.md`「整篇版式节奏」核对。**整篇定完后过一遍反例清单**，命中任一就回炉重选，别用"全母版快路径"替它开绿灯：
 
    - 某页出现**结构性留白**（网格末位落单、卡片被 flex 拉高而内部空一半）——换条数或换母版；
-   - 同一形态**跨页或跨组雷同**（两组结尾都用 N28、两页链路都用 N33）——至少一处换母版且内容形态跟着变；
+   - 同一形态**跨页或跨组重复**（两组结尾都用同一母版、两页链路都用同一母版）——改掉命中的那一处，同时让内容形态跟着变；
    - 内容有**专属结构**（真实对话框、多轨流程、步数≠4）而母版只能降级表达——走组合页；
    - 想要的效果 catalog 里**没有任何母版的「适合」覆盖**——走组合页。
 
@@ -105,7 +103,7 @@ agent_created: true
   ] }
 ```
 
-**品牌三值必须填本次真实主体**——上面是占位符，不许原样留在 plan 里，更不许抄母版内置默认值（`Feiwan AI Lab` 那组）：照抄等于注入没发生，整篇会显示成母版品牌。纯版式测试时自拟一组明显不同的测试值。
+**品牌三值必须填本次真实主体**——上面是占位符，不许原样留在 plan 里，更不许抄母版内置默认值（`Feiwan AI Lab` 那组）：照抄等于注入没发生，整篇会显示成母版品牌。没有真实主体时（自拟占位）填一组明显不同的值，如 `T` / `测试品牌` / `test.example.com`。
 
 `pages` 顺序即页序，`nn` 是两位页码；`layout` 取母版 slug（catalog 条目标题后反引号里的名字，真源是 `templates.html` 的 `<section data-layout="…">`）。一页一个母版，同一母版可跨页复用，节奏按 `CONTRACT.md`「整篇版式节奏」。键名、系统槽、repeat 与富文本规则见 `CONTRACT.md`；高亮选词和断行位置按 `content-rules.md` 定。
 
@@ -118,7 +116,7 @@ node script/figure.mjs <任务工作区>/figures/<名>.html <任务工作区>/fi
 node script/layout.mjs <slug>... --style=<风格>         # 母版约束速览：repeat 区间 / 图槽键→比例；不带 slug 出全量总表，风格也可取 plan.json
 node script/shots.mjs <任务工作区>/ --style=<风格>      # 素材比例盘点：每张图实际比例 + 能进哪个母版的哪组比例（前 3 候选；不含语义判断。第 4 步无 plan.json，风格必传）
 node script/render.mjs <任务工作区>/ --preflight                                  # 静态预检：格式 / 图槽比例 / 覆盖 / 完整性 / 版式节奏；无 plan.json 时只验格式
-node script/render.mjs <任务工作区>/ --delivery=<工作区绝对路径>/2026-01-01-小标题  # 出 HTML + PNG + assets 并交付
+node script/render.mjs <任务工作区>/ --delivery=<工作区绝对路径>/<YYYY-MM-DD>-<小标题>  # 出 HTML + PNG + assets 并交付
 ```
 
 调试与维护命令（`--with-editor` / `--force` / `--check-geometry` / `--only` / `--font-report` / 编辑器补件）见 `references/CONTRACT.md`「调试与维护命令」。
@@ -145,7 +143,7 @@ node script/render.mjs <任务工作区>/ --delivery=<工作区绝对路径>/202
 - `plan.json` 与素材还在 → `render … --with-editor --force`（顺带补 `fields.json`）；
 - 任务工作区已清 → `node script/editor-prep.mjs <交付目录>`（只补 `editor.manifest.json`）。
 
-两条之后均接 `node <pageApp>/demo/pack.mjs "<交付目录>"` 产出 `covers-edit.html`。入口选择、文件差异与改字边界以 `EDITOR.md` 为准。
+两条之后均接 `node script/editor-pack.mjs "<交付目录>"` 产出 `covers-edit.html`（全在本技能内，零外部依赖）。入口选择、文件差异与改字边界以 `EDITOR.md` 为准。
 
 **交付说明**：交付时固定汇报四项，缺一项说明原因——
 
@@ -166,7 +164,7 @@ node script/render.mjs <任务工作区>/ --delivery=<工作区绝对路径>/202
 
 两类的机器检查与 `--check-geometry` 查项见 `CONTRACT.md` §4/§5，两类都要显式加该开关。
 
-**转正**：手写页用得顺、值得收进母版时，把提案写进交付说明第 4 项（三种页皆然）。**不要假设自己记得上次用了什么**——技能不做自动计数，靠 AI 凭跨任务判断主动提出，不要求用户先发现。判据与转正四步见 `references/IMPROVISATION.md`「边界与转正」；入库动作由人执行，AI 只出提案。
+**转正**：手写页用得顺、值得收进母版时，把提案写进交付说明第 4 项（三种页皆然）。判据只看本次任务里能观察到的三件事：① 同一形态在本篇出现 ≥2 次、每次都靠同一手写结构；② 同一页改两版仍不满意；③ 用户明说「这个版式以后还要用」。**不跨任务推断**——技能没有上一篇的记忆，别拿「好像最近常用」当理由；三条都不成立就不提。判据与转正四步见 `references/IMPROVISATION.md`「边界与转正」；入库动作由人执行，AI 只出提案。
 
 ## 完成后自检
 

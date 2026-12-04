@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractSections, extractHeaderBlocks, collectRepeatRanges, imageSlots, resolveStyle, styleTemplateFile } from './shared/master-doc.mjs';
+import { extractSections, extractHeaderBlocks, repeatUnits, imageSlots, resolveStyle, styleTemplateFile } from './shared/master-doc.mjs';
 
 const argv = process.argv.slice(2);
 let styleArg = null;
@@ -42,28 +42,25 @@ const tplText = fs.readFileSync(tplFile, 'utf8');
 const sections = extractSections(tplText);
 const headerBlocks = extractHeaderBlocks(tplText);
 
-// repeat 区间带单元名：注释写在单元之前（master-doc 的配对不变量），
-// 注释位置之后最近的 data-repeat="名" 即它的单元
-function repeatRanges(body) {
-  const units = [...body.matchAll(/data-repeat="([A-Za-z0-9-]+)"/g)];
-  return collectRepeatRanges(body).map(({ at, min, max }) => {
-    const u = units.find((u) => u.index > at);
-    return { unit: u ? u[1] : '?', min, max };
-  });
-}
-
 // 图槽列文本：去重后全部列出用 + 并列（多比例母版必须全部列，去重不丢信息、重复次数由槽数承载）；
 // 有槽无比写「无固定比」，混合时并列。无槽写「无」。
 function slotSummary(slots) {
   if (!slots.length) return '图:无';
   const seen = [];
-  let anyNull = false;
+  let anyNull = false, keyCount = 0;
+  const mults = [];
   for (const s of slots) {
-    if (s.ratio == null) { anyNull = true; continue; }
-    if (!seen.includes(s.ratio)) seen.push(s.ratio);
+    if (s.ratio == null) anyNull = true;
+    else if (!seen.includes(s.ratio)) seen.push(s.ratio);
+    const m = s.repeatMax || 1;
+    mults.push(m); keyCount += m;
   }
-  let txt = `图:${slots.length}` + (seen.length ? ' ' + seen.join('+') : ' 无固定比');
+  let txt = `图:${slots.length}`;
+  const rep = mults.filter((m) => m > 1);
+  if (rep.length) txt += `×${rep.join('+')}`;   // repeat 单元里的图槽按上界克隆，plan 要给多个图键
+  txt += seen.length ? ' ' + seen.join('+') : ' 无固定比';
   if (seen.length && anyNull) txt += '+无固定比';
+  if (keyCount !== slots.length) txt += `（${keyCount} 键）`;
   return txt;
 }
 
@@ -76,10 +73,14 @@ if (slugs.length) {
     const block = headerBlocks.get(slug.split('-')[0]);
     console.log(block || `（${slug} 无说明头——违反母版创建规范的裸编号要求，先修 templates.html）`);
     console.log('--- 机器补充 ---');
-    const rr = repeatRanges(body);
-    console.log('repeat: ' + (rr.length ? rr.map((r) => `${r.unit} ×${r.min}-${r.max}`).join(' · ') + ' · 注释位于单元之前' : '无'));
+    const rr = repeatUnits(body);
+    console.log('repeat: ' + (rr.length ? rr.map((r) => `${r.name} ×${r.min}-${r.max}`).join(' · ') + ' · 注释位于单元之前' : '无'));
     const slots = imageSlots(body);
-    console.log('图槽: ' + (slots.length ? slots.map((s) => `${s.key} ${s.ratio ?? '无固定比'}`).join(' · ') : '无'));
+    console.log('图槽: ' + (slots.length ? slots.map((s) => {
+      const m = s.repeatMax || 1;
+      const keys = m === 2 ? `${s.key}-2` : `${s.key}-2…-${s.key}-${m}`;
+      return `${s.key}${m > 1 ? ` ×${m}（键 ${s.key} / ${keys}）` : ''} ${s.ratio ?? '无固定比'}`;
+    }).join(' · ') : '无'));
     const sys = [...body.matchAll(/data-sys="([^"]+)"/g)].map((m) => m[1]).sort();
     const layerCount = (body.match(/data-layer="/g) || []).length;
     console.log(`图层: ${layerCount} 个（data-layer 总数）` + (sys.length ? ` · data-sys: ${sys.join(', ')}` : ''));
@@ -96,7 +97,7 @@ for (const [slug, body] of sections) {
   const num = slug.split('-')[0];
   const block = headerBlocks.get(num) || '';
   const name = (block.split('\n')[0].match(/=\s*N\d+\s*·\s*(.+?)\s*=+$/) || [])[1] || '（无说明头）';
-  const rr = repeatRanges(body);
+  const rr = repeatUnits(body);
   const repeatTxt = rr.length ? rr.map((r) => `×${r.min}-${r.max}`).join(' / ') : '—';
   console.log(`${slug}  ${name}  ${repeatTxt}  ${slotSummary(imageSlots(body))}`);
 }

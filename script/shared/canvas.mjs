@@ -5,3 +5,5 @@ export const CANVAS = { width: 1080, height: 1440 };
 export const ROOT_SELECTOR = '.artwork-page';
 export const ROOT_CLASS = ROOT_SELECTOR.slice(1);
 export const CANVAS_SIZE_ATTR = `${CANVAS.width}x${CANVAS.height}`;
+// 1cqw = 容器宽的 1%。cqw↔px 换算只从画布宽派生，任何脚本不许另写 10.8。
+export const PX_PER_CQW = CANVAS.width / 100;

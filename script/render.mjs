@@ -22,12 +22,13 @@
  * 硬校验（即停）：{{ 残留 / 图片缺失或格式不符 / 根节点与画布 / 文字槽为空（可选槽除外） / plan 字段与槽位对不上 / repeat 区间 / 富文本白名单外标签
  *   / data-sys 白名单外取值 / plan 出现手填 page-no / progress 字段 / 编辑器契约：data-* 取值域与 data-layer 唯一（见 shared/editor.mjs）
  *   文案里的裸 < > 不算标签（"年收入 > 10 万"、"A < B" 照常出图，注入前转义为实体显示）
- * 软校验（WARN）：字数超限（解析说明头"限制"行）/ 图片与槽位比例差异大 / crop 百分比超界（clamp 到 5–99）
+ * 软校验（WARN）：字数超限（解析说明头"限制"行）/ 图片与槽位比例差异大 / crop 百分比超界（clamp 到 CROP_MIN–CROP_MAX）
  * 即兴页（layout: custom/*）：形态校验 + --check-geometry 几何体检
  * 动态槽位：按 data-sys 注入，与风格/class 无关——
  *   brand-logo/brand-name/footer-id 来自 plan.meta.brand（整组统一，meta 缺失保留母版默认）；
  *   page-no 由 render 按页序机械生成 nn / 总页数（总页数取 plan.pages.length，与 --only 无关），封面 nn=01 注入 display:none 保留图层；
  *   progress 由 render 按本页伪随机勾选数机械生成 done/total（勾选分配见 assignRandDone，同 plan 可复现）；
+ *   底部节奏进度条 `.progress i` 的静态演示值 `--p` 由 render 按页序重算（injectProgressBar，无 .progress 的母版 no-op）；
  *   issue 与按钮是普通 {{占位符}}，走 per-page fields，无需新逻辑。
  */
 import fs from 'node:fs';
@@ -35,18 +36,24 @@ import os from 'node:os';
 import path from 'node:path';
 import url from 'node:url';
 import { launchBrowser, closeBrowser, withPage, evaluate, captureReadyPage, createOptions, fontReport } from './shared/cdp.mjs';
+import { ROOT_SELECTOR, PX_PER_CQW } from './shared/canvas.mjs';
 import { SYS_META_KEY, scanSysTags } from './shared/sys-slots.mjs';
 import { rootOf, maskStyleBlocks } from './shared/markup.mjs';
-import { resolveInDir, readImage, sniffMime, imageDims, listWorkspaceImages } from './shared/image.mjs';
-import { extractSections, extractHeaderComments, collectRepeatRanges } from './shared/master-doc.mjs';
+import { IMAGE_MIME, IMAGE_FORMATS, resolveInDir, readImage, sniffMime, imageDims, listWorkspaceImages } from './shared/image.mjs';
+import { extractSections, extractHeaderComments, collectRepeatRanges, repeatUnits, slotRatioOf, expandLimitKey, checkSlotDoc } from './shared/master-doc.mjs';
 import { checkMarkerContracts, scanLayerMaps, buildManifest, MANIFEST_DEFAULTS } from './shared/editor.mjs';
-import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices, TITLE_ROLES } from './composed.mjs';
+import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices, styleProfile, TITLE_ROLES } from './composed.mjs';
 
 const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
-// ---------- 素材格式扫描（预检共用，放在最前：写 plan 之前也能单独跑）----------
-// 只读文件头 32 字节做魔数嗅探：预检要扫整个工作区，不能把几十 MB 素材全读进内存。
-const EXT_MIME = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+// 阈值集中命名：文档只指常量名，不抄数值；数值改这里一处，WARN 文案跟着走。
+const CROP_MIN = 5;             // crop 百分比下界（低于此值 clamp，并 WARN）
+const CROP_MAX = 99;            // crop 百分比上界
+const PIN_EDGE_WARN = 10;       // stage 型钉位 y 贴上下边 WARN（y < 10 或 y > 90）
+const PIN_GAP_WARN = 18;        // 同侧两卡 y 间距过近 WARN（卡高约 15cqw，母版 CSS 标定）
 
+// ---------- 素材格式扫描（预检共用，放在最前：写 plan 之前也能单独跑）----------
+// 只读文件头做魔数嗅探：预检要扫整个工作区，不能把几十 MB 素材全读进内存。
+// 白名单与格式文案取自 shared/image.mjs，不另写一份。
 function sniffFileHead(file) {
   let fd;
   try {
@@ -67,13 +74,13 @@ function collectFormatIssues(dir) {
   for (const f of files) {
     const ext = path.extname(f).toLowerCase();
     const actual = sniffFileHead(f);
-    const expect = EXT_MIME[ext];
+    const expect = IMAGE_MIME[ext];
     if (!expect) {
       if (ext === '.gif' && actual === 'image/gif') { ok++; continue; }   // GIF 母版图槽可自动取首帧
-      bad.push({ file: rel(f), msg: actual ? `扩展名 ${ext} 不受支持（实际 ${actual}），须转成 PNG/JPEG/WebP` : `扩展名 ${ext} 不受支持，须转成 PNG/JPEG/WebP` });
+      bad.push({ file: rel(f), msg: actual ? `扩展名 ${ext} 不受支持（实际 ${actual}），须转成 ${IMAGE_FORMATS}` : `扩展名 ${ext} 不受支持，须转成 ${IMAGE_FORMATS}` });
       continue;
     }
-    if (!actual) { bad.push({ file: rel(f), msg: '文件头无法识别，请重新导出为 PNG/JPEG/WebP' }); continue; }
+    if (!actual) { bad.push({ file: rel(f), msg: `文件头无法识别，请重新导出为 ${IMAGE_FORMATS}` }); continue; }
     if (actual !== expect) {
       bad.push({ file: rel(f), msg: `扩展名声明 ${expect}，实际内容 ${actual}；先转码再引用（render 会直接拒绝）` });
       continue;
@@ -182,17 +189,8 @@ function fail(msg) { console.error('❌ ' + msg); process.exit(1); }
 const rel = (p) => path.relative(ROOT, p).replace(/\\/g, '/');
 
 // ---------- 抽 section / repeat 区间 / 说明头 ----------
-// 已抽到 shared/master-doc.mjs（render 与 layout.mjs 约束速览共用同一份解析：
-// extractSections / extractHeaderComments / collectRepeatRanges）。
-function findUnitEnd(body, start) {
-  const tagM = body.slice(start).match(/^<([a-z0-9]+)\b/i);
-  const tag = tagM[1];
-  const re = new RegExp(`<${tag}\\b|</${tag}>`, 'gi');
-  re.lastIndex = start + 1;
-  let depth = 1, mm;
-  while ((mm = re.exec(body))) { depth += mm[0].startsWith('</') ? -1 : 1; if (!depth) return mm.index + mm[0].length; }
-  throw new Error('repeat 单元未闭合');
-}
+// 全部在 shared/master-doc.mjs：extractSections / extractHeaderComments /
+// collectRepeatRanges / repeatUnits（单元边界唯一实现，render 与 layout 共用）。
 
 // ---------- 富文本校验与转义 ----------
 // 白名单标签（双/单引号都认，允许标签内尾空格；hl 也是唯一带属性的白名单标签）
@@ -280,6 +278,19 @@ function injectPageNo(body, nn, total, layout, errors) {
   return { body: out, pageNoValue: value, hidden, found };
 }
 
+// 步骤 6.2 · 底部节奏进度条注入：母版画廊期的静态演示值 `--p:NN%` 一律重算。
+// 无 data-sys、不进白名单——机械替换 `<i style="--p:…">`，按页序 round(nn/total*100)，与页码同口径。
+// 母版没有 .progress 时自然 no-op（tech-blue / paper-journal 不受影响）；与 data-sys="progress" 清单勾选进度无关。
+function injectProgressBar(body, nn, total, layout) {
+  const pct = Math.round((Number(nn) / total) * 100);
+  let found = false;
+  const out = body.replace(/(<i\b[^>]*\bstyle=")--p:[^"]*(")/g, (full, pre, post) => {
+    found = true;
+    return `${pre}--p:${pct}%${post}`;
+  });
+  return { body: out, found };
+}
+
 // 步骤 6.5 · 清单伪随机勾选（data-rand-done）：确定性分配 data-done="1"。
 // seed 混入页号与条目序——同 plan 每次渲染结果恒定，目检基准与 --only 重渲不漂移；比例约六成。
 // 机器只发属性、不认类名：勾选视觉由各风格 CSS 按属性选择器实现（tech-blue: .n12-checklist__item[data-done]）。
@@ -333,7 +344,7 @@ function readImageValue(src, where, errors) {
   return null;
 }
 
-// 交付素材登记：图片不再内嵌 base64，统一引用 `assets/<文件名>`。
+// 交付素材登记：图片一律引用 `assets/<文件名>` 相对路径，不内嵌 base64。
 // 同一文件只登记一次；不同目录下的同名文件加 `-2/-3` 后缀，保证 HTML 引用与 assets/ 实际文件一致。
 const assetRefs = new Map();   // 绝对路径 → assets/<文件名>
 const assetNames = new Set();
@@ -368,7 +379,7 @@ function imgValue(v, where, errors, usedFiles, warns) {
   if (spec.crop) {
     const crop = parseCrop(spec.crop);
     if (!crop) { errors.push(`${where}: crop 描述无法解析 "${spec.crop}"（例："下 55%" / "left 30%"）`); return null; }
-    if (crop.raw < 5 || crop.raw > 99) warns.push(`${where}: crop "${spec.crop}" 百分比超出有效范围 5–99，已按 ${Math.round(crop.fraction * 100)}% 处理`);
+    if (crop.raw < CROP_MIN || crop.raw > CROP_MAX) warns.push(`${where}: crop "${spec.crop}" 百分比超出有效范围 ${CROP_MIN}–${CROP_MAX}，已按 ${Math.round(crop.fraction * 100)}% 处理`);
     cropStyle = crop.axis === 'y'
       ? `height:${(100 / crop.fraction).toFixed(1)}%;width:100%;${crop.align === 'end' ? 'bottom:0;top:auto;' : crop.align === 'start' ? 'top:0;bottom:auto;' : 'top:50%;bottom:auto;transform:translateY(-50%);'}`
       : `width:${(100 / crop.fraction).toFixed(1)}%;height:100%;${crop.align === 'end' ? 'right:0;left:auto;' : crop.align === 'start' ? 'left:0;right:auto;' : 'left:50%;right:auto;transform:translateX(-50%);'}`;
@@ -411,14 +422,14 @@ function parseCrop(desc) {
   if (m) {
     const axis = ['左', '右'].includes(m[1]) ? 'x' : 'y';
     const align = { 上: 'start', 下: 'end', 左: 'start', 右: 'end', 中: 'center' }[m[1]] || 'end';
-    const fraction = Math.min(99, Math.max(5, +m[2])) / 100;
+    const fraction = Math.min(CROP_MAX, Math.max(CROP_MIN, +m[2])) / 100;
     return { axis, align, fraction, raw: +m[2] };
   }
   const m2 = String(desc).match(/^(left|right|top|bottom|center)\s+(\d{1,3})\s*%$/);
   if (m2) {
     const axis = ['top', 'bottom'].includes(m2[1]) ? 'y' : 'x';
     const align = { top: 'start', bottom: 'end', left: 'start', right: 'end', center: 'center' }[m2[1]];
-    return { axis, align, fraction: Math.min(99, Math.max(5, +m2[2])) / 100, raw: +m2[2] };
+    return { axis, align, fraction: Math.min(CROP_MAX, Math.max(CROP_MIN, +m2[2])) / 100, raw: +m2[2] };
   }
   return null;
 }
@@ -479,23 +490,12 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
   const sysTally = checkSysTags(body, layout, errors, warns);
   body = injectMeta(body, meta, layout, errors);
 
-  // 1) repeat 单元（从后往前替换，防位移）
-  const units = [];
-  {
-    const re = /<([a-z0-9]+)\b[^>]*\bdata-repeat="([^"]+)"[^>]*>/g;
-    let m;
-    while ((m = re.exec(body))) {
-      const start = m.index;
-      if (units.some((u) => start >= u.start && start < u.end)) continue;
-      const end = findUnitEnd(body, start);
-      units.push({ idx: units.length, start, end, tag: m[1], arr: m[2], html: body.slice(start, end) });
-    }
-  }
-  // 注释↔单元按序配对。数量不齐 = 母版漏写/多写注释，硬报错；
-  // 配齐时第 i 个单元（文档顺序）用第 i 条注释的 ×min-max 校验条数，另查「注释须在单元之前」。
+  // 1) repeat 单元（从后往前替换，防位移）。边界与注释配对只读 shared 的唯一实现。
+  const units = repeatUnits(body);
+  // 数量不齐 = 母版漏写/多写注释，硬报错；配齐时注释须写在对应单元之前。
   const repeatRanges = collectRepeatRanges(body);
   const rangesPaired = repeatRanges.length === units.length
-    && repeatRanges.every((r, i) => r.at < units[i].start);
+    && units.every((u) => u.at !== null && u.at < u.start);
   if (!rangesPaired) {
     errors.push(`${layout}: repeat ×N-M 注释 ${repeatRanges.length} 条与 data-repeat 单元 ${units.length} 个不按序一一对应——每条注释按文档顺序配一个单元且须写在单元之前，请逐单元核对注释`);
   }
@@ -511,33 +511,32 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
       const lm = last ? last[0].match(/data-layer="([^"]+)"/) : null;
       if (lm) map.set(p, lm[1]);
     }
-    unitLayerMaps.set(u.arr, map);
+    unitLayerMaps.set(u.name, map);
   }
   for (const u of units.reverse()) {
-    consumed.add(u.arr);
-    const arr = fields[u.arr];
-    if (!Array.isArray(arr) || arr.length === 0) { errors.push(`${layout}: repeat 数组 "${u.arr}" 缺失或为空`); continue; }
-    const range = rangesPaired ? repeatRanges[u.idx] : null;
-    if (range && (arr.length < range.min || arr.length > range.max)) {
-      errors.push(`${layout}: repeat "${u.arr}" 条数 ${arr.length} 超出 ×${range.min}-${range.max}`);
+    consumed.add(u.name);
+    const arr = fields[u.name];
+    if (!Array.isArray(arr) || arr.length === 0) { errors.push(`${layout}: repeat 数组 "${u.name}" 缺失或为空`); continue; }
+    if (rangesPaired && (arr.length < u.min || arr.length > u.max)) {
+      errors.push(`${layout}: repeat "${u.name}" 条数 ${arr.length} 超出 ×${u.min}-${u.max}`);
       continue;
     }
     const unitPh = [...u.html.matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1].trim());
     const unitLayers = [...u.html.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
     const rendered = arr.map((item, i) => {
-      if (typeof item !== 'object' || item === null) { errors.push(`${layout}: "${u.arr}[${i}]" 必须是对象`); return ''; }
-      for (const k of Object.keys(item)) if (!unitPh.includes(k)) errors.push(`${layout}: "${u.arr}[${i}].${k}" 与母版槽位对不上（单元占位符：${unitPh.join(', ')}）`);
+      if (typeof item !== 'object' || item === null) { errors.push(`${layout}: "${u.name}[${i}]" 必须是对象`); return ''; }
+      for (const k of Object.keys(item)) if (!unitPh.includes(k)) errors.push(`${layout}: "${u.name}[${i}].${k}" 与母版槽位对不上（单元占位符：${unitPh.join(', ')}）`);
       let html = u.html;
       for (const ph of unitPh) {
         const v = item[ph];
         if (v === undefined || v === null || v === '') {
           // 单元内可选槽：母版节点带 data-optional 时留空合法，占位符清空后交给 CSS :empty 隐藏
           if (isOptionalSlot(u.html, ph)) { html = html.split(`{{${ph}}}`).join(''); continue; }
-          errors.push(`${layout}: "${u.arr}[${i}].${ph}" 为空`);
+          errors.push(`${layout}: "${u.name}[${i}].${ph}" 为空`);
           continue;
         }
         const sv = String(v ?? '');
-        checkRich(sv, `${layout}:${u.arr}[${i}].${ph}`, errors);
+        checkRich(sv, `${layout}:${u.name}[${i}].${ph}`, errors);
         // 白名单标签保留生效，裸 < > 转义显示（"A < B" 不会变成半个标签）
         html = html.split(`{{${ph}}}`).join(richHtml(sv));
       }
@@ -588,27 +587,23 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
     if (!tagM) { errors.push(`${layout}: 图槽 ${id} 标签定位失败`); continue; }
     const origTag = tagM[0];
 
-    // 先定位包裹容器（最近一个 .ph-img 开标签）：data-filled 与容器级 data-ratio 回退都要用
+    // 比例与容器共用 master-doc.mjs 的唯一采样实现：img 自身优先，回退 .ph-img 容器。
+    // 这里只记录事实、不判定，阈值与措辞统一在 buildStaticReport（与渲染后盒形体检同为 15%）。
     const at = body.indexOf(origTag);
     const before = body.slice(0, at);
-    const opens = [...before.matchAll(/<([a-z0-9]+)\b[^>]*\bclass="[^"]*\bph-img\b[^"]*"[^>]*>/g)];
-    const lastOpen = opens[opens.length - 1];
-
-    // 图槽比例采样：优先读母版 img 标签；img 上没写则回退读 .ph-img 容器（规范允许两处任写其一）。
-    // 这里只记录事实、不判定，阈值与措辞统一在 buildStaticReport（与渲染后盒形体检同为 15%）。
-    const ratioM = origTag.match(/data-ratio="([0-9:]+)"/) || (lastOpen ? lastOpen[0].match(/data-ratio="([0-9:]+)"/) : null);
+    const { ratio: ratioVal, container, containerIndex } = slotRatioOf(origTag, before);
+    const fitVal = (container && container.match(/\bdata-fit="([^"]*)"/)?.[1] || 'cover').toLowerCase();
     if (slotReports && imgSpec.buf) {
-      // 复用 imgValue 已读的 buf，避免二次 readFileSync；尺寸头解析 PNG/JPEG/WebP 全支持（imageDims）
+      // 复用 imgValue 已读的 buf，避免二次 readFileSync；尺寸头解析由 imageDims 按实际格式处理
       const dims = imageDims(imgSpec.buf);
       if (dims) {
-        const fit = (lastOpen && lastOpen[0].match(/data-fit="([^"]*)"/)?.[1] || 'cover').toLowerCase();
         let ratio = null, dev = null;
-        if (ratioM) {
-          const [rw, rh] = ratioM[1].split(':').map(Number);
+        if (ratioVal) {
+          const [rw, rh] = ratioVal.split(':').map(Number);
           const want = rw / rh;
-          if (want > 0) { ratio = ratioM[1]; dev = Math.abs(dims.w / dims.h - want) / want; }
+          if (want > 0) { ratio = ratioVal; dev = Math.abs(dims.w / dims.h - want) / want; }
         }
-        slotReports.push({ nn, layout, id, ratio, fit, w: dims.w, h: dims.h, dev });
+        slotReports.push({ nn, layout, id, ratio, fit: fitVal, w: dims.w, h: dims.h, dev });
       }
     }
 
@@ -616,8 +611,7 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
     if (imgSpec.cropStyle) {
       // 危险边界：contain 槽（整图完整显示）与 crop 互斥——crop 会把槽放大成条带再强制 cover，
       // 毁掉整图显示且无提示，命中即 fail，二选一。
-      const fitAttr = (lastOpen && lastOpen[0].match(/\bdata-fit="([^"]*)"/)?.[1] || 'cover').toLowerCase();
-      if (fitAttr === 'contain') {
+      if (fitVal === 'contain') {
         errors.push(`${layout}: 图槽 ${id} 声明 data-fit="contain"（整图完整显示）但 plan 写了 crop——两者互斥（crop 会把该槽放大成条带再 cover，毁掉整图显示）；二选一：去掉 crop，或确认要裁切后改槽为 cover`);
       } else {
         newTag = `<span class="ph-img__crop" style="position:absolute;inset:0;overflow:hidden;display:block;">${newTag.replace('<img ', `<img style="position:absolute;object-fit:cover;${imgSpec.cropStyle}" `)}</span>`;
@@ -626,9 +620,9 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
 
     // 容器开标签补 data-filled（隐藏 .ph-img__label 占位文字）
     let prefix = before;
-    if (lastOpen && !/<\/(?:div|span|figure|li|section)\b/i.test(before.slice(lastOpen.index + lastOpen[0].length))) {
-      const filled = /\bdata-filled\b/.test(lastOpen[0]) ? lastOpen[0] : lastOpen[0].replace(/>$/, ' data-filled>');
-      prefix = before.slice(0, lastOpen.index) + filled + before.slice(lastOpen.index + lastOpen[0].length);
+    if (container && !/<\/(?:div|span|figure|li|section)\b/i.test(before.slice(containerIndex + container.length))) {
+      const filled = /\bdata-filled\b/.test(container) ? container : container.replace(/>$/, ' data-filled>');
+      prefix = before.slice(0, containerIndex) + filled + before.slice(containerIndex + container.length);
     }
     body = prefix + newTag + body.slice(at + origTag.length);
   }
@@ -667,7 +661,7 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
       const nx = (cx / 100 - 0.5).toFixed(4);
       const ny = (cy / 100 - 0.5).toFixed(4);
       pinStyle = `--pin-x:calc(50% + (${nx}) * 38.98cqw);--pin-y:calc(50% + (${ny}) * 84.26cqw);`;
-      if (y < 10 || y > 90) warns.push(`${layout}: 坐标槽 "${id}" 的 y=${Math.round(y)} 过贴上下边，标注卡可能溢出舞台（建议 y 在 10-90）`);
+      if (y < PIN_EDGE_WARN || y > 100 - PIN_EDGE_WARN) warns.push(`${layout}: 坐标槽 "${id}" 的 y=${Math.round(y)} 过贴上下边，标注卡可能溢出舞台（建议 y 在 ${PIN_EDGE_WARN}-${100 - PIN_EDGE_WARN}）`);
       extraAttr = `data-pinned="1" data-side="${x < 50 ? 'left' : 'right'}"`;
       sidePins.push({ id, side: x < 50 ? 'left' : 'right', y: cy });
     }
@@ -679,14 +673,14 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
   if (pinInjected > 0 && pinMissing > 0) {
     warns.push(`${layout}: 坐标槽部分传入（${pinInjected} 注入 / ${pinMissing} 未传）——钉位形态将不一致，建议全部传入或全部不传`);
   }
-  // 同侧卡片重叠检测（stage 型钉位，如 N40 浮动标注卡）：同侧两卡 y 间距 <18%（卡高约 15cqw，母版 CSS 标定）→ WARN。
+  // 同侧卡片重叠检测（stage 型钉位，如 N40 浮动标注卡）：同侧两卡 y 间距 <PIN_GAP_WARN%（卡高约 15cqw，母版 CSS 标定）→ WARN。
   // 卡片贴 side 外缘、纵向对齐 y，重叠只能靠拉开 y 或换侧（x ≥50→right / <50→left）消解，机器只提示不改动。
   for (let i = 0; i < sidePins.length; i++) {
     for (let j = i + 1; j < sidePins.length; j++) {
       const a = sidePins[i], b = sidePins[j];
       const gap = Math.abs(a.y - b.y);
-      if (a.side === b.side && gap < 18) {
-        warns.push(`${layout}: 同侧(${a.side})标注卡 "${a.id}" 与 "${b.id}" y 间距 ${gap.toFixed(0)}% < 18%，卡片可能重叠——拉开 y 或把其中一张换侧（x 改 ≥50 到右侧 / <50 到左侧）`);
+      if (a.side === b.side && gap < PIN_GAP_WARN) {
+        warns.push(`${layout}: 同侧(${a.side})标注卡 "${a.id}" 与 "${b.id}" y 间距 ${gap.toFixed(0)}% < ${PIN_GAP_WARN}%，卡片可能重叠——拉开 y 或把其中一张换侧（x 改 ≥50 到右侧 / <50 到左侧）`);
       }
     }
   }
@@ -750,6 +744,9 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
   body = pg.body;
   if (sysTally['page-no'] && !pg.found) errors.push(`${layout}: 母版有 data-sys="page-no" 但注入定位失败`);
 
+  // 6.2) 底部节奏进度条：静态演示值 --p 重算为真实页序占比（无 .progress 的母版 no-op）
+  body = injectProgressBar(body, nn, total, layout).body;
+
   // 6.5/6.6) 清单伪随机勾选 + 进度注入（同在残留校验之前）
   const ck = assignRandDone(body, nn);
   body = ck.body;
@@ -757,12 +754,10 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
   body = pr.body;
   if (sysTally['progress'] && !pr.found) errors.push(`${layout}: 母版有 data-sys="progress" 但注入定位失败`);
 
-  // 7) {{ 残留 + layer 唯一
+  // 7) {{ 残留。图层 id 唯一性由 shared/editor.mjs 的 checkMarkerContracts 统一查（母版页与手写页都覆盖），
+  //    这里直接复用——两处各查一次等于给同一事实造两个报错口径。
   const residual = body.match(/\{\{[^}]*\}\}/g);
   if (residual) errors.push(`${layout}: {{ 占位符残留: ${residual.slice(0, 4).join(' ')}${residual.length > 4 ? ' …' : ''}}`);
-  const layers = [...body.matchAll(/data-layer="([^"]+)"/g)].map((m) => m[1]);
-  const dup = layers.filter((v, i) => layers.indexOf(v) !== i);
-  if (dup.length) errors.push(`${layout}: data-layer 重复 ${[...new Set(dup)].join(',')}`);
 
   // 归档系统槽信息供 fields.json 转写：品牌槽值取 meta，page-no/progress 取机械值；
   // sysLayerMap 给的是「这个系统槽挂在哪个图层上」，键按它写，不按 sys-<值> 猜。
@@ -905,13 +900,6 @@ function countChars(value) {
 //   ③ 区间：`c1..c3` → c1/c2/c3（与说明头「槽位」行同一记号）
 //   ④ 通配：`sm*-label` → sm1-label、`b*-tag` → b1-tag（`*` 只吞序号，不吞字母，避免 `c*` 误伤 `cta`）
 const escapeRe = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
-function expandLimitKey(key) {
-  const m = key.match(/^([A-Za-z]+)(\d+)\.\.([A-Za-z]+)(\d+)$/);
-  if (!m) return [key];
-  const out = [];
-  for (let i = +m[2]; i <= +m[4]; i++) out.push(`${m[1]}${i}`);
-  return out;
-}
 function matchesLocalLimit(fieldKey, limitKey) {
   return expandLimitKey(limitKey).some((key) => {
     // 通配键必须最先分流：`*` 不被 escapeRe 转义，若落入下方 `^key\d+$` 分支会构造出
@@ -1131,7 +1119,7 @@ for (const page of targets) {
       }
       allWarns.push(...cWarns);
       // 惰性系统槽注入（COMPOSED-MODE §3）：markup 里写了 data-sys 才填，没写就跳过——
-      // 不强迫手写 markup 带槽，但带了就与母版同源，品牌名/页码不再各页各抄一份。
+      // 不强迫手写 markup 带槽，但带了就与母版同源，品牌名/页码由系统槽统一注入，不各页各抄。
       // 校验对象始终是 plan 里写的 markup；injectPageNo 给封面补的 display:none 发生在校验之后，不算违规内联样式。
       const sysLabel = `${nn} · ${page.name || `custom-${nn}`}`;
       const sErrors = []; const sWarns = [];
@@ -1166,6 +1154,7 @@ for (const page of targets) {
   if (!sections.has(layout)) fail(`P${nn}: layout "${layout}" 在 templates.html 中不存在`);
   const fields = page.fields || {};
   const errors = []; const warns = [];
+  checkSlotDoc(headerComments[layout.split('-')[0]], sections.get(layout), `P${nn}`, warns);
   const { body, unitLayerMaps, slotLayerMap, sysLayerMap, sysTally, pageNoValue, pageNoHidden, progressValue } =
     fillSection(layout, sections.get(layout), fields, errors, warns, usedFiles, plan.meta, nn, pages.length, slotReports);
   if (errors.length) {
@@ -1206,7 +1195,7 @@ for (const b of built) {
   if (mErrors.length) {
     console.error(`\n❌ P${b.nn} · 编辑器契约校验失败（即停）：`);
     mErrors.forEach((e) => console.error('   - ' + e));
-    console.error('   取值域真源见 pageApp《HTML产物交接规范》属性表');
+    console.error('   取值域见 references/EDITOR-CONTRACT.md「图层标记属性表」，判定在 script/shared/editor-markers.mjs');
     process.exit(1);
   }
   b.layerIdSet = ids;
@@ -1224,7 +1213,7 @@ if (customSeen) {
 // ---------- 静态预检：出图前把「格式 / 图槽比例 / 覆盖 / 完整性 / 版式节奏」一次说清 ----------
 // 背景：填槽阶段就能拿到图尺寸与槽声明比例；在截图前集中输出，避免出图末行才 WARN、用户再渲染一轮。
 // 这里统一阈值并集中输出：--preflight 打完即退出；正式出图也会在启动浏览器前先亮风险。
-const SLOT_RATIO_WARN = 0.15;      // 与渲染后盒形体检同阈值（IMAGE-WORKFLOW：偏差 ≥15%）
+const SLOT_RATIO_WARN = 0.15;      // 图槽比例偏差阈值：预检与出图后盒形诊断共用；文档只指到这里，不写值
 const FILLING_SLOT_WIDE = 2.2;     // 填充型槽没有 data-ratio，只能按图片形态给风险提示
 const FILLING_SLOT_TALL = 0.6;
 const LAYOUT_RUN_HARD = 3;          // 同一 layout 连续 ≥3 页：--preflight 硬错（2 连放行，兼容上下篇）
@@ -1431,7 +1420,7 @@ if (EDITOR_OUT) {
   const unmappedKeys = [];
   for (const b of built) {
     const flat = {};
-    const ids = b.layerIdSet;   // 契约校验那一轮已扫出，这里不再重扫
+    const ids = b.layerIdSet;   // 契约校验那一轮已扫出，这里直接复用
     // 只在母版页转写：custom 页没有槽位填充通道，文案写死在 markup 里，fields 对它无效
     if (!b.custom) {
       for (const [k, v] of Object.entries(b.fields)) {
@@ -1475,7 +1464,7 @@ if (EDITOR_OUT) {
     allWarns.push(`fields.json: ${unmappedKeys.length} 个 plan 键找不到所在图层（${unmappedKeys.slice(0, 4).join(' / ')}${unmappedKeys.length > 4 ? ' …' : ''}）——这些值不记入契约初稿`);
   }
   // 落盘前自检：每个键都要在页内真有对应图层。契约把「键 = data-layer id」定死了，
-  // 键对不上不会报错——pageApp 将来读到这份初稿时静默取不到值，打包期也不会报，只能在这里拦。
+  // 键对不上不会报错——编辑器将来若读这份初稿（今天不读），取不到值也是静默的，打包期同样不报，只能在这里拦。
   // 普通槽由 slotLayerMap 从同一份 html 推出，天然指得到；真正需要这张网的是 repeat 单元：
   // 短名经 unitLayerMaps 映射，映射缺失时会原样落到键上。
   for (let i = 0; i < pagesOut.length; i++) {
@@ -1516,7 +1505,7 @@ function printFontReport(rep, tag) {
 // 关键修正：按真实末行、按布局宿主聚合独立文本流、按标题语义分级、兼容同行混合字号。
 // 先审计全部页、不写任何 PNG；硬错集中退出，杜绝「截图后才发现」。
 const ORPHAN_AUDIT = `(() => {
-  const page = document.querySelector('.artwork-page');
+  const page = document.querySelector('${ROOT_SELECTOR}');
   if (!page) return { orphans: [], warns: [], collapsed: [] };
   const TITLE_ROLES = ${JSON.stringify(TITLE_ROLES)};
   const PUNCT = /[\\s\\p{P}]/u;
@@ -1694,11 +1683,13 @@ try {
         }
       }
       fs.writeFileSync(path.join(OUT, `P${b.nn}-${b.name}.png`), shot.buffer);
-      // 盒形比例诊断（纯读态 WARN）：实测 .ph-img 容器盒 vs 声明 data-ratio。
+      // 盒形比例诊断（纯读态 WARN）：实测图片盒 vs 声明 data-ratio。
       // 须在 captureReadyPage 之后测（字体回流已稳定，与截图同帧）；只盯 cover 槽（contain 是留白非裁切）。
-      // ⚠ 用 offsetWidth/Height（变换前布局盒）而非 getBoundingClientRect——后者是旋转后 AABB：
+      // ⚠ 量 img 的 offsetWidth/Height（变换前布局盒）而不是 getBoundingClientRect——后者是变换后 AABB：
       // 旋转母版（如 N38 双屏 ±5deg 倾斜）会把真盒膨胀成更大的假阳性盒（17% 量级）；cover 裁切发生在
-      // 元素自身坐标系，旋转不改变裁切量，布局盒才是正确参照。比例是尺度不变量，页面整体 scale 无影响。
+      // img 元素自身坐标系，旋转不改变裁切量，布局盒才是正确参照。比例是尺度不变量，页面整体 scale 无影响。
+      // ⚠ 也不能量 .ph-img 容器盒：容器含图注（gap + cap），比图片盒高 5–12%，会把每个带图注的 cover 槽
+      // 误报成 10% 量级偏差（N40 方形窗曾因此假阳性）。裁切只发生在 img 盒，参照物就是 img 盒。
       const boxes = await evaluate(ctx.cdp, ctx.sessionId, `(() => {
         const out = [];
         document.querySelectorAll('[data-slot="image"]').forEach((img) => {
@@ -1707,7 +1698,7 @@ try {
           if ((box.getAttribute('data-fit') || '').toLowerCase() !== 'cover') return;
           const ratio = img.getAttribute('data-ratio') || box.getAttribute('data-ratio');
           if (!ratio || !/^[0-9]+:[0-9]+$/.test(ratio)) return;
-          const w = box.offsetWidth, h = box.offsetHeight;
+          const w = img.offsetWidth, h = img.offsetHeight;
           if (w < 8 || h < 8) return;
           const [rw, rh] = ratio.split(':').map(Number);
           if (!rw || !rh) return;
@@ -1717,7 +1708,7 @@ try {
         return out;
       })()`);
       if (boxes.length) {
-        const bad = boxes.filter((c) => c.dev >= 0.15);
+        const bad = boxes.filter((c) => c.dev >= SLOT_RATIO_WARN);
         for (const c of bad)
           console.warn(`⚠ P${b.nn} · ${b.name}: 图槽 ${c.id} 盒形比例偏差大（声明 ${c.ratio} vs 实测盒 ${c.w}x${c.h}，偏差 ${Math.round(c.dev * 100)}%），cover 裁切量大——核对声明值或加 crop`);
         console.log(`📐 P${b.nn} 盒形比例: ${boxes.length} 槽 cover · 最大偏差 ${Math.round(Math.max(...boxes.map((c) => c.dev)) * 100)}%`);
@@ -1725,9 +1716,12 @@ try {
     });
     if (DIAG_ONLY) { fs.rmSync(file); continue; }   // 临时 HTML 跑完即删，不做几何/出图日志
     if (b.custom && GEOM) {
+      // 内容根类名只在本风格的 composed profile 里定义一次；几何体检复用它，不再硬编码另两套风格的类名。
+      const contentClass = styleProfile(STYLE, CSS_FILE)?.contentClass || 'content';
+      const contentSelector = `:scope > .${contentClass}, :scope > main`;
       await withPage(inst, 'file:///' + file.replace(/\\/g, '/'), opts, async (ctx) => {
         const geo = await evaluate(ctx.cdp, ctx.sessionId, `(() => {
-          const page = document.querySelector('.artwork-page');
+          const page = document.querySelector('${ROOT_SELECTOR}');
           const pr = page.getBoundingClientRect();
           const bad = [];
           page.querySelectorAll('*').forEach((el) => {
@@ -1738,8 +1732,8 @@ try {
           });
           // —— 密度：文本节点 + 图文内容。元素 rect 撑满不代表版面有内容——
           // 空 div 撑开、卡片拉高都能让每个盒子「不越界」，但肉眼看到的仍是半页白。
-          // 内容根按风格骨架取直接子级：tech-blue 是 .content，paper-journal 是 .body；两者都用 <main>。
-          const content = page.querySelector(':scope > .content, :scope > .body, :scope > main');
+          // 内容根按当前风格 profile 的 contentClass 取直接子级；<main> 仅作兜底。
+          const content = page.querySelector('${contentSelector}');
           let contentFound = false;
           let dens = null;
           if (content) {
@@ -1794,14 +1788,14 @@ try {
                 head: Math.round(merged[0][0]), tail: Math.round(H - merged[merged.length - 1][1]),
                 maxGap: Math.round(maxGap), gapAt,
                 // 只认画布根上的申报：文档写明「根节点写 data-density="airy"」，任意子元素命中就豁免等于给漏排开后门
-                airy: !!document.querySelector('.artwork-page[data-density="airy"]'),
+                airy: !!document.querySelector('${ROOT_SELECTOR}[data-density="airy"]'),
               };
             } else {
               const H = cr.height;
               dens = {
                 H: Math.round(H), spanPct: 0, coverPct: 0,
                 head: 0, tail: Math.round(H), maxGap: 0, gapAt: '',
-                airy: !!document.querySelector('.artwork-page[data-density="airy"]'),
+                airy: !!document.querySelector('${ROOT_SELECTOR}[data-density="airy"]'),
               };
             }
           }
@@ -1823,7 +1817,7 @@ try {
             if (inSvg || zero || hidden) continue;          // 三类豁免
             const r = el.getBoundingClientRect();
             if (r.width < 1 || r.height < 1) continue;       // 不可见节点不报
-            fontNodes.push({ px, cqw: px / 10.8, tag: el.tagName.toLowerCase(), cls: String(el.className || '').trim().split(/\s+/)[0] || '', text: fn.textContent.trim().slice(0, 24) });
+            fontNodes.push({ px, cqw: px / ${PX_PER_CQW}, tag: el.tagName.toLowerCase(), cls: String(el.className || '').trim().split(/\s+/)[0] || '', text: fn.textContent.trim().slice(0, 24) });
           }
 
           // —— 压盖：只在内容根下取「直接承载文本的叶子块」，两两比矩形。
@@ -1866,11 +1860,9 @@ try {
           process.exit(1);
         }
         if (!geo.contentFound || !geo.dens) {
-          console.error(`\n❌ P${b.nn} · 几何体检失败（即停）：未找到可见内容根（.content / .body / main）——custom 页必须保留风格骨架的内容根`);
+          console.error(`\n❌ P${b.nn} · 几何体检失败（即停）：未找到可见内容根（.${contentClass} 或 main）——custom 页必须保留风格骨架的内容根`);
           process.exit(1);
         }
-        console.log(`✓ P${b.nn} 几何体检通过`);
-
         // fail 7 · 全量字号扫描（仅组合页）：随 --check-geometry 跑。字号是级联结果，必须读 DOM。
         if (b.composed) {
           const fsErrors = checkAllFontSizes(geo.fontNodes || [], { cssText, nn: b.nn });
@@ -1918,6 +1910,8 @@ try {
             console.log(`📐 ${tag}: ${info}`);
           }
         }
+        // 越界 / 字号 / 压盖 / 密度四条判据全过才报通过——先绿后红的日志会骗人。
+        console.log(`✓ P${b.nn} 几何体检通过`);
       });
     }
     console.log(`📸 P${b.nn} · ${b.name}`);
@@ -1973,17 +1967,20 @@ if (DELIVERY) {
     if (!fs.existsSync(src)) fail(`交付白名单文件缺失：${f}`);
     fs.copyFileSync(src, path.join(DELIVERY, f));
   }
-  // assets/ 是默认交付的一部分（HTML 按相对路径引用），与是否开编辑器无关
+  // assets/ 是默认交付的一部分（HTML 按相对路径引用），与是否开编辑器无关；无图任务不建该目录
   const a = path.join(OUT, 'assets');
+  let hasAssets = false;
   if (fs.existsSync(a)) {
     const dstA = path.join(DELIVERY, 'assets');
     fs.mkdirSync(dstA, { recursive: true });
+    let copied = 0;
     for (const f of fs.readdirSync(a)) {
       const s = path.join(a, f);
-      if (fs.statSync(s).isFile()) fs.copyFileSync(s, path.join(dstA, f));
+      if (fs.statSync(s).isFile()) { fs.copyFileSync(s, path.join(dstA, f)); copied++; }
     }
+    hasAssets = copied > 0;
   }
-  delivered = { dir: DELIVERY, count: white.length };
+  delivered = { dir: DELIVERY, count: white.length, hasAssets };
 }
 
 if (DIAG_ONLY) {
@@ -1993,7 +1990,7 @@ if (DIAG_ONLY) {
 } else if (delivered) {
   fs.rmSync(OUT, { recursive: true, force: true });
   console.log(`\n✅ ${built.length} 页出图完毕`);
-  console.log(`📦 交付目录 → ${delivered.dir}（${delivered.count} 个文件 + assets/；plan.json / 过程件未拷入）`);
+  console.log(`📦 交付目录 → ${delivered.dir}（${delivered.count} 个文件${delivered.hasAssets ? ' + assets/' : ''}；plan.json / 过程件未拷入）`);
   console.log('🧹 系统临时产物已清理；任务工作区只保留 plan.json / 素材 / 清单 md');
 } else {
   keepOut = true;   // 未交付的产物留给用户看效果，退出钩子不删
@@ -2002,9 +1999,10 @@ if (DIAG_ONLY) {
 }
 if (EDITOR_OUT) {
   // 必须说清：fields.json 今天没有消费者。页面文案 render 已经写进 HTML，编辑器打开看到的就是最终稿；
-  // fields 只是契约件（pageApp 契约自述「读生成期初稿」尚未实现）。不说这句，下一个人会以为改 fields 能改文案。
-  console.log('ℹ 编辑器材料：fields.json / editor.manifest.json 已写出；fields.json 当前无消费者（pageApp 仍不读生成期初稿），改文案请改 plan 或页面 HTML');
-  console.log('   下一步：node <pageApp>/demo/pack.mjs "<交付目录>"，再打开 covers-edit.html');
+  // fields 只是契约件（shared/editor-template.html 只读自己的 cover-studio-demo 存档，全文没有 fields.json 这个字）。
+  // 不说这句，下一个人会以为改 fields 能改文案。
+  console.log('ℹ 编辑器材料：fields.json / editor.manifest.json 已写出；fields.json 当前无消费者（编辑器不读生成期初稿），改文案请改 plan 或页面 HTML');
+  console.log('   下一步：node script/editor-pack.mjs "<交付目录>"，再打开 covers-edit.html');
 }
 if (allWarns.length) {
   console.log('⚠ 软校验 WARN:');

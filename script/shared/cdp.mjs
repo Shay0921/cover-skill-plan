@@ -273,9 +273,22 @@ export async function captureReadyPage({ cdp, sessionId }, opts = createOptions(
     const r=e.getBoundingClientRect();return {x:r.x+scrollX,y:r.y+scrollY,width:r.width,height:r.height};
   })()` : '({x:0,y:0,width:document.documentElement.scrollWidth,height:document.documentElement.scrollHeight})');
   if (!area || area.width <= 0 || area.height <= 0) throw new Error('截图区域不存在或为空');
-  const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: true,
-    clip: { ...area, scale: 1 } }, sessionId, opts.timeout);
-  const buffer = Buffer.from(shot.data, 'base64');
-  if (buffer.length < 24 || buffer.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw new Error('Chrome 未返回有效 PNG');
-  return { buffer, width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20), bytes: buffer.length };
+  // 长批次（几十页复用一个 browser）末尾 renderer 常因内存压力瞬时拒绝分配截图表面，
+  // 表现为 Page.captureScreenshot 报「Unable to capture screenshot」。
+  // 延迟重试给前一个 target 的释放/GC 留时间；仍失败就把最后一次的真实错误抛出去。
+  const ATTEMPTS = 3;
+  let lastError;
+  for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
+    try {
+      const shot = await cdp.send('Page.captureScreenshot', { format: 'png', fromSurface: true, captureBeyondViewport: true,
+        clip: { ...area, scale: 1 } }, sessionId, opts.timeout);
+      const buffer = Buffer.from(shot.data, 'base64');
+      if (buffer.length < 24 || buffer.toString('hex', 0, 8) !== '89504e470d0a1a0a') throw new Error('Chrome 未返回有效 PNG');
+      return { buffer, width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20), bytes: buffer.length };
+    } catch (error) {
+      lastError = error;
+      if (attempt < ATTEMPTS) await delay(600 * attempt);
+    }
+  }
+  throw lastError;
 }

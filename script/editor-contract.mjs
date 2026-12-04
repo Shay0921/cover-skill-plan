@@ -11,6 +11,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { isPageFile } from './shared/editor.mjs';
 import { auditDelivery } from './shared/editor-audit.mjs';
 
 const target = process.argv[2];
@@ -23,7 +24,7 @@ if (!fs.existsSync(dir)) {
   console.error(`❌ 目录不存在：${dir}`);
   process.exit(2);
 }
-if (!fs.readdirSync(dir).some((f) => /^P\d+.*\.html$/i.test(f))) {
+if (!fs.readdirSync(dir).some(isPageFile)) {
   console.error(`❌ 目录下没有 P*.html：${dir}`);
   process.exit(2);
 }

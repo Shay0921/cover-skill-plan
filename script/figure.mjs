@@ -16,26 +16,34 @@
  *
  * 令牌单源（本脚本存在的第二个理由）：
  *   图形 HTML 不写颜色/字体字面量，只写 var(--token)；样式来自**已选定的风格**。
- *   运行时抽该风格 style.css 的 `:root{}` 注入到 head 末尾，于是
+ *   运行时抽该风格 style.css 的**全部** `:root{}` 块注入到 head 末尾，于是
  *   ① style.css 改令牌，图形跟着变，零双写漂移；
  *   ② 同一画法搬到另一个风格：配色自动跟随，但字号 / 字距 / 线宽 / 圆角是该风格的视觉决定，
  *      必须重校——**颜色是令牌化的，节奏不是**。
+ *   两套风格都是双 :root 分块（第一块色板/字体/间距，第二块 --fs-* / --lh-* / --ls-*）：
+ *   只抽第一块会让第二块里图形页本可合法使用的令牌（--lh-* / --ls-* 等无单位/em 值）
+ *   被误判成「未声明」而硬停。故按原文顺序整块拼接，后者覆盖前者，与自然层叠一致。
  *   用到该风格未声明的令牌 → 直接报错退出（否则 var() 取空会静默变透明，出图只是"变丑"，极难查）。
+ *   引用了值含 cqw 的令牌（如 --fs-*）→ WARN：图形页无 container，cqw 按视口解析会偏尺度；
+ *   字号仍按各风格 design-system「自绘图形」节的 px 档写字面量，不靠令牌。
  *   **风格是必填项**：解析不到 style.css 就拒绝出图。
  *   文件里一个 var() 都没有（纯字面量 HTML，如说明图）时跳过注入、不要求风格。
  *
  * 文件自带 :root 怎么办：
  *   那份 :root 只是「直接在浏览器打开也能看」的快照，不是令牌源；注入的 style.css :root
  *   落在它之后、同名覆盖，配色永远跟 style.css 走。两者不一致时打 WARN 提示更新快照。
+ *   漂移检查同样覆盖全部块——快照若分块写，不会漏检第二块。
  *
  * 代价（必须知道）：
  *   文字变像素，交付后不可编辑、不能改字重试。要能改字只能走图形母版（如 N33）：
  *   即「SVG 写在母版里 + 节点文字做成槽」。
  *
- * 画法必须遵守（详见 styles/<风格>/design-system.md「自绘图形」节）：
+ * 画法必须遵守（机制见 references/FIGURE-GUIDE.md；数值见 styles/<风格>/design-system.md「自绘图形」节）：
  *   ① 画布尺寸固定、写死 px（图形不是流式版面；字号也只能用 px 档，cqw 在图形页不可用）；
- *   ② 横向 10% 安全区、顶部 48–60px 角标位——图槽 cover 会按容器裁切；
- *   ③ dsf≥2，否则细线发虚。
+ *   ② 安全区是**防裁上限、不是排版留白**：画布比例与图槽 data-ratio 一致时每边收紧到 ≤6%，
+ *      比例不一致才按横向 10% / 顶部 48–60px 预留——边距留多了，进槽后整图被等比缩小；
+ *   ③ 画布内要排满，别用垂直居中把空白堆在上下（同样的留白同样让内容变小）；
+ *   ④ dsf≥2，否则细线发虚。
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -65,19 +73,28 @@ const out = path.resolve(outPath);
 if (!fs.existsSync(html)) { console.error(`✗ 找不到图形文件：${html}`); process.exit(1); }
 fs.mkdirSync(path.dirname(out), { recursive: true });
 
-// 抽第一个 :root{...}（花括号配对，不靠行匹配：paper-journal 的 :root 与后续规则同行）
-function extractRoot(css) {
-  const m = /(^|\n)\s*:root\s*\{/.exec(css);
-  if (!m) return null;
-  const start = css.indexOf('{', m.index) + 1;
-  let depth = 1, i = start;
-  while (i < css.length && depth > 0) {
-    const c = css[i];
-    if (c === '{') depth++;
-    else if (c === '}') depth--;
-    i++;
+// 抽全部 :root{...}（花括号配对，不靠行匹配：两套风格都是双 :root 分块，
+// 第二块才放 --fs-*/--lh-*/--ls-*；只取第一块 = 合法令牌被误判未声明）。
+// 注释里的 ":root{" 不算令牌块：先把注释等长遮蔽成空格（保留索引），再扫描。
+function extractRoots(css) {
+  const scan = css.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '));
+  const blocks = [];
+  const re = /(^|\n)\s*:root\s*\{/g;
+  let m;
+  while ((m = re.exec(scan))) {
+    const open = scan.indexOf('{', m.index);
+    let depth = 1, i = open + 1;
+    while (i < scan.length && depth > 0) {
+      const ch = scan[i];
+      if (ch === '{') depth++;
+      else if (ch === '}') depth--;
+      i++;
+    }
+    if (depth !== 0) continue;
+    blocks.push(css.slice(m.index, i));  // 原文切片，块内注释保留
+    re.lastIndex = i;                    // 跳过整块，避免块内文本被再当新块
   }
-  return depth === 0 ? css.slice(m.index, i) : null;
+  return blocks;
 }
 
 // :root 块 → Map（值截到 ; 或 } 为止，行尾注释不进值）
@@ -137,8 +154,9 @@ if (flags['no-tokens']) {
   process.exit(1);
 } else {
   const sourceCss = fs.readFileSync(stylePath, 'utf8');
-  const rootCss = extractRoot(sourceCss);
-  if (!rootCss) { console.error(`✗ ${stylePath} 里没有 :root{} 令牌块`); process.exit(1); }
+  const rootBlocks = extractRoots(sourceCss);
+  if (!rootBlocks.length) { console.error(`✗ ${stylePath} 里没有 :root{} 令牌块`); process.exit(1); }
+  const rootCss = rootBlocks.join('\n');
 
   const doc = docSrc;
   const declared = parseTokens(rootCss);
@@ -146,13 +164,22 @@ if (flags['no-tokens']) {
   const missing = [...used].filter((v) => !declared.has(v));
   if (missing.length) {
     console.error(`✗ 图形引用了该风格未声明的令牌：${missing.join(' / ')}`);
-    console.error(`  样式源：${path.relative(process.cwd(), stylePath)}（共 ${declared.size} 个令牌）`);
+    console.error(`  样式源：${path.relative(process.cwd(), stylePath)}（${rootBlocks.length} 个 :root 块 / 共 ${declared.size} 个令牌）`);
     console.error('  修法：换成本风格已有令牌，或把令牌补进该风格 style.css 的 :root。不要写死颜色字面量。');
     process.exit(1);
   }
 
+  // cqw 令牌在图形页无 container 时按视口解析、尺度与母版不符 → 明确 WARN。
+  // 不硬停：作者自己给画布根加了 container-type 时这些令牌仍可正当使用。
+  const cqwUsed = [...used].filter((n) => /cqw/.test(declared.get(n) || ''));
+  if (cqwUsed.length) {
+    console.warn(`⚠ 图形引用的令牌值含 cqw：${cqwUsed.join(' / ')}`);
+    console.warn('  图形页默认无 container，cqw 会按视口解析（不是 1080 画布），尺度可能与母版不符；');
+    console.warn('  字号按该风格 design-system「自绘图形」节的 px 档写字面量，或确认画布根已有 container-type:size。');
+  }
+
   // 文件自带 :root（浏览器直开用的快照）与 style.css 漂移 → WARN，不报错
-  const own = parseTokens(extractRoot(doc));
+  const own = parseTokens(extractRoots(doc).join('\n'));
   const drift = [...own].filter(([k, v]) => declared.has(k) && declared.get(k) !== v).map(([k]) => k);
   if (drift.length) {
     console.warn(`⚠ 文件自带兜底令牌与 ${path.basename(path.dirname(stylePath))}/style.css 不一致：${drift.join(' / ')}`);
@@ -162,7 +189,7 @@ if (flags['no-tokens']) {
   const injected = injectTokens(doc, rootCss);
   tmpHtml = path.join(os.tmpdir(), `figure-${process.pid}-${path.basename(html)}`);
   fs.writeFileSync(tmpHtml, injected);
-  console.log(`· 令牌注入 ${path.relative(process.cwd(), stylePath)}（声明 ${declared.size} 个，图形引用 ${used.size} 个）`);
+  console.log(`· 令牌注入 ${path.relative(process.cwd(), stylePath)}（${rootBlocks.length} 个 :root 块 / 声明 ${declared.size} 个，图形引用 ${used.size} 个）`);
   expectTokens = [...used];
 }
 

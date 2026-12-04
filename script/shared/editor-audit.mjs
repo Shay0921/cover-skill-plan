@@ -1,27 +1,19 @@
-// 交付目录层面的编辑器契约体检（只读）：属性取值域与图层唯一性仍由 shared/editor.mjs 判，
-// 这里只加「目录级」的六件事——manifest 是否合规且登记了每一页、fields 键是否落在真图层、
+// 交付目录层面的编辑器契约体检（只读）：标记取值域与图层 id 重复判定在 shared/editor-markers.mjs，这里经 checkMarkerContracts 调它。
+// 这里只加目录级的几件事——manifest 是否合规且登记了每一页、fields 键是否落在真图层、
 // 每页是否仍带 <style>、pack 前置的页存在性、covers-edit.html 是否过期、缺件时的补救提示。
 //
-// 为什么单独成模块：事后补件（editor-prep）与只读体检（editor-contract）查的是同一批东西，
-// 两边各写一份必然漂移——补件写完自己不复检，就会出现「补完即绿、打包仍红」。
+// 为什么单独成模块：事后补件（editor-prep）与只读体检（editor-contract）查的是同一批东西，两边各写一份会漂移——
+// 补件写完自己不复检，就会出现「补完即绿、打包仍红」。
 import fs from 'node:fs';
 import path from 'node:path';
-import { checkMarkerContracts, MANIFEST_FORMAT, MANIFEST_VERSION, MANIFEST_DEFAULTS } from './editor.mjs';
+import { checkMarkerContracts, isPageFile, pageIdentity, MANIFEST_FORMAT, MANIFEST_VERSION, MANIFEST_DEFAULTS } from './editor.mjs';
 
-export const PAGE_FILE_RE = /^P(\d+)-(.+)\.html$/i;
-
-// 交付目录里的 P 页（按文件名排序 = 页序）。id 与显示名从文件名反解，
-// 与 render 写 manifest 的公式同一套：`P01-<名>.html` → id `p01`、name `P01 · <名>`。
+// 交付目录里的 P 页（按文件名排序 = 页序），id 与显示名走 shared/editor.mjs 的 pageIdentity。
 export function listPages(dir) {
-  return fs.readdirSync(dir)
-    .filter((f) => /^P\d+.*\.html$/i.test(f))
-    .sort()
-    .map((file) => {
-      const m = file.match(PAGE_FILE_RE);
-      const nn = m ? m[1] : '';
-      const name = m ? m[2] : file.replace(/\.html$/i, '');
-      return { file, nn, name, label: nn ? `P${nn} · ${name}` : name };
-    });
+  return fs.readdirSync(dir).filter(isPageFile).sort().map((file) => {
+    const { nn, title, label } = pageIdentity(file);
+    return { file, nn, name: title, label };
+  });
 }
 
 export function auditDelivery(dir) {
@@ -38,10 +30,10 @@ export function auditDelivery(dir) {
     errors.push(...r.errors);
     warns.push(...r.warns);
     ids.set(file, r.ids);
-    // pack.mjs 每页都要抽 <style> 内联进产物，抽不到直接抛「找不到 <style>」——提前在这里说，
+    // editor-pack.mjs 每页都要抽 <style> 内联进产物，抽不到直接抛「找不到 <style>」——提前在这里说，
     // 免得手改页之后要等打包器报一条不知道指哪儿错。判据要连标签一起匹配：
     // 只写 /<style\b/ 会把 `<style-disabled>` 这种非标签也当成有样式（`\b` 在 - 前成立）。
-    if (!/<style(\s[^>]*)?>/i.test(html)) errors.push(`${file}: 没有 <style> 块——pack.mjs 会抛「找不到 <style>」`);
+    if (!/<style(\s[^>]*)?>/i.test(html)) errors.push(`${file}: 没有 <style> 块——editor-pack.mjs 会抛「找不到 <style>」`);
   }
 
   // manifest：编辑器靠它找根节点与页序。字段错一处打包就停。
@@ -68,17 +60,16 @@ export function auditDelivery(dir) {
         if (!fs.existsSync(path.join(dir, page.file))) errors.push(`manifest 指向的页不存在：${page.file}`);
       }
       if (!Array.isArray(manifest.pages) || !manifest.pages.length) errors.push('manifest.pages 必须至少有一页');
-      // pack.mjs 只按 manifest.pages 打包，没登记的页会被静默丢掉（不报错、产物里就是少一页）。
+      // editor-pack.mjs 只按 manifest.pages 打包，没登记的页会被静默丢掉（不报错、产物里就是少一页）。
       const orphans = files.filter((f) => !listed.has(f));
-      if (orphans.length) errors.push(`目录里有未登记进 manifest 的页：${orphans.join(' / ')}——pack.mjs 只打 manifest 里列出的页，这些会被静默丢掉`);
+      if (orphans.length) errors.push(`目录里有未登记进 manifest 的页：${orphans.join(' / ')}——editor-pack.mjs 只打 manifest 里列出的页，这些会被静默丢掉`);
     }
   } else {
-    // 实测：没有 manifest 时 pack.mjs 回落到默认 root `.p-page`，逐页报「找不到根节点：.p-page」——
-    // 不是「靠扫描目录猜」，是直接打不开。所以措辞必须说清补救动作（补件或重跑出图）。
-    warns.push('缺 editor.manifest.json（出图时没加 --with-editor）——pack.mjs 会退回默认 root `.p-page` 并报「找不到根节点」；补件：node script/editor-prep.mjs <交付目录>，或重跑 render 加 --with-editor');
+    // editor-pack.mjs 拿到无 manifest 的目录时按 P*.html 建页（root 与画布取 shared/canvas.mjs）：能出件，但不查 assets/ 素材。
+    warns.push('缺 editor.manifest.json（出图时没加 --with-editor）——editor-pack.mjs 会按文件名收页、排序建页；补件：node script/editor-prep.mjs <交付目录>，或重跑 render 加 --with-editor');
   }
 
-  // fields.json：键必须等于图层 id。对不上不会报错——pageApp 读到这份初稿时静默取不到值。
+  // fields.json：键必须等于图层 id。对不上不会报错——编辑器若将来读这份初稿，取不到值也是静默的。
   const fieldsFile = path.join(dir, 'fields.json');
   if (fs.existsSync(fieldsFile)) {
     let fields;
