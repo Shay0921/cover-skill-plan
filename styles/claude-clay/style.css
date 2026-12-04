@@ -664,8 +664,31 @@ html, body{
   text-decoration:none
 }
 
+/* 图槽两种模式，判据是「谁带尺寸」，不是母版名：
+   ① 槽带尺寸（.ph-img 自带 height / aspect-ratio）→ 槽自任几何容器：下方 :where 的 relative。**28 槽**，多数
+   ② 框带尺寸（frame 有 aspect-ratio 或固定高）→ 槽铺满框：absolute + inset:0。**14 槽 / 10 张母版**
+   ①的槽若被强制铺满，自带尺寸失效（实测 N05、N31 会各长 13.2px）；②的槽若按 ① 走，正文流里没有
+   高度来源，塌成 0 高、overflow:hidden 把 inset:0 的 img 整体裁没（N-11，L3-a）。
+   ① 的 0,2,0 由 ② 的 0,3,0 压住，不用 !important。
+   按框类名（.shot / .qr / .av）批量给 ② 会误伤 N05、N31 这类「框里还有个自带尺寸的槽」的母版
+   （实测各长 13.2px、整体上移 13.2px），故只能逐母版点名单——凡新增「框给比」的母版，
+   必须同时登记到这里，否则 render 会报图槽塌陷。 */
 .artwork-page.cc-page :where(.ph-img){
   position:relative
+}
+
+.artwork-page.cc-page.n19 .ph-img,
+.artwork-page.cc-page.n22 .ph-img,
+.artwork-page.cc-page.n23 .ph-img,
+.artwork-page.cc-page.n25 .ph-img,
+.artwork-page.cc-page.n30 .ph-img,
+.artwork-page.cc-page.n32 .ph-img,
+.artwork-page.cc-page.n33 .ph-img,
+.artwork-page.cc-page.n49 .ph-img,
+.artwork-page.cc-page.n55 .ph-img,
+.artwork-page.cc-page.n56 .ph-img{
+  position:absolute;
+  inset:0
 }
 
 .artwork-page.cc-page .ph-img__label{
