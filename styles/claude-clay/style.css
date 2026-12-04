@@ -56,9 +56,9 @@
   --fs-3-15:   3.15cqw;   /*  34.0px · 名称 .name / .bmain（原 3-24 并入） */
   --fs-2-78:   2.78cqw;   /*  30.0px · 副题 / 引导句 / .body-p 正文红线（原 2-59、2-69、2-87、2-96 并入） */
   --fs-2-41:   2.41cqw;   /*  26.0px · 条目标题 .t（原 2-31、2-5 并入） */
-  --fs-2-04:   2.04cqw;   /*  22.0px · 条目说明正文，全库 108 处（原 1-85、1-94、2-13、2-22 并入） */
-  --fs-1-67:   1.67cqw;   /*  18.0px · 序号 / 小字 / 图注，89 处（原 1-48、1-57、1-76 并入） */
-  --fs-1-3:    1.30cqw;   /*  14.0px · 微标签 / 图注，40 处（原 1-11、1-2、1-39 并入） */
+  --fs-2-04:   2.04cqw;   /*  22.0px · 条目说明正文（原 1-85、1-94、2-13、2-22 并入） */
+  --fs-1-67:   1.67cqw;   /*  18.0px · 序号 / 小字 / 图注（原 1-48、1-57、1-76 并入） */
+  --fs-1-3:    1.30cqw;   /*  14.0px · 微标签 / 图注（原 1-11、1-2、1-39 并入） */
   --fs-0-93:   0.93cqw;   /*  10.0px · 角标 / 胶囊 / 计数（原 1-02 并入） */
 }
 /* ===== 行高档 ===== */
@@ -108,101 +108,101 @@
 }
 /* ===== 间距档 ===== */
 :root{
-  --space-4-07:  4.07cqw;   /*  44.0px · 间距 · 28 处 margin-top×16,width×4,height×2 */
-  --space-3-7:   3.70cqw;   /*  40.0px · 间距 · 28 处 margin-top×13,width×5,padding×4 */
-  --space-1-3:   1.30cqw;   /*  14.0px · 间距 · 55 处 gap×23,margin-top×19,padding×4 */
-  --space-3-15:  3.15cqw;   /*  34.0px · 间距 · 31 处 padding×12,margin-top×7,width×4 */
-  --space-0-14:  0.14cqw;   /*   1.5px · 线宽 · 43 处 border×31,border-bottom×4,height×2 */
-  --space-0-83:  0.83cqw;   /*   9.0px · 几何 ·  6 处 width×2,height×2,left×1 */
-  --space-1-85:  1.85cqw;   /*  20.0px · 间距 · 38 处 margin-top×15,gap×11,padding×6 */
-  --space-2-78:  2.78cqw;   /*  30.0px · 间距 · 40 处 padding×10,margin-bottom×8,margin-top×7 */
-  --space-4-44:  4.44cqw;   /*  48.0px · 间距 ·  2 处 margin-top×2 */
-  --space-1-67:  1.67cqw;   /*  18.0px · 间距 · 27 处 gap×9,margin-top×6,padding-top×3 */
-  --space-1-48:  1.48cqw;   /*  16.0px · 间距 · 37 处 gap×13,margin-top×11,padding×5 */
-  --space-0-09:  0.09cqw;   /*   1.0px · 线宽 · 32 处 border-bottom×16,border-top×8,height×4 */
-  --space-2-41:  2.41cqw;   /*  26.0px · 间距 · 43 处 margin-top×20,padding×8,gap×7 */
-  --space-0-37:  0.37cqw;   /*   4.0px · 间距 · 15 处 padding×7,margin-top×4,border×1 */
-  --space-4-26:  4.26cqw;   /*  46.0px · 间距+ ·  6 处 margin-top×3,width×1,height×1 */
-  --space-0-74:  0.74cqw;   /*   8.0px · 间距 · 24 处 margin-top×12,gap×7,left×1 */
-  --space-3-52:  3.52cqw;   /*  38.0px · 间距 · 11 处 padding×6,width×2,margin-top×2 */
-  --space-2-96:  2.96cqw;   /*  32.0px · 间距 ·  9 处 padding×7,margin-top×2 */
-  --space-0-19:  0.19cqw;   /*   2.1px · 线宽+ · 29 处 border×9,height×4,border-bottom×4 */
-  --space-1-11:  1.11cqw;   /*  12.0px · 间距 · 51 处 margin-top×23,gap×10,padding×4 */
-  --space-0-93:  0.93cqw;   /*  10.0px · 间距 · 30 处 margin-top×14,gap×6,padding×4 */
-  --space-2-59:  2.59cqw;   /*  28.0px · 间距 · 21 处 margin-top×8,padding×7,gap×2 */
-  --space-2-04:  2.04cqw;   /*  22.0px · 间距 · 26 处 margin-top×9,padding×6,gap×6 */
-  --space-4-63:  4.63cqw;   /*  50.0px · 间距+ ·  2 处 margin-top×1,box-shadow×1 */
-  --space-59-26: 59.26cqw;  /* 640.0px · 几何 ·  2 处 max-width×1,min-height×1 */
-  --space-51-85: 51.85cqw;  /* 560.0px · 几何 ·  1 处 height×1 */
-  --space-3-33:  3.33cqw;   /*  36.0px · 间距 · 21 处 margin-top×10,padding×4,height×2 */
-  --space-2-22:  2.22cqw;   /*  24.0px · 间距 · 38 处 margin-top×15,gap×9,padding×8 */
-  --space-8-89:  8.89cqw;   /*  96.0px · 几何 ·  1 处 width×1 */
-  --space-0-56:  0.56cqw;   /*   6.0px · 间距 · 28 处 margin-top×14,padding×5,border-top×3 */
-  --space-25-37: 25.37cqw;  /* 274.0px · 几何 ·  1 处 width×1 */
-  --space-11-11: 11.11cqw;  /* 120.0px · 间距+ ·  4 处 left×1,right×1,margin-bottom×1 */
-  --space-5-56:  5.56cqw;   /*  60.0px · 几何+ ·  3 处 top×1,margin-top×1,grid-template-columns×1 */
-  --space-16-67: 16.67cqw;  /* 180.0px · 几何 ·  1 处 bottom×1 */
-  --space-0-28:  0.28cqw;   /*   3.0px · 间距+ ·  7 处 margin-top×3,border-left×2,border-bottom×1 */
-  --space-44-44: 44.44cqw;  /* 480.0px · 几何 ·  1 处 height×1 */
-  --space-17-04: 17.04cqw;  /* 184.0px · 几何 ·  2 处 width×2 */
-  --space-0-46:  0.46cqw;   /*   5.0px · 线宽+ ·  7 处 border-left×3,box-shadow×2,margin-top×1 */
-  --space-19-44: 19.44cqw;  /* 210.0px · 几何 ·  1 处 width×1 */
-  --space-4-81:  4.81cqw;   /*  51.9px · 间距+ ·  5 处 margin-top×3,box-shadow×1,top×1 */
-  --space-50:    50.00cqw;  /* 540.0px · 几何 ·  1 处 min-height×1 */
-  --space-27-41: 27.41cqw;  /* 296.0px · 几何 ·  1 处 min-height×1 */
-  --space-0-65:  0.65cqw;   /*   7.0px · 线宽+ · 11 处 margin-top×2,height×2,border-top×2 */
-  --space-27-78: 27.78cqw;  /* 300.0px · 几何 ·  5 处 height×4,grid-template-columns×1 */
-  --space-25-93: 25.93cqw;  /* 280.0px · 几何 ·  1 处 height×1 */
-  --space-21-11: 21.11cqw;  /* 228.0px · 几何 ·  1 处 height×1 */
-  --space-5-19:  5.19cqw;   /*  56.1px · 几何+ ·  3 处 width×1,height×1,column-gap×1 */
-  --space-2-5:   2.50cqw;   /*  27.0px · 几何 ·  2 处 width×1,height×1 */
-  --space-18-52: 18.52cqw;  /* 200.0px · 几何 ·  1 处 width×1 */
-  --space-1-02:  1.02cqw;   /*  11.0px · 间距 ·  1 处 margin-top×1 */
-  --space-5-93:  5.93cqw;   /*  64.0px · 几何 ·  2 处 width×1,bottom×1 */
-  --space-17-59: 17.59cqw;  /* 190.0px · 几何 ·  1 处 width×1 */
-  --space-0-23:  0.23cqw;   /*   2.5px · 线宽 ·  2 处 border×2 */
-  --space-17-22: 17.22cqw;  /* 186.0px · 几何 ·  1 处 width×1 */
-  --space-15-56: 15.56cqw;  /* 168.0px · 几何 ·  1 处 width×1 */
-  --space-21-85: 21.85cqw;  /* 236.0px · 几何 ·  2 处 width×2 */
-  --space-26-85: 26.85cqw;  /* 290.0px · 几何 ·  2 处 grid-template-rows×1,width×1 */
-  --space-41-3:  41.30cqw;  /* 446.0px · 几何 ·  2 处 left×2 */
-  --space-16-48: 16.48cqw;  /* 178.0px · 几何 ·  1 处 top×1 */
-  --space-45:    45.00cqw;  /* 486.0px · 几何 ·  2 处 left×2 */
-  --space-15-93: 15.93cqw;  /* 172.0px · 几何 ·  1 处 top×1 */
-  --space-64-54: 64.54cqw;  /* 697.0px · 几何 ·  1 处 left×1 */
-  --space-30:    30.00cqw;  /* 324.0px · 几何 ·  1 处 top×1 */
-  --space-22-04: 22.04cqw;  /* 238.0px · 间距+ ·  4 处 left×2,margin-bottom×1,margin-left×1 */
-  --space-31-2:  31.20cqw;  /* 337.0px · 几何 ·  2 处 top×2 */
-  --space-42-59: 42.59cqw;  /* 460.0px · 几何 ·  1 处 width×1 */
-  --space-1-39:  1.39cqw;   /*  15.0px · 几何 ·  1 处 height×1 */
-  --space-21-39: 21.39cqw;  /* 231.0px · 几何 ·  1 处 left×1 */
-  --space-32-5:  32.50cqw;  /* 351.0px · 几何 ·  1 处 top×1 */
-  --space-45-74: 45.74cqw;  /* 494.0px · 几何 ·  1 处 top×1 */
-  --space-45-19: 45.19cqw;  /* 488.1px · 几何 ·  1 处 top×1 */
-  --space-15-74: 15.74cqw;  /* 170.0px · 几何 ·  3 处 width×2,grid-template-columns×1 */
-  --space-30-56: 30.56cqw;  /* 330.0px · 几何 ·  1 处 height×1 */
-  --space-23-89: 23.89cqw;  /* 258.0px · 几何 ·  1 处 width×1 */
-  --space-23-15: 23.15cqw;  /* 250.0px · 几何 ·  1 处 width×1 */
-  --space-66-67: 66.67cqw;  /* 720.0px · 几何 ·  1 处 max-width×1 */
-  --space-24-81: 24.81cqw;  /* 267.9px · 几何 ·  1 处 width×1 */
-  --space-6-67:  6.67cqw;   /*  72.0px · 间距 ·  4 处 padding×3,bottom×1 */
-  --space-83-33: 83.33cqw;  /* 900.0px · 几何 ·  1 处 height×1 */
-  --space-32-96: 32.96cqw;  /* 356.0px · 间距 ·  1 处 margin-bottom×1 */
-  --space-22-22: 22.22cqw;  /* 240.0px · 几何 ·  1 处 width×1 */
-  --space-10-19: 10.19cqw;  /* 110.1px · 间距 ·  1 处 margin-top×1 */
-  --space-39-81: 39.81cqw;  /* 429.9px · 几何 ·  2 处 width×2 */
-  --space-43-52: 43.52cqw;  /* 470.0px · 几何 ·  1 处 width×1 */
-  --space-38-89: 38.89cqw;  /* 420.0px · 几何 ·  1 处 width×1 */
-  --space-31-48: 31.48cqw;  /* 340.0px · 几何 ·  1 处 height×1 */
-  --space-35-56: 35.56cqw;  /* 384.0px · 几何 ·  3 处 top×2,width×1 */
-  --space-43-33: 43.33cqw;  /* 468.0px · 几何 ·  2 处 left×2 */
-  --space-36-85: 36.85cqw;  /* 398.0px · 几何 ·  2 处 top×2 */
-  --space-44-63: 44.63cqw;  /* 482.0px · 几何 ·  2 处 left×2 */
-  --space-16-3:  16.30cqw;  /* 176.0px · 几何 ·  1 处 grid-template-columns×1 */
-  --space-12-22: 12.22cqw;  /* 132.0px · 几何 ·  1 处 min-height×1 */
-  --space-100:   100.00cqw; /* 1080.0px · 几何 ·  2 处 width×2 */
-  --space-133-33:133.33cqw; /* 1440.0px · 几何 ·  2 处 height×2 */
-  --space-20-37: 20.37cqw;  /* 220.0px · 几何 ·  1 处 background×1 */
+  --space-4-07:  4.07cqw;   /* 44.0px */
+  --space-3-7:   3.70cqw;   /* 40.0px */
+  --space-1-3:   1.30cqw;   /* 14.0px */
+  --space-3-15:  3.15cqw;   /* 34.0px */
+  --space-0-14:  0.14cqw;   /* 1.5px */
+  --space-0-83:  0.83cqw;   /* 9.0px */
+  --space-1-85:  1.85cqw;   /* 20.0px */
+  --space-2-78:  2.78cqw;   /* 30.0px */
+  --space-4-44:  4.44cqw;   /* 48.0px */
+  --space-1-67:  1.67cqw;   /* 18.0px */
+  --space-1-48:  1.48cqw;   /* 16.0px */
+  --space-0-09:  0.09cqw;   /* 1.0px */
+  --space-2-41:  2.41cqw;   /* 26.0px */
+  --space-0-37:  0.37cqw;   /* 4.0px */
+  --space-4-26:  4.26cqw;   /* 46.0px */
+  --space-0-74:  0.74cqw;   /* 8.0px */
+  --space-3-52:  3.52cqw;   /* 38.0px */
+  --space-2-96:  2.96cqw;   /* 32.0px */
+  --space-0-19:  0.19cqw;   /* 2.1px */
+  --space-1-11:  1.11cqw;   /* 12.0px */
+  --space-0-93:  0.93cqw;   /* 10.0px */
+  --space-2-59:  2.59cqw;   /* 28.0px */
+  --space-2-04:  2.04cqw;   /* 22.0px */
+  --space-4-63:  4.63cqw;   /* 50.0px */
+  --space-59-26: 59.26cqw;   /* 640.0px */
+  --space-51-85: 51.85cqw;   /* 560.0px */
+  --space-3-33:  3.33cqw;   /* 36.0px */
+  --space-2-22:  2.22cqw;   /* 24.0px */
+  --space-8-89:  8.89cqw;   /* 96.0px */
+  --space-0-56:  0.56cqw;   /* 6.0px */
+  --space-25-37: 25.37cqw;   /* 274.0px */
+  --space-11-11: 11.11cqw;   /* 120.0px */
+  --space-5-56:  5.56cqw;   /* 60.0px */
+  --space-16-67: 16.67cqw;   /* 180.0px */
+  --space-0-28:  0.28cqw;   /* 3.0px */
+  --space-44-44: 44.44cqw;   /* 480.0px */
+  --space-17-04: 17.04cqw;   /* 184.0px */
+  --space-0-46:  0.46cqw;   /* 5.0px */
+  --space-19-44: 19.44cqw;   /* 210.0px */
+  --space-4-81:  4.81cqw;   /* 51.9px */
+  --space-50:    50.00cqw;   /* 540.0px */
+  --space-27-41: 27.41cqw;   /* 296.0px */
+  --space-0-65:  0.65cqw;   /* 7.0px */
+  --space-27-78: 27.78cqw;   /* 300.0px */
+  --space-25-93: 25.93cqw;   /* 280.0px */
+  --space-21-11: 21.11cqw;   /* 228.0px */
+  --space-5-19:  5.19cqw;   /* 56.1px */
+  --space-2-5:   2.50cqw;   /* 27.0px */
+  --space-18-52: 18.52cqw;   /* 200.0px */
+  --space-1-02:  1.02cqw;   /* 11.0px */
+  --space-5-93:  5.93cqw;   /* 64.0px */
+  --space-17-59: 17.59cqw;   /* 190.0px */
+  --space-0-23:  0.23cqw;   /* 2.5px */
+  --space-17-22: 17.22cqw;   /* 186.0px */
+  --space-15-56: 15.56cqw;   /* 168.0px */
+  --space-21-85: 21.85cqw;   /* 236.0px */
+  --space-26-85: 26.85cqw;   /* 290.0px */
+  --space-41-3:  41.30cqw;   /* 446.0px */
+  --space-16-48: 16.48cqw;   /* 178.0px */
+  --space-45:    45.00cqw;   /* 486.0px */
+  --space-15-93: 15.93cqw;   /* 172.0px */
+  --space-64-54: 64.54cqw;   /* 697.0px */
+  --space-30:    30.00cqw;   /* 324.0px */
+  --space-22-04: 22.04cqw;   /* 238.0px */
+  --space-31-2:  31.20cqw;   /* 337.0px */
+  --space-42-59: 42.59cqw;   /* 460.0px */
+  --space-1-39:  1.39cqw;   /* 15.0px */
+  --space-21-39: 21.39cqw;   /* 231.0px */
+  --space-32-5:  32.50cqw;   /* 351.0px */
+  --space-45-74: 45.74cqw;   /* 494.0px */
+  --space-45-19: 45.19cqw;   /* 488.1px */
+  --space-15-74: 15.74cqw;   /* 170.0px */
+  --space-30-56: 30.56cqw;   /* 330.0px */
+  --space-23-89: 23.89cqw;   /* 258.0px */
+  --space-23-15: 23.15cqw;   /* 250.0px */
+  --space-66-67: 66.67cqw;   /* 720.0px */
+  --space-24-81: 24.81cqw;   /* 267.9px */
+  --space-6-67:  6.67cqw;   /* 72.0px */
+  --space-83-33: 83.33cqw;   /* 900.0px */
+  --space-32-96: 32.96cqw;   /* 356.0px */
+  --space-22-22: 22.22cqw;   /* 240.0px */
+  --space-10-19: 10.19cqw;   /* 110.1px */
+  --space-39-81: 39.81cqw;   /* 429.9px */
+  --space-43-52: 43.52cqw;   /* 470.0px */
+  --space-38-89: 38.89cqw;   /* 420.0px */
+  --space-31-48: 31.48cqw;   /* 340.0px */
+  --space-35-56: 35.56cqw;   /* 384.0px */
+  --space-43-33: 43.33cqw;   /* 468.0px */
+  --space-36-85: 36.85cqw;   /* 398.0px */
+  --space-44-63: 44.63cqw;   /* 482.0px */
+  --space-16-3:  16.30cqw;   /* 176.0px */
+  --space-12-22: 12.22cqw;   /* 132.0px */
+  --space-100:   100.00cqw;   /* 1080.0px */
+  --space-133-33:133.33cqw;   /* 1440.0px */
+  --space-20-37: 20.37cqw;   /* 220.0px */
 }
 /* ===== 圆角档 ===== */
 :root{

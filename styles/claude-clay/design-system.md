@@ -30,7 +30,7 @@
 
 ## 3 间距 / 圆角 / 行高 / 字距
 
-- 间距 `--space-*`、圆角 `--radius-*`：值即名，1cqw = 10.8px。
+- 数值 `--space-*`（**通用数值档，不限于间距**：含线宽、几何尺寸、间距，绝大多数跨类使用）、圆角 `--radius-*`：值即名，1cqw = 10.8px。
 - 行高 `--lh-*` 为倍数；字距 `--ls-N` = N/100 em，`--ls-nN` = 负字距。
 - 画布根 `padding:0; gap:0`，边距下沉到 `.cc-inner` 的 px padding；容器自身禁用 cqw。
 
@@ -51,9 +51,9 @@
 ## 6 图槽与手机
 
 容器 `.ph-img` + `data-fit` + 唯一 `img[data-slot="image"]`；占位 1×1 PNG；
-比例写在 img 的 `data-ratio`;填图后 render 补 `data-filled`，CSS 隐藏 `.ph-img__label`。
+比例写在 img 的 `data-ratio`;填图后 render 补 `data-filled`，CSS 隐藏 `.ph-img__label`。填充型（满幅出血）不写比例。
 源 `.ph-img[data-img]` / `--img` 背景通道已删除——图片只有替换 src 一条通道。
-手机页 `N06` 用 `frame-img` 装饰槽（不标 layer），内屏容器 `.pm-screen` 圆角裁切，框图由 render 内嵌。
+手机页 `N06` 用 `frame-img` 装饰槽（不标 layer），内屏容器 `.pm-screen` 圆角裁切，框图由 render 从 `styles/assets/iphone-frame.png` 单源内嵌。
 
 ## 7 富文本 / SVG / 编辑器
 

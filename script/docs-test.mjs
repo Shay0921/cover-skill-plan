@@ -72,21 +72,29 @@ for (const style of styleDirs) {
   if (skipped.length) console.log('SKIP 否定语境（不计为引用）：' + skipped.join('、'));
 }
 
-// —— 4. claude-clay：--space-* 每档必须有登记注释（px · 类 · 处数）——
-// 只作用于 claude-clay：D2 裁决（2026-12-04）确定该风格 --space-* 是「px 设计值 ÷10.8 的 cqw 表达」，
-// 不做网格化，改为「逐档登记 + 冻结新增」——新增档若不带登记注释即视为破坏关闭集。
+// —— 4. claude-clay：档位令牌的注释 px 必须与 cqw 定义自洽 ——
+// 只作用于 claude-clay（D2 裁决 2026-12-04：该风格 --space-* 是「px 设计值 ÷10.8 的 cqw 表达」，
+// 不做网格化，改为逐档登记 + 冻结新增）。
+// 注释只写 px：静态量，可由 cqw×10.8 唯一复现。不写处数（随任何改动腐烂）与语义类
+// （判定口径不唯一——混合档占 1/3，多数票/首个声明/优先级三种口径三种结果，违背单一真源；
+// 用途分布作为分析结论留在方案 §10.4，不进逐行注释）。
 {
   const cssPath = path.join(STYLES_DIR, 'claude-clay', 'style.css');
   if (fs.existsSync(cssPath)) {
     const css = read(cssPath);
-    const bare = [];
-    for (const m of css.matchAll(/^(\s+)(--space-[0-9-]+)\s*:\s*([0-9.]+)cqw;/gm)) {
+    const bare = [], lying = [];
+    for (const m of css.matchAll(/^(\s+)(--(space|fs)-[0-9-]+)\s*:\s*([0-9.]+)cqw;/gm)) {
+      const tok = m[2], val = m[4];
       const line = css.slice(m.index, css.indexOf('\n', m.index + m[0].length));
-      // 登记格式：/* 12.3px · 间距 · 4 处 margin-bottom×3 */
-      if (!/\/\*\s*[0-9.]+px\s*·\s*\S+\s*·\s*\d+\s*处/.test(line)) bare.push(m[2]);
+      const px = line.match(/\/\*\s*([0-9.]+)px\b/);
+      if (!px) { bare.push(tok); continue; }
+      // 恒等式：px = cqw × 10.8（画布宽 1080），容差 0.15px —— 数学判据，永真或必抓错
+      const real = +(val * 10.8).toFixed(1);
+      if (Math.abs(+px[1] - +val * 10.8) > 0.15) lying.push(`${tok} 注 ${px[1]}px ≠ ${real}px`);
     }
-    check('claude-clay：--space-* 每档带登记注释（px · 类 · 处数）', bare.length === 0,
-      '未登记档 ' + bare.join(', ') + '（新增档须补注释，见方案 §10.4）');
+    check('claude-clay：档位注释的 px 值与 cqw 值自洽', lying.length === 0, lying.join('; '));
+    check('claude-clay：档位令牌均带 px 注释（fs + space）', bare.length === 0,
+      bare.join(', ') + '（新增档须补 px 注释，见方案 §10.4）');
   }
 }
 
