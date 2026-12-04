@@ -37,7 +37,7 @@ agent_created: true
 | 第 6 步 定裁切 | `references/IMAGE-WORKFLOW.md`；`crop` 语义 → `references/CONTRACT.md` §2 |
 | 第 7 步 填字段 | `styles/content-rules.md`（选词/断行/符号）；plan 键名与系统槽 → `references/CONTRACT.md` |
 | 只在走手写页时 | 补空 → `references/IMPROVISATION.md`；组合 → `references/COMPOSED-MODE.md` + `styles/<风格>/components.md`（类名真源仍是 `style.css`）、`design-system.md` |
-| 只在画图形时 | `references/FIGURE-GUIDE.md` + `design-system.md`「自绘图形」节 |
+| 只在画图形时 | `references/FIGURE-GUIDE.md` + `references/IMAGE-WORKFLOW.md`「路径② 自绘图形」 |
 | 只在需要时 | 报错看不懂时补查 `references/CONTRACT.md`；GUI 改字 → `references/EDITOR.md`，它要的属性表与打包前置条件在 `references/EDITOR-CONTRACT.md` |
 
 ## 工作流程
