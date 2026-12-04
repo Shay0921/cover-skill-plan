@@ -601,7 +601,11 @@ function fillSection(layout, body, fields, errors, warns, usedFiles, meta, nn, t
         if (ratioVal) {
           const [rw, rh] = ratioVal.split(':').map(Number);
           const want = rw / rh;
-          if (want > 0) { ratio = ratioVal; dev = Math.abs(dims.w / dims.h - want) / want; }
+          // 声明了比却算不出正比（"0:1" / "16:0"）：保留声明值、dev 留 null，
+          // 让汇总报「无法判定」。旧写法把它降级成「填充型槽」，等于用错误的口径继续检查，
+          // 结果是绿的——和 0 高槽同一类「把洞报成通过」。
+          ratio = ratioVal;
+          if (want > 0) dev = Math.abs(dims.w / dims.h - want) / want;
         }
         slotReports.push({ nn, layout, id, ratio, fit: fitVal, w: dims.w, h: dims.h, dev });
       }
@@ -1075,6 +1079,8 @@ const consumedSources = new Set();
 
 const usedFiles = [];
 const slotReports = [];       // 图槽静态样本（见 fillSection 注释），供出图前预检与 --preflight 汇总
+const slotCollapsed = [];     // 实测塌陷图槽（盒高 < 1px）：出图时才有 DOM，故只在盒形诊断里攒，末尾汇总
+
 const allWarns = [];
 const built = [];
 let composedSeen = false;
@@ -1260,22 +1266,27 @@ function buildStaticReport() {
 
   // ② 图槽比例：固定比槽按声明值比对；填充型槽按图片形态给风险（无 data-ratio 可对）
   const ratioBad = [];
+  const ratioSkipped = [];
   let ratioOk = 0;
   for (const s of slotReports) {
     const got = s.w / s.h;
-    if (s.ratio && s.dev !== null) {
+    // 「没检查」不等于「检查通过」：声明比解析不出正比（如 0:1）或图尺寸头退化时，
+    // dev / got 会是 null 或 Infinity。旧写法把这类直接 ratioOk++，把洞报成绿——
+    // 同一个洞还有第二个入口，见 N-11。
+    if (!Number.isFinite(got) || (s.ratio && !Number.isFinite(s.dev))) { ratioSkipped.push(s); continue; }
+    if (s.ratio) {
       if (s.dev >= SLOT_RATIO_WARN) {
         ratioBad.push({ ...s, got, msg: s.fit === 'contain'
           ? `偏差 ${Math.round(s.dev * 100)}%，contain 留白大：换一张贴合比例的图`
           : `偏差 ${Math.round(s.dev * 100)}%，cover 裁切大：按槽预裁或换母版` });
       } else ratioOk++;
-    } else if (!s.ratio) {
+    } else {
       if (got > FILLING_SLOT_WIDE || got < FILLING_SLOT_TALL) {
         ratioBad.push({ ...s, got, msg: got > FILLING_SLOT_WIDE
           ? '填充型槽（无 data-ratio）遇到超宽图：横向裁切风险，换固定比槽或预裁'
           : '填充型槽（无 data-ratio）遇到窄竖图：纵向裁切风险，换固定比槽或预裁' });
       } else ratioOk++;
-    } else ratioOk++;   // data-ratio 解析异常（如 0:1）也计入已检，避免总数对不上
+    }
   }
 
   // ③ 覆盖：工作区里有、plan 没引用的素材
@@ -1292,12 +1303,12 @@ function buildStaticReport() {
     }
   }
 
-  return { files, formatBad, formatOk, ratioBad, ratioOk, unused, derived, slots: slotReports.length, rhythm: buildRhythmReport() };
+  return { files, formatBad, formatOk, ratioBad, ratioOk, ratioSkipped, unused, derived, slots: slotReports.length, rhythm: buildRhythmReport() };
 }
 
 function printStaticReport(rep, full) {
   const customCount = built.filter((b) => b.custom).length;
-  const issues = rep.formatBad.length + rep.ratioBad.length + rep.unused.length + rep.rhythm.hard.length;
+  const issues = rep.formatBad.length + rep.ratioBad.length + rep.ratioSkipped.length + rep.unused.length + rep.rhythm.hard.length;
   if (!full && !issues && !rep.rhythm.shareWarn.length) return;   // 正式出图只在有风险时提示，避免刷屏
 
   console.log(full
@@ -1314,6 +1325,11 @@ function printStaticReport(rep, full) {
   for (const r of rep.ratioBad) {
     const slot = r.ratio ? `槽 ${r.ratio}` : '填充型槽（无 data-ratio）';
     console.log(`   ⚠ P${r.nn} ${r.layout} ${r.id} · ${slot} · 图 ${r.w}×${r.h}（${r.got.toFixed(2)}）— ${r.msg}`);
+  }
+  if (full && rep.ratioSkipped.length) {
+    console.log(`   · 另 ${rep.ratioSkipped.length} 槽无法判定比例（未计入"已检"）：`);
+    for (const r of rep.ratioSkipped)
+      console.log(`     ${r.nn} ${r.layout} ${r.id} · 声明 ${r.ratio || '无'} · 图 ${r.w}×${r.h} —— 声明值或图片尺寸头异常，先修数据再谈裁切`);
   }
 
   if (full) console.log(`\n③ 素材覆盖 · 已引用 ${new Set(usedFiles).size} 个，未引用 ${rep.unused.length} 个${ONLY ? '（--only 已跳过覆盖检查）' : ''}`);
@@ -1690,14 +1706,23 @@ try {
       // img 元素自身坐标系，旋转不改变裁切量，布局盒才是正确参照。比例是尺度不变量，页面整体 scale 无影响。
       // ⚠ 也不能量 .ph-img 容器盒：容器含图注（gap + cap），比图片盒高 5–12%，会把每个带图注的 cover 槽
       // 误报成 10% 量级偏差（N40 方形窗曾因此假阳性）。裁切只发生在 img 盒，参照物就是 img 盒。
-      const boxes = await evaluate(ctx.cdp, ctx.sessionId, `(() => {
-        const out = [];
+      const edge = await evaluate(ctx.cdp, ctx.sessionId, `(() => {
+        const out = [], collapsed = [];
         document.querySelectorAll('[data-slot="image"]').forEach((img) => {
           const box = img.closest('.ph-img');
           if (!box) return;
-          if ((box.getAttribute('data-fit') || '').toLowerCase() !== 'cover') return;
           const ratio = img.getAttribute('data-ratio') || box.getAttribute('data-ratio');
-          if (!ratio || !/^[0-9]+:[0-9]+$/.test(ratio)) return;
+          const ratioOk = !!ratio && /^[0-9]+:[0-9]+$/.test(ratio);
+          // 塌陷单列一类，必须先于下面两道 return 判：0 高槽算出的比例是 Infinity，会被
+          // "w < 8 || h < 8" 静默跳过，于是 10 张母版的空框至今没有任何门禁看得见（N-11）。
+          if (ratioOk && (box.offsetHeight < 1 || img.offsetHeight < 1)) {
+            collapsed.push({ id: img.getAttribute('data-layer') || '?', ratio, w: box.offsetWidth,
+                             h: box.offsetHeight, ih: img.offsetHeight,
+                             fit: (box.getAttribute('data-fit') || 'cover').toLowerCase() });
+            return;
+          }
+          if ((box.getAttribute('data-fit') || '').toLowerCase() !== 'cover') return;
+          if (!ratioOk) return;
           const w = img.offsetWidth, h = img.offsetHeight;
           if (w < 8 || h < 8) return;
           const [rw, rh] = ratio.split(':').map(Number);
@@ -1705,8 +1730,15 @@ try {
           const want = rw / rh;
           out.push({ id: img.getAttribute('data-layer') || '?', ratio, dev: Math.abs(w / h - want) / want, w, h });
         });
-        return out;
+        return { out, collapsed };
       })()`);
+      const boxes = edge.collapsed ? edge.out : edge;   // 兼容旧返回形状，避免 evaluate 结构变动时静默丢结果
+      if (edge.collapsed?.length) {
+        for (const c of edge.collapsed) {
+          console.warn(`⚠ P${b.nn} · ${b.layout || b.name}: 图槽 ${c.id} 塌成 ${c.h}px 高（声明 ${c.ratio}，fit=${c.fit}）——框在、图不可见，容器承担比例而 .ph-img 被压成流内 0 高（N-11，L3-a 修）`);
+          slotCollapsed.push({ nn: b.nn, layout: b.layout || b.name, ...c });
+        }
+      }
       if (boxes.length) {
         const bad = boxes.filter((c) => c.dev >= SLOT_RATIO_WARN);
         for (const c of bad)
@@ -1943,6 +1975,20 @@ try {
     fs.rmSync(tmp);
   }
 } finally { await closeBrowser(inst); }
+
+// 塌陷图槽汇总：单页 WARN 会散在几十行日志里，L3-a 修完要证的正是「从 N 降到 0」，
+// 所以这里给一条可被 grep 的总数。只在出图时能算（--preflight 无 DOM，量不到盒高）。
+if (slotCollapsed.length) {
+  const byLayout = new Map();
+  for (const c of slotCollapsed) {
+    const e = byLayout.get(c.layout) || { n: 0, ratios: new Set() };
+    e.n++; e.ratios.add(c.ratio); byLayout.set(c.layout, e);
+  }
+  console.warn(`\n⚠ 图槽塌陷汇总：${slotCollapsed.length} 槽 / ${byLayout.size} 张母版 —— 框在、图不可见（N-11）`);
+  console.warn('   ' + [...byLayout.entries()]
+    .map(([l, e]) => `${l}×${e.n}（${[...e.ratios].join('/')}）`).join(' · '));
+  console.warn('   归 L3-a：先在 N23 单页试修，再量其余 9 张是否联动；修完此数应为 0。');
+}
 
 // ---------- 交付：校验 + 截图全部通过后，才按白名单从任务工作区拷贝到交付目录 ----------
 let delivered = null;
