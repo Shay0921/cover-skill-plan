@@ -80,7 +80,7 @@ SVG `<text>` 用 px 档（图形画布无 container，cqw 不可用），改字�
   - **标题空隙修复（风格级）**：title/sub 块内 `</span>` 与 `<span>` 之间的换行会被 HTML 塌缩成可见空格（高亮词前空格的根因），58 处边界已并接，脚本沉淀 `script/join-title-spans.mjs`。
 - **第三轮目检修改（2026-12-02 深夜，v3 交付）**：
   - N08：箭头复原（sunit 包裹 repeat 单元，display:contents + 末单元箭头隐藏，卡间陶土箭头自动跟随 2-4 卡）。
-  - N09：副题 26→30px（fs-2-78）、出处行 19→22px（fs-2-04）；主标题 84px（fs-7-78=金句档）不动——7.78cqw 即 84px house 档，非独立新档（1cqw=10.8px，令牌名即值）。
+  - N09：副题 26→30px（fs-2-78）、出处行 19→22px（fs-2-04）；主标题**当时** 84px 为 `--fs-7-78`（金句档）不动——7.78cqw 即 84px house 档，非独立新档（1cqw=10.8px，令牌名即值）。**⚠️ 2026-12-04 L1-C 已按 Q3 将该句统一为 `--fs-9-3`（100.4px）**，`--fs-7-78` 与金句解绑，现仅 N44 数据大数字 `.big` 使用；此处保留 v3 原始记录，勿据其判断现状。
   - N11：重构为参考 A11 的三行同列交错网格——mrow/maxis 改 flex 定宽格（184px），mpair display:contents 包裹（上排 pair=[卡,空位]×3 隐末空位，下排 pair=[空位,卡]×2 + 静态第 5 格）；轴 5 节点（items×4 + 写死空心 next）；上排末卡文字自动转灰（=未到）。曾因替换多带一个 </div> 导致 cc-inner 提前闭合、页脚落错容器——区块级模板替换后必须核对 div 配平。
   - N14：清单 3-8 行 → 4-5 行，list-card flex:1 + trow flex:1 弹性均分，align 由 baseline 改 center。
   - N15：items 固定 3 条、shots 固定 6 格（2 列×3 行），左右各 3 行一一对位；cap-row 整块删除（n15-txt-c/d 槽位同步移除）。
