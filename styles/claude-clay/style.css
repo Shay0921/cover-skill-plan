@@ -304,7 +304,49 @@ html, body{
   gap:var(--space-1-85);
   font-family:var(--mono);
   font-size:var(--fs-2-04);
-  letter-spacing:var(--ls-2)
+  letter-spacing:var(--ls-2);
+  position:relative            /* logo 方块的包含块（L1-F） */
+}
+
+/* 眼眉 logo 方块（L1-F / Q6，对齐 tech-blue）：正方形深底、grid 居中、mono 占位字、可被 img 覆盖。
+   尺寸：规格 4.8cqw(51.84px) → 取本表最近档 --space-4-81(4.81cqw=51.9px)，差 0.11px；
+   不新增 --space-4-8：与 4.63 / 4.81 相邻档差 <0.3cqw 的收敛判据相悖（见 :root 字号表头）。
+   占位字 1–2 字符；letter-spacing 继承 .eye 的 --ls-2，不另写。
+
+   脱离文档流（绝对定位于眼眉左端、纵向居中）：方块 51.9px 远高于眼眉的文字行 30.9px，
+   若占流会把 58 页眼眉统一撑高 21px——实测把 N33/N34/N38 三页原本临界的密集页挤出画布
+   （N34 连锁 168px）。改为不参与流高，并让 .no 用 margin-left 让位（下方规则），
+   眼眉高度与改前逐页一致，几何零漂移。 */
+.eye .logo{
+  position:absolute;
+  left:0;
+  top:50%;
+  transform:translateY(-50%);
+  width:var(--space-4-81);
+  height:var(--space-4-81);
+  background:var(--ink);
+  display:grid;
+  place-items:center;
+  overflow:hidden
+}
+
+/* logo 让位：方块宽 + 一个眼眉 gap，与 logo 占流时的横向节奏等价 */
+.eye .logo + .no{
+  margin-left:calc(var(--space-4-81) + var(--space-1-85))
+}
+
+.eye .logo img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block
+}
+
+.eye .logo .ph{
+  font-family:var(--mono);
+  font-size:var(--fs-1-67);
+  font-weight:700;
+  color:var(--bg)
 }
 
 .eye .no{
