@@ -49,6 +49,8 @@
 
 **已删（2026-12-02）**：只有 `issue`（tech-blue 眼眉右的期号系统槽）——拍板删除后未替代，白名单虽仍含 `issue` 但 clay 母版零使用、plan 不填、`meta.brand.footer` 不再使用。**`footer-id` 从未删除**（58/58 在位、render 注入链路完好，本文件旧稿"footer-id 已删"是笔误，2026-12-07 L2 更正）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是被删的 issue 槽——旧稿"眼眉只留品牌区 + rule + .right"同样失实，现眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
 
+**进度节奏条（progress）的 render 同步机制**：每页 `.progress i` 上的静态 `--p:NN%` 只是画廊期的演示占位；render 出图时由 `injectProgressBar` 按页序重算 `round(nn/total×100)`，与页码同口径、单一真源（母版无 `.progress` 时自然 no-op）。模板内不写 render 能算的机械量，此段登记机制防止后人再误判为"假进度线"——改版方案 §2 已撤回该 v1 判断。注意区分：`data-sys="progress"` 是另一机制（清单勾选进度 `done/total`，clay 母版不使用）。
+
 ## 6 图槽与手机
 
 容器 `.ph-img` + `data-fit` + 唯一 `img[data-slot="image"]`；占位 1×1 PNG；
