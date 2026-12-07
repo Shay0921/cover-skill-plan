@@ -3817,7 +3817,7 @@ html, body{
 }
 
 .n39 .figbar{
-  margin-top:var(--space-2-22);
+  margin-top:var(--space-1-85);  /* L3：2-22→1-85，配合 note-block mb 归零共回收 34px，页脚回标准位 */
   padding-top:var(--space-1-85);
   border-top:var(--space-0-09) solid var(--card-line);
   display:flex;
@@ -3842,7 +3842,7 @@ html, body{
 
 
 /* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
-.n39 .note-block{ margin-top:var(--space-2-41) }  /* n39-x49 */
+.n39 .note-block{ margin-top:var(--space-2-41); margin-bottom:0 }  /* n39-x49；L3：基类 mb=2-78 与卡底 padding 叠加致页脚溢出 33px，归零 */
 
 /* ---------- N40 · 竞品横评 ---------- */
 
