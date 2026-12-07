@@ -5195,7 +5195,7 @@ html, body{
 /* ---------- N55 · 下期预告 ---------- */
 
 .n55 .next{
-  margin-top:var(--space-2-59);
+  margin-top:var(--space-2-41);  /* L3：2-59→2-41 */
   padding:var(--space-2-59) var(--space-3-7) var(--space-2-78)
 }
 
@@ -5273,12 +5273,14 @@ html, body{
 
 .n55 .shot-prev{
   aspect-ratio:2/1;
-  margin-top:var(--space-1-85)
+  margin-top:var(--space-0-93)  /* L3：1-85→0-93 */
 }
 
 .n55 .shot-prev .ph-img{
   background:var(--shot-ph-bg)
 }
+
+.n55 .note-block{ margin-top:var(--space-0-93); padding-bottom:var(--space-1-85) }  /* L3：各段间距叠加致页脚溢出 25px，三处收敛后页脚回标准位 */
 
 
 /* ---------- N56 · 感谢尾页 ---------- */
