@@ -1707,6 +1707,7 @@ html, body{
   gap:var(--space-2-04);
   margin-top:var(--space-2-22)
 }
+.n11 .note-block{ margin-top:var(--space-1-48) }  /* L3：基类 1-67 差 2px 致页脚溢出 1px，收 2px 回标准位 */
 
 .n11 .stats .metric-card{
   padding:var(--space-2-22) var(--space-2-78) var(--space-2-41)
