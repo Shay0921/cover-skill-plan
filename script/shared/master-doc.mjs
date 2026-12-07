@@ -220,3 +220,48 @@ export function resolveStyle({ styleArg, taskDir, warn = console.warn, fail = co
   fail('缺风格：给 --style=<风格>，或先在任务工作区放 plan.json');
   exit(1);
 }
+
+// —— L4-③/④（2026-12-07）：模板完整性与 catalog 对账，docs-test 与 render --preflight 共用单源 ——
+
+const BALANCE_VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link']);
+
+// HTML 标签配平：剥 script/style/注释后栈式扫描，返回问题清单（空数组 = 配平）。
+// 判据与 docs-test 检查 6a 同源：错位即报（报首个错即止——首个错之后的栈状态不可信）。
+export function balanceCheck(tplText) {
+  const clean = tplText
+    .replace(/<script[\s\S]*?<\/script>/g, '')
+    .replace(/<style[\s\S]*?<\/style>/g, '')
+    .replace(/<!--[\s\S]*?-->/g, '');
+  const problems = [];
+  const stack = [];
+  const tokRe = /<[^>]+>/g;
+  let t;
+  while ((t = tokRe.exec(clean))) {
+    const s = t[0];
+    if (s.startsWith('</')) {
+      const nm = s.match(/^<\/([a-zA-Z][a-zA-Z0-9]*)/);
+      if (!nm) continue;
+      const low = nm[1].toLowerCase();
+      if (!stack.length) { problems.push(`多余的 </${low}>（栈已空）`); break; }
+      if (stack[stack.length - 1] === low) stack.pop();
+      else { problems.push(`</${low}> 错位（栈顶 <${stack[stack.length - 1]}>）`); break; }
+      continue;
+    }
+    const nm = s.match(/^<([a-zA-Z][a-zA-Z0-9]*)/);
+    if (!nm) continue;
+    const low = nm[1].toLowerCase();
+    if (s.endsWith('/>') || BALANCE_VOID.has(low)) continue;
+    stack.push(low);
+  }
+  if (!problems.length && stack.length) problems.push('未闭合标签：' + stack.slice(-5).join(', '));
+  return problems;
+}
+
+// catalog ↔ templates 母版集合双向对账。missing = 在库但 catalog 缺条目；ghost = catalog 有但模板无。
+export function catalogMismatch(tplText, catalogText) {
+  const inCatalog = new Set([...catalogText.matchAll(/`(N\d{1,2}[a-z]?-[a-z0-9-]+)`/g)].map((m) => m[1]));
+  const inTemplates = new Set(extractSections(tplText).keys());
+  const missing = [...inTemplates].filter((s) => !inCatalog.has(s));
+  const ghost = [...inCatalog].filter((s) => !inTemplates.has(s));
+  return { missing, ghost };
+}

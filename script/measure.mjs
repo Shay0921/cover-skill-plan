@@ -82,6 +82,27 @@ const PROBE = `(() => {
   if (master === 'n14') out.trows = M('.trow');
   if (master === 'n15') { out.tgrows = M('.tg-row'); out.shots = M('.tg-grid .shot'); out.cap = !!page.querySelector('.cap-row'); }
   if (master === 'n29') { out.duoShots = M('.duo .shot'); out.segs = M('.seg-head'); grab('.note-block', 'note'); }
+  // 5) 图槽层（L4-②，2026-12-07）：此前 measure 对图槽全盲（N-11 复核结论「不是跳过而是没有这一层」）。
+  //    判据与 render 盒形诊断 slotCollapsed 同源：data-ratio 存在且盒高 <1 = 塌陷；
+  //    另查加载失败（naturalWidth=0）与渲染后盒比偏差 ≥15%（对齐 SLOT_RATIO_WARN，只提示不计 issue——
+  //    静态头比已由 render 预检 ② 管，此处管渲染实况）。
+  const slotImgs = [...page.querySelectorAll('img[data-ratio]')];
+  const slotStats = { total: slotImgs.length, collapsed: 0, broken: 0, ratioOff: 0, detail: [] };
+  for (const img of slotImgs) {
+    const r = img.getBoundingClientRect();
+    const layer = img.getAttribute('data-layer') || img.getAttribute('data-slot') || 'img';
+    const want = (img.getAttribute('data-ratio') || '').split(':').map(Number);
+    if (r.height < 1 || img.offsetHeight < 1) { slotStats.collapsed++; slotStats.detail.push({ layer, why: 'collapsed' }); continue; }
+    if (img.complete && img.naturalWidth === 0) { slotStats.broken++; slotStats.detail.push({ layer, why: 'broken', src: (img.getAttribute('src') || '').slice(-34) }); continue; }
+    if (want.length === 2 && want[0] > 0 && want[1] > 0 && r.width > 8 && r.height > 8) {
+      const got = r.width / r.height, w = want[0] / want[1];
+      if (Math.abs(got - w) / w >= 0.15) { slotStats.ratioOff++; slotStats.detail.push({ layer, why: 'ratio', want: img.getAttribute('data-ratio'), got: +got.toFixed(2) }); }
+    }
+  }
+  if (slotStats.total) {
+    out.slots = slotStats;
+    if (slotStats.collapsed || slotStats.broken) out.issues.push({ type: 'slot-fatal', collapsed: slotStats.collapsed, broken: slotStats.broken, detail: slotStats.detail.filter(d => d.why !== 'ratio').slice(0, 6) });
+  }
   return out;
 })()`;
 
@@ -109,6 +130,7 @@ try {
       if (r.duoShots) console.log('     duoShots:', JSON.stringify(r.duoShots.map(s => [s.top, s.bottom, s.w, s.h])));
       if (r.segs) console.log('     segs:', JSON.stringify(r.segs.map(s => [s.top, s.txt])));
       if (r.cap !== undefined) console.log('     cap-row present:', r.cap);
+      if (r.slots) console.log(`     slots: ${r.slots.total} 槽（塌 ${r.slots.collapsed} / 断 ${r.slots.broken} / 比偏 ${r.slots.ratioOff}）${r.slots.ratioOff ? ' ' + JSON.stringify(r.slots.detail.filter(d => d.why === 'ratio')) : ''}`);
     } catch (e) {
       console.log('✗', f, String(e).slice(0, 120));
     }

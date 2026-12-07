@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { extractSections, styleTemplateFile } from './shared/master-doc.mjs';
+import { extractSections, styleTemplateFile, balanceCheck, catalogMismatch } from './shared/master-doc.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const STYLES_DIR = path.join(REPO, 'styles');
@@ -19,13 +19,10 @@ const styleDirs = fs.readdirSync(STYLES_DIR, { withFileTypes: true })
   .filter((d) => d.isDirectory() && fs.existsSync(styleTemplateFile(d.name)))
   .map((d) => d.name);
 
-// —— 1. 选型入口与母版库的 slug 集合对得上 ——
+// —— 1. 选型入口与母版库的 slug 集合对得上（L4-③ 起判据走 shared/catalogMismatch 单源）——
 for (const style of styleDirs) {
   const catalog = read(path.join(STYLES_DIR, style, 'catalog.md'));
-  const inCatalog = new Set([...catalog.matchAll(/`(N\d{1,2}[a-z]?-[a-z0-9-]+)`/g)].map((m) => m[1]));
-  const inTemplates = new Set(extractSections(read(styleTemplateFile(style))).keys());
-  const missing = [...inTemplates].filter((s) => !inCatalog.has(s));
-  const ghost = [...inCatalog].filter((s) => !inTemplates.has(s));
+  const { missing, ghost } = catalogMismatch(read(styleTemplateFile(style)), catalog);
   check(`${style}：catalog 覆盖在库母版`, missing.length === 0, 'catalog 缺条目 ' + missing.join(', '));
   check(`${style}：catalog 条目能在 templates.html 找到`, ghost.length === 0, '无此 data-layout ' + ghost.join(', '));
 }
@@ -200,6 +197,57 @@ for (const style of styleDirs) {
       unfilled.length === 0, '可填槽无占位符：' + cap(unfilled));
     console.log(`INFO claude-clay 契约：词表 ${vocab.size} 种全命中；占位符 ${totalPh} 处配对 0 错位；` +
       `layer ${sectionLayers.size} 种（写死豁免 ${staticSlots.size ? [...staticSlots].join('/') : '无'}）`);
+  }
+}
+
+// —— 6. claude-clay：模板配平 + 系统槽登记一致 + 三文件母版残留（L4-③，2026-12-07）——
+// §0 纪律实化：「母版增删改必须过 HTML 解析器配平检查 + 三文件残留 grep」。
+// 配平判据走 shared/balanceCheck 单源（render --preflight 同源接入）；catalog slug 对账已由检查 1 覆盖。
+{
+  const dir = path.join(STYLES_DIR, 'claude-clay');
+  const tplPath = path.join(dir, 'templates.html');
+  if (fs.existsSync(tplPath)) {
+    const html = read(tplPath);
+
+    // 6a 全文件标签配平
+    const problems = balanceCheck(html);
+    check('claude-clay：templates.html 标签配平（剥 script/style/注释）', problems.length === 0, problems.join('; '));
+
+    // 6b 系统槽：templates data-sys 集合 ↔ design-system §5「X → sys-Y」登记映射
+    const dsPath = path.join(dir, 'design-system.md');
+    if (fs.existsSync(dsPath)) {
+      const ds = read(dsPath);
+      const s5 = ds.indexOf('## 5 ');
+      const s6 = ds.indexOf('## 6 ', s5);
+      const registered = new Set([...ds.slice(s5, s6 > 0 ? s6 : undefined).matchAll(/`([a-z][a-z-]*)`\s*→\s*`sys-([a-z-]+)`/g)].map((m) => m[2]));
+      const inTpl = new Set([...html.matchAll(/data-sys="([a-z-]+)"/g)].map((m) => m[1]));
+      const missReg = [...inTpl].filter((x) => !registered.has(x));
+      const ghostReg = [...registered].filter((x) => !inTpl.has(x));
+      check('claude-clay：系统槽 data-sys 与 design-system §5 登记一致', missReg.length === 0 && ghostReg.length === 0,
+        `模板有登记无：${missReg.join(', ') || '无'}；登记有模板无：${ghostReg.join(', ') || '无'}`);
+    }
+
+    // 6c 三文件母版号残留 grep：文档提到的母版号必须真实在库，除非同句含否定/历史语境词
+    //    （白名单机制同检查 3：跳过项逐条打印，不静默吞掉）
+    const masters = new Set([...extractSections(html).keys()].map((s) => s.match(/^N(\d{1,2})/)[1]));
+    const NEG = /已删|删除|删减|已下线|下线|已移除|移除|无使用方|不再使用|已废弃|已存在/;
+    for (const f of ['catalog.md', 'components.md', 'design-system.md']) {
+      const p = path.join(dir, f);
+      if (!fs.existsSync(p)) continue;
+      const residual = [], skipped = [];
+      for (const line of read(p).split('\n')) {
+        for (const clause of line.split(/[。；;]/)) {
+          for (const m of clause.matchAll(/\bN(\d{1,2})[a-z]?\b/g)) {
+            if (masters.has(m[1])) continue;
+            if (NEG.test(clause)) skipped.push(`N${m[1]}（${f}）`);
+            else residual.push(`N${m[1]}（${f}）`);
+          }
+        }
+      }
+      check(`claude-clay：${f} 母版号引用零残留（否定语境豁免）`, residual.length === 0,
+        '引用了不在库的母版号：' + residual.join(', '));
+      if (skipped.length) console.log(`SKIP 否定语境（不计为残留）：${skipped.join('、')}`);
+    }
   }
 }
 

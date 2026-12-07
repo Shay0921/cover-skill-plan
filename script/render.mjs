@@ -40,7 +40,7 @@ import { ROOT_SELECTOR, PX_PER_CQW } from './shared/canvas.mjs';
 import { SYS_META_KEY, scanSysTags } from './shared/sys-slots.mjs';
 import { rootOf, maskStyleBlocks } from './shared/markup.mjs';
 import { IMAGE_MIME, IMAGE_FORMATS, resolveInDir, readImage, sniffMime, imageDims, listWorkspaceImages } from './shared/image.mjs';
-import { extractSections, extractHeaderComments, collectRepeatRanges, repeatUnits, slotRatioOf, expandLimitKey, checkSlotDoc } from './shared/master-doc.mjs';
+import { extractSections, extractHeaderComments, collectRepeatRanges, repeatUnits, slotRatioOf, expandLimitKey, checkSlotDoc, balanceCheck, catalogMismatch } from './shared/master-doc.mjs';
 import { checkMarkerContracts, scanLayerMaps, buildManifest, MANIFEST_DEFAULTS } from './shared/editor.mjs';
 import { checkComposed, checkCustomBasics, checkRoleFontSize, checkAllFontSizes, composedNotices, styleProfile, TITLE_ROLES } from './composed.mjs';
 
@@ -1264,6 +1264,23 @@ function buildStaticReport() {
   const usedBase = [...new Set(usedFiles.map((f) => path.basename(f)))];
   const rel = (f) => path.relative(taskDir, f).replace(/\\/g, '/');
 
+  // ⓪ 模板完整性（L4-④，2026-12-07）：配平 + catalog 对账，出图必经——判据走 shared 单源
+  // （与 docs-test 检查 1/6a 同源）。模板结构损坏会在页面构建时以难以定位的方式爆，
+  // 在静态报告里前置给出可读结论，计入 blocking（exit 2）。
+  const masterBad = [];
+  try {
+    const tplText = fs.readFileSync(TPL, 'utf8');
+    masterBad.push(...balanceCheck(tplText).map((p) => `templates.html 配平：${p}`));
+    const catalogPath = path.join(path.dirname(TPL), 'catalog.md');
+    if (fs.existsSync(catalogPath)) {
+      const { missing, ghost } = catalogMismatch(tplText, fs.readFileSync(catalogPath, 'utf8'));
+      if (missing.length) masterBad.push(`catalog 缺条目：${missing.join(', ')}`);
+      if (ghost.length) masterBad.push(`catalog 有但模板无：${ghost.join(', ')}`);
+    }
+  } catch (e) {
+    masterBad.push('模板读取失败：' + String(e).slice(0, 120));
+  }
+
   // ② 图槽比例：固定比槽按声明值比对；填充型槽按图片形态给风险（无 data-ratio 可对）
   const ratioBad = [];
   const ratioSkipped = [];
@@ -1303,13 +1320,13 @@ function buildStaticReport() {
     }
   }
 
-  return { files, formatBad, formatOk, ratioBad, ratioOk, ratioSkipped, unused, derived, slots: slotReports.length, rhythm: buildRhythmReport() };
+  return { files, formatBad, formatOk, ratioBad, ratioOk, ratioSkipped, unused, derived, slots: slotReports.length, rhythm: buildRhythmReport(), masterBad };
 }
 
 function printStaticReport(rep, full) {
   const customCount = built.filter((b) => b.custom).length;
   // N-12 定级三分：blocking=阻断（❌、exit 2）；advisory=提示（⚠、exit 0）；skip=无法判定（不计入风险数）
-  const blockingCount = rep.formatBad.length + rep.rhythm.hard.length;
+  const blockingCount = rep.formatBad.length + rep.rhythm.hard.length + rep.masterBad.length;
   const advisoryCount = rep.ratioBad.length + rep.unused.length;
   const skipCount = rep.ratioSkipped.length;
   if (!full && !blockingCount && !advisoryCount && !rep.rhythm.shareWarn.length) return;   // 正式出图只在有风险时提示，避免刷屏
@@ -1322,6 +1339,11 @@ function printStaticReport(rep, full) {
   if (full) console.log(`① 素材格式 · 工作区 ${rep.files.length} 个图片文件，正常 ${rep.formatOk}，需处理 ${rep.formatBad.length}`);
   else if (rep.formatBad.length) console.log(`① 素材格式 · ${rep.formatBad.length} 个需处理`);
   for (const r of rep.formatBad) console.log(`   ✗ ${r.file} — ${r.msg}`);
+
+  if (full && rep.masterBad.length) {
+    console.log(`\n⓪ 模板完整性 · ${rep.masterBad.length} 处阻断（配平 / catalog 对账，判据与 docs-test 同源）：`);
+    for (const p of rep.masterBad) console.log(`   ✗ ${p}`);
+  }
 
   if (full) console.log(`\n② 图槽比例 · 已检 ${rep.ratioBad.length + rep.ratioOk} 槽（阈值 ${Math.round(SLOT_RATIO_WARN * 100)}%），偏差 ${rep.ratioBad.length} 个`);
   else if (rep.ratioBad.length) console.log(`\n② 图槽比例 · ${rep.ratioBad.length} 个偏差大`);
@@ -1383,9 +1405,9 @@ const staticReport = buildStaticReport();
 printStaticReport(staticReport, PREFLIGHT);
 if (PREFLIGHT) {
   console.log('ℹ 预检不产出交付；确认无误后去掉 --preflight 再跑完整出图。');
-  // N-12 定级三分（按失败类型，不按工作区）：blocking（❌、exit 2）= 素材格式不符 + 连续同版式 ≥3；
+  // N-12 定级三分（按失败类型，不按工作区）：blocking（❌、exit 2）= 模板完整性 + 素材格式 + 节奏硬错；
   // advisory（⚠、exit 0）= 图槽比例偏差 / 未引用素材；skip = 无法判定比例（单独汇报，不计风险数）。
-  const blocking = staticReport.formatBad.length + staticReport.rhythm.hard.length;
+  const blocking = staticReport.formatBad.length + staticReport.rhythm.hard.length + staticReport.masterBad.length;
   process.exit(blocking ? 2 : 0);
 }
 
