@@ -84,7 +84,7 @@ if (slugs.length) {
     const sys = [...body.matchAll(/data-sys="([^"]+)"/g)].map((m) => m[1]).sort();
     const layerCount = (body.match(/data-layer="/g) || []).length;
     console.log(`图层: ${layerCount} 个（data-layer 总数）` + (sys.length ? ` · data-sys: ${sys.join(', ')}` : ''));
-    console.log('条数/字数: 见上方说明头「条数硬约束」「限制」两行');
+    console.log('条数/字数: 条数见各 repeat 注释（×A-B 联动）与「限制」行的条数项；字数见「限制」行逐槽上限');
     console.log('');
   }
   process.exit(0);
