@@ -836,10 +836,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n34">
 <!-- ============ N34 · 代码编辑器 ============
      用途：单段代码展示：编辑器窗（标签页 3 枚 / 行号 + 高亮代码 / 状态栏）+ 释义卡 + 说明行
-     适合：单段 SQL / 命令的展示与讲解（6-10 行）；行内关键词用 <strong> 高亮；不适合：代码多于 10 行；多段代码并列；无讲解点
-     可以变：标签页文案；状态栏左右；代码 6-10 行
+     适合：单段 SQL / 命令的展示与讲解（固定 6 行）；行内关键词用 <strong> 高亮；不适合：代码多于 6 行；多段代码并列；无讲解点
+     可以变：标签页文案；状态栏左右；代码固定 6 行
      槽位：n34-eyeno / n34-section / n34-title / n34-v / n34-sub / n34-tab-1 / n34-tab-2 / n34-tab-3 / n34-tab-4 / items[]（ln） / items-2[]（code） / n34-status-1 / n34-status-2 / items-5[]（name,desc,kw,value） / n34-desc-1 / n34-desc-2 / page-no
-     限制：n34-eyeno≤2字符；items.ln≤2字；items-2.code≤28字；n34-section≤22字；n34-title≤5字；n34-v≤4字；n34-sub≤26字；n34-tab-1≤3字；n34-tab-2≤10字；n34-tab-3≤10字；n34-tab-4≤9字；n34-status-1≤19字；n34-status-2≤23字；items-5.name≤4字；items-5.desc≤8字；items-5.kw≤4字；items-5.value≤8字；n34-desc-1≤4字；n34-desc-2≤20字；条数 6-10，短名对应 items[]；条数 6-10，短名对应 items-2[]；条数固定 3，短名对应 items-5[]
+     限制：n34-eyeno≤2字符；items.ln≤2字；items-2.code≤28字；n34-section≤22字；n34-title≤5字；n34-v≤4字；n34-sub≤26字；n34-tab-1≤3字；n34-tab-2≤10字；n34-tab-3≤10字；n34-tab-4≤9字；n34-status-1≤19字；n34-status-2≤23字；items-5.name≤4字；items-5.desc≤8字；items-5.kw≤4字；items-5.value≤8字；n34-desc-1≤4字；n34-desc-2≤20字；条数固定 6，短名对应 items[]；条数固定 6，短名对应 items-2[]；条数固定 3，短名对应 items-5[]
 
      hl：n34-v（高亮词槽）
      图槽：无
@@ -881,11 +881,11 @@ a{color:inherit;text-decoration:none;}
     </div>
     <div class="tbody">
       <div class="lines">
-<!-- repeat ×6-10: 单元 clone；条数动态 6-10（下限防守：少于 6 行撑不满终端窗），短名对应 items[] -->
+<!-- repeat ×6-6: 单元 clone；条数固定 6（原声明 6-10，实测几何容量即 6 行、7 行起页脚溢出，2026-12-07 L3 收窄定版），短名对应 items[] -->
 <span class="cc-txt" data-layer="n34-r-ln" data-label="行号" data-editable="text" data-repeat="items">{{ln}}</span>
 </div>
       <pre class="code">
-<!-- repeat ×6-10: 单元 clone；条数动态 6-10（下限防守：少于 6 行撑不满终端窗），短名对应 items-2[] -->
+<!-- repeat ×6-6: 单元 clone；条数固定 6（原声明 6-10，实测几何容量即 6 行，2026-12-07 L3 收窄定版），短名对应 items-2[] -->
 <span class="cl" data-layer="n34-r-code" data-label="代码行" data-editable="text" data-repeat="items-2">{{code}}</span>
 </pre>
     </div>
