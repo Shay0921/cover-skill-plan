@@ -1308,8 +1308,11 @@ function buildStaticReport() {
 
 function printStaticReport(rep, full) {
   const customCount = built.filter((b) => b.custom).length;
-  const issues = rep.formatBad.length + rep.ratioBad.length + rep.ratioSkipped.length + rep.unused.length + rep.rhythm.hard.length;
-  if (!full && !issues && !rep.rhythm.shareWarn.length) return;   // 正式出图只在有风险时提示，避免刷屏
+  // N-12 定级三分：blocking=阻断（❌、exit 2）；advisory=提示（⚠、exit 0）；skip=无法判定（不计入风险数）
+  const blockingCount = rep.formatBad.length + rep.rhythm.hard.length;
+  const advisoryCount = rep.ratioBad.length + rep.unused.length;
+  const skipCount = rep.ratioSkipped.length;
+  if (!full && !blockingCount && !advisoryCount && !rep.rhythm.shareWarn.length) return;   // 正式出图只在有风险时提示，避免刷屏
 
   console.log(full
     ? '🔍 预检 --preflight：只跑静态校验（不截图、不产出交付）'
@@ -1366,9 +1369,12 @@ function printStaticReport(rep, full) {
 
   console.log('');
   const advisories = rep.rhythm.shareWarn.length;
-  if (issues) console.log(full
-    ? `❌ 预检发现 ${issues} 处风险：修完素材 / plan 后重跑，再出图`
-    : `⚠ 共 ${issues} 处风险（本次已继续出图；建议修完后重跑）`);
+  if (blockingCount) console.log(full
+    ? `❌ 预检 ${blockingCount} 处阻断${advisoryCount ? `，另有 ${advisoryCount} 处提示` : ''}${skipCount ? `、${skipCount} 槽无法判定` : ''}：修完阻断项后重跑（exit 2）`
+    : `⚠ 共 ${blockingCount} 处阻断${advisoryCount ? `、${advisoryCount} 处提示` : ''}（本次已继续出图；建议修完后重跑）`);
+  else if (advisoryCount) console.log(full
+    ? `⚠ 预检 ${advisoryCount} 处提示（不阻断，exit 0）${skipCount ? `，另有 ${skipCount} 槽无法判定比例` : ''}；交人判断后可出图`
+    : `⚠ 共 ${advisoryCount} 处风险（本次已继续出图；建议修完后重跑）`);
   else if (full && advisories) console.log(`✅ 无阻断项；另有 ${advisories} 条节奏提示（单一版式占比），交人判断`);
   else if (full) console.log('✅ 预检通过：无格式 / 比例 / 覆盖 / 版式节奏风险');
 }
@@ -1377,7 +1383,8 @@ const staticReport = buildStaticReport();
 printStaticReport(staticReport, PREFLIGHT);
 if (PREFLIGHT) {
   console.log('ℹ 预检不产出交付；确认无误后去掉 --preflight 再跑完整出图。');
-  // 硬错：素材格式不符会让 render 直接拒绝；连续同版式 ≥3 是设计硬规则。其余只提示。
+  // N-12 定级三分（按失败类型，不按工作区）：blocking（❌、exit 2）= 素材格式不符 + 连续同版式 ≥3；
+  // advisory（⚠、exit 0）= 图槽比例偏差 / 未引用素材；skip = 无法判定比例（单独汇报，不计风险数）。
   const blocking = staticReport.formatBad.length + staticReport.rhythm.hard.length;
   process.exit(blocking ? 2 : 0);
 }
