@@ -39,14 +39,15 @@
 本机字体栈、零 CDN、零随包字体：serif 宋体 / SimSun；sans 苹方 / 微软雅黑；mono SF Mono / Consolas 排在 CJK 前。
 加粗一律 `700`，不写 600/900；`font-weight:400` 仅用于覆盖 `<b>` 等默认粗体。
 
-## 5 系统槽（每页三处，恰好各一次）
+## 5 系统槽（每页四处，恰好各一次）
 
-`brand-logo` → `sys-brand-logo`（✳ 方块）；`brand-name` → `sys-brand-name`（眼眉左）；
-`page-no` → `sys-page-no`（页脚末尾，render 机械生成，封面 nn=01 隐藏）。
+`brand-logo` → `sys-brand-logo`（眼眉左 logo 方块，L1-F 补齐，实测 58/58）；
+`brand-name` → `sys-brand-name`（眼眉右——tech-blue 的期号位在 clay 由品牌名替代，这是 clay 的眼眉布局差异）；
+`footer-id` → `sys-footer-id`（页脚左署名，render 注入）；
+`page-no` → `sys-page-no`（页脚右，render 机械生成，封面 nn=01 隐藏）。
 节点内只准纯文本，不嵌子元素。
 
-**已删（2026-12-02）**：`issue`（眼眉 `.t`）与 `footer-id`（页脚右下 `.site`）——
-72 页全量移除，plan 不再填 `issue`，`meta.brand.footer` 不再使用；眼眉只留品牌区 + rule + `.right` 文字槽，页脚只留 `.left` + `.page-no`。
+**已删（2026-12-02）**：只有 `issue`（tech-blue 眼眉右的期号系统槽）——拍板删除后未替代，白名单虽仍含 `issue` 但 clay 母版零使用、plan 不填、`meta.brand.footer` 不再使用。**`footer-id` 从未删除**（58/58 在位、render 注入链路完好，本文件旧稿"footer-id 已删"是笔误，2026-12-07 L2 更正）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是被删的 issue 槽——旧稿"眼眉只留品牌区 + rule + .right"同样失实，现眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
 
 ## 6 图槽与手机
 
