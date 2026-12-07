@@ -1264,7 +1264,7 @@ function buildStaticReport() {
   const usedBase = [...new Set(usedFiles.map((f) => path.basename(f)))];
   const rel = (f) => path.relative(taskDir, f).replace(/\\/g, '/');
 
-  // ⓪ 模板完整性（L4-④，2026-12-07）：配平 + catalog 对账，出图必经——判据走 shared 单源
+  // ⓪ 模板完整性：配平 + catalog 对账，出图必经——判据走 shared 单源
   // （与 docs-test 检查 1/6a 同源）。模板结构损坏会在页面构建时以难以定位的方式爆，
   // 在静态报告里前置给出可读结论，计入 blocking（exit 2）。
   const masterBad = [];
@@ -1288,8 +1288,7 @@ function buildStaticReport() {
   for (const s of slotReports) {
     const got = s.w / s.h;
     // 「没检查」不等于「检查通过」：声明比解析不出正比（如 0:1）或图尺寸头退化时，
-    // dev / got 会是 null 或 Infinity。旧写法把这类直接 ratioOk++，把洞报成绿——
-    // 同一个洞还有第二个入口，见 N-11。
+    // dev / got 会是 null 或 Infinity，这类槽必须落 skip——否则洞会被报成绿。
     if (!Number.isFinite(got) || (s.ratio && !Number.isFinite(s.dev))) { ratioSkipped.push(s); continue; }
     if (s.ratio) {
       if (s.dev >= SLOT_RATIO_WARN) {
@@ -1325,7 +1324,7 @@ function buildStaticReport() {
 
 function printStaticReport(rep, full) {
   const customCount = built.filter((b) => b.custom).length;
-  // N-12 定级三分：blocking=阻断（❌、exit 2）；advisory=提示（⚠、exit 0）；skip=无法判定（不计入风险数）
+  // 预检定级三分：blocking=阻断（❌、exit 2）；advisory=提示（⚠、exit 0）；skip=无法判定（不计入风险数）
   const blockingCount = rep.formatBad.length + rep.rhythm.hard.length + rep.masterBad.length;
   const advisoryCount = rep.ratioBad.length + rep.unused.length;
   const skipCount = rep.ratioSkipped.length;
@@ -1405,7 +1404,7 @@ const staticReport = buildStaticReport();
 printStaticReport(staticReport, PREFLIGHT);
 if (PREFLIGHT) {
   console.log('ℹ 预检不产出交付；确认无误后去掉 --preflight 再跑完整出图。');
-  // N-12 定级三分（按失败类型，不按工作区）：blocking（❌、exit 2）= 模板完整性 + 素材格式 + 节奏硬错；
+  // 预检定级三分（按失败类型，不按工作区）：blocking（❌、exit 2）= 模板完整性 + 素材格式 + 节奏硬错；
   // advisory（⚠、exit 0）= 图槽比例偏差 / 未引用素材；skip = 无法判定比例（单独汇报，不计风险数）。
   const blocking = staticReport.formatBad.length + staticReport.rhythm.hard.length + staticReport.masterBad.length;
   process.exit(blocking ? 2 : 0);
@@ -1743,7 +1742,7 @@ try {
           const ratio = img.getAttribute('data-ratio') || box.getAttribute('data-ratio');
           const ratioOk = !!ratio && /^[0-9]+:[0-9]+$/.test(ratio);
           // 塌陷单列一类，必须先于下面两道 return 判：0 高槽算出的比例是 Infinity，会被
-          // "w < 8 || h < 8" 静默跳过，于是 10 张母版的空框至今没有任何门禁看得见（N-11）。
+          // "w < 8 || h < 8" 静默跳过——塌陷必须先判，否则空框对任何门禁不可见。
           if (ratioOk && (box.offsetHeight < 1 || img.offsetHeight < 1)) {
             collapsed.push({ id: img.getAttribute('data-layer') || '?', ratio, w: box.offsetWidth,
                              h: box.offsetHeight, ih: img.offsetHeight,
@@ -1764,7 +1763,7 @@ try {
       const boxes = edge.collapsed ? edge.out : edge;   // 兼容旧返回形状，避免 evaluate 结构变动时静默丢结果
       if (edge.collapsed?.length) {
         for (const c of edge.collapsed) {
-          console.warn(`⚠ P${b.nn} · ${b.layout || b.name}: 图槽 ${c.id} 塌成 ${c.h}px 高（声明 ${c.ratio}，fit=${c.fit}）——框在、图不可见，容器承担比例而 .ph-img 被压成流内 0 高（N-11，L3-a 修）`);
+          console.warn(`⚠ P${b.nn} · ${b.layout || b.name}: 图槽 ${c.id} 塌成 ${c.h}px 高（声明 ${c.ratio}，fit=${c.fit}）——框在、图不可见，容器承担比例而 .ph-img 被压成流内 0 高`);
           slotCollapsed.push({ nn: b.nn, layout: b.layout || b.name, ...c });
         }
       }
@@ -2005,7 +2004,7 @@ try {
   }
 } finally { await closeBrowser(inst); }
 
-// 塌陷图槽汇总：单页 WARN 会散在几十行日志里，L3-a 修完要证的正是「从 N 降到 0」，
+// 塌陷图槽汇总：单页 WARN 会散在几十行日志里，全量出图后必须核对总数归零，
 // 所以这里给一条可被 grep 的总数。只在出图时能算（--preflight 无 DOM，量不到盒高）。
 if (slotCollapsed.length) {
   const byLayout = new Map();
@@ -2013,10 +2012,10 @@ if (slotCollapsed.length) {
     const e = byLayout.get(c.layout) || { n: 0, ratios: new Set() };
     e.n++; e.ratios.add(c.ratio); byLayout.set(c.layout, e);
   }
-  console.warn(`\n⚠ 图槽塌陷汇总：${slotCollapsed.length} 槽 / ${byLayout.size} 张母版 —— 框在、图不可见（N-11）`);
+  console.warn(`\n⚠ 图槽塌陷汇总：${slotCollapsed.length} 槽 / ${byLayout.size} 张母版 —— 框在、图不可见`);
   console.warn('   ' + [...byLayout.entries()]
     .map(([l, e]) => `${l}×${e.n}（${[...e.ratios].join('/')}）`).join(' · '));
-  console.warn('   归 L3-a：先在 N23 单页试修，再量其余 9 张是否联动；修完此数应为 0。');
+  console.warn('   修复后此数必须为 0。');
 }
 
 // ---------- 交付：校验 + 截图全部通过后，才按白名单从任务工作区拷贝到交付目录 ----------

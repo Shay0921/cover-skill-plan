@@ -221,7 +221,7 @@ export function resolveStyle({ styleArg, taskDir, warn = console.warn, fail = co
   exit(1);
 }
 
-// —— L4-③/④（2026-12-07）：模板完整性与 catalog 对账，docs-test 与 render --preflight 共用单源 ——
+// —— 模板完整性与 catalog 对账：docs-test 与 render --preflight 共用单源 ——
 
 const BALANCE_VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link']);
 

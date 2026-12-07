@@ -38,7 +38,7 @@
 }
 
 /* ===== 字号档（:root 第二块 · 值即名） ===== */
-/* 关闭集：17 档（L1-C 收敛，原 44 档）。命名「值即名」，小数点写 -，可无损反解。
+/* 关闭集：17 档。命名「值即名」，小数点写 -，可无损反解。
    收敛判据：相邻档差 ≥0.3cqw（tech-blue 同判据）；同语义角色合并为一档，
    代表档取该角色消费最多的原档，被并档的位移 ≤0.19cqw（≤2px）。
    每档后注「px @1080 · 归属」。新增母版一律复用本表，不写裸 cqw。 */
@@ -305,10 +305,10 @@ html, body{
   font-family:var(--mono);
   font-size:var(--fs-2-04);
   letter-spacing:var(--ls-2);
-  position:relative            /* logo 方块的包含块（L1-F） */
+  position:relative            /* logo 方块的包含块 */
 }
 
-/* 眼眉 logo 方块（L1-F / Q6，对齐 tech-blue）：正方形深底、grid 居中、mono 占位字、可被 img 覆盖。
+/* 眼眉 logo 方块（对齐 tech-blue）：正方形深底、grid 居中、mono 占位字、可被 img 覆盖。
    尺寸：规格 4.8cqw(51.84px) → 取本表最近档 --space-4-81(4.81cqw=51.9px)，差 0.11px；
    不新增 --space-4-8：与 4.63 / 4.81 相邻档差 <0.3cqw 的收敛判据相悖（见 :root 字号表头）。
    占位字 1–2 字符；letter-spacing 继承 .eye 的 --ls-2，不另写。
@@ -710,7 +710,7 @@ html, body{
    ① 槽带尺寸（.ph-img 自带 height / aspect-ratio）→ 槽自任几何容器：下方 :where 的 relative。**28 槽**，多数
    ② 框带尺寸（frame 有 aspect-ratio 或固定高）→ 槽铺满框：absolute + inset:0。**14 槽 / 10 张母版**
    ①的槽若被强制铺满，自带尺寸失效（实测 N05、N31 会各长 13.2px）；②的槽若按 ① 走，正文流里没有
-   高度来源，塌成 0 高、overflow:hidden 把 inset:0 的 img 整体裁没（N-11，L3-a）。
+   高度来源，塌成 0 高、overflow:hidden 把 inset:0 的 img 整体裁没。
    ① 的 0,2,0 由 ② 的 0,3,0 压住，不用 !important。
    按框类名（.shot / .qr / .av）批量给 ② 会误伤 N05、N31 这类「框里还有个自带尺寸的槽」的母版
    （实测各长 13.2px、整体上移 13.2px），故只能逐母版点名单——凡新增「框给比」的母版，
@@ -996,7 +996,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n01 .title{ font-size:var(--fs-10) }  /* n01-x10 */
 .n01 [data-layer="n01-shotcap-note2"]{ margin-left:auto }  /* n01-x25 */
 
@@ -1163,7 +1163,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n05 .title{ font-size:var(--fs-10) }  /* n05-x10 */
 
 /* ---------- N06 · 手机叠放封面 ---------- */
@@ -1269,7 +1269,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n06 .pphone.front .ph-img__label{ margin-top:var(--space-2-04) }  /* n06-x19 */
 .n06 .pphone.back .ph-img__label{ position:absolute; right:var(--space-1-11); top:50%; transform:translateY(-50%); white-space:nowrap }  /* n06-x22 */
 
@@ -1396,7 +1396,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n08 .title{ font-size:var(--fs-5-93) }  /* n08-x11 */
 
 /* ---------- N09 · 金句 ---------- */
@@ -1707,7 +1707,7 @@ html, body{
   gap:var(--space-2-04);
   margin-top:var(--space-2-22)
 }
-.n11 .note-block{ margin-top:var(--space-1-48) }  /* L3：基类 1-67 差 2px 致页脚溢出 1px，收 2px 回标准位 */
+.n11 .note-block{ margin-top:var(--space-1-48) }  /* 基类 1-67 差 2px 致页脚溢出 1px，收 2px 回标准位 */
 
 .n11 .stats .metric-card{
   padding:var(--space-2-22) var(--space-2-78) var(--space-2-41)
@@ -1718,7 +1718,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n11 [data-layer="n11-r-desc"]{ font-size:var(--fs-2-04) }  /* n11-x57 */
 
 /* ---------- N12 · 人群适配 ---------- */
@@ -1796,7 +1796,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n12 .note-block{ margin-top:var(--space-3-15) }  /* n12-x34 */
 
 /* ---------- N13 · 术语卡 ---------- */
@@ -1920,7 +1920,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n14 [data-layer="n14-r-desc-2"]{ display:block }  /* n14-x21 */
 
 /* ---------- N15 · 带图格 ---------- */
@@ -2001,7 +2001,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n15 .title{ font-size:var(--fs-5-93) }  /* n15-x10 */
 .n15 [data-layer="n15-r-title"]{ display:block }  /* n15-x19 */
 .n15 [data-layer="n15-r-desc"]{ display:block }  /* n15-x20 */
@@ -2089,7 +2089,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n16 [data-layer="n16-r-truth"]{ display:block }  /* n16-x19 */
 
 /* ---------- N17 · AI Chat ---------- */
@@ -2143,7 +2143,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n17 .title{ font-size:var(--fs-5-93) }  /* n17-x11 */
 .n17 .note-block{ margin-top:var(--space-2-41) }  /* n17-x32 */
 
@@ -2183,7 +2183,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n18 .title{ font-size:var(--fs-5-93) }  /* n18-x11 */
 .n18 .dots-list{ margin-top:var(--space-0-74) }  /* n18-x28 */
 .n18 .note-block{ margin-top:var(--space-2-22) }  /* n18-x32 */
@@ -2215,7 +2215,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n19 [data-layer="n19-title"]{ font-size:var(--fs-5-93) }  /* n19-x10 */
 .n19 .note-block{ margin-top:var(--space-1-11); padding:var(--space-1-85) var(--space-3-15) }  /* n19-x39 */
 
@@ -2273,7 +2273,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n22 .title{ font-size:var(--fs-5-93) }  /* n22-x10 */
 
 /* ---------- N23 · 标注截图 ---------- */
@@ -2351,7 +2351,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 
 /* 钉位：首选 plan 坐标槽 n23-pin-1-pos..n23-pin-4-pos（参照系 percent：{x,y} = 截图框内百分比，
    钉心落在给点，render 注入内联 left/top/transform 覆盖下面四条）——换任意截图都能钉准；
@@ -2400,7 +2400,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n24 .phone.front .ph-img__label{ margin-top:var(--space-2-41) }  /* n24-x16 */
 .n24 .phone.back .ph-img__label{ position:absolute; right:var(--space-1-48); top:50%; transform:translateY(-50%); white-space:nowrap }  /* n24-x19 */
 
@@ -2643,7 +2643,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n29 .title{ font-size:var(--fs-5-93) }  /* n29-x11 */
 .n29 .ph-img__label{ top:var(--space-1-11); bottom:auto }  /* n29-x21 / n29-x27 / n29-x37 / n29-x43 */
 .n29 .note-block{ margin-top:var(--space-2-41) }  /* n29-x46 */
@@ -2886,7 +2886,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n31 .title{ font-size:var(--fs-5-93) }  /* n31-x10 */
 .n31 [data-layer="n31-cat-1"]{ display:block }  /* n31-x15 */
 .n31 [data-layer="n31-title-2"]{ display:block }  /* n31-x16 */
@@ -3034,7 +3034,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n33 .title{ font-size:var(--fs-5-93) }  /* n33-x10 */
 
 /* ---------- N34 · 代码编辑器 ---------- */
@@ -3193,7 +3193,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n34 .title{ font-size:var(--fs-5-93) }  /* n34-x10 */
 .n34 .cap-row{ margin-top:var(--space-2-41) }  /* n34-x62 */
 
@@ -3265,7 +3265,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n35 .title{ font-size:var(--fs-5-93) }  /* n35-x11 */
 .n35 .dots-list{ margin-top:var(--space-0-56) }  /* n35-x23 */
 .n35 .term > .path-row{ padding-left:var(--space-4-07) }  /* n35-x43 */
@@ -3330,7 +3330,7 @@ html, body{
 .n36 .note-block{padding:var(--space-2-41) var(--space-3-15); margin-top:var(--space-1-3)}
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n36 .title{ font-size:var(--fs-5-93) }  /* n36-x11 */
 /* n36-x38 → 已并入 .n36 .note-block（原值 margin-top:var(--space-1-3)） */
 
@@ -3659,7 +3659,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n38 .title{ font-size:var(--fs-5-93) }  /* n38-x11 */
 .n38 .note-block{ margin-top:var(--space-2-22) }  /* n38-x96 */
 
@@ -3818,7 +3818,7 @@ html, body{
 }
 
 .n39 .figbar{
-  margin-top:var(--space-1-85);  /* L3：2-22→1-85，配合 note-block mb 归零共回收 34px，页脚回标准位 */
+  margin-top:var(--space-1-85);  /* 2-22→1-85，配合 note-block mb 归零共回收 34px，页脚回标准位 */
   padding-top:var(--space-1-85);
   border-top:var(--space-0-09) solid var(--card-line);
   display:flex;
@@ -3842,8 +3842,8 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
-.n39 .note-block{ margin-top:var(--space-2-41); margin-bottom:0 }  /* n39-x49；L3：基类 mb=2-78 与卡底 padding 叠加致页脚溢出 33px，归零 */
+/* helper 私有类 → 母版分区语义选择器 */
+.n39 .note-block{ margin-top:var(--space-2-41); margin-bottom:0 }  /* n39-x49；基类 mb=2-78 与卡底 padding 叠加致页脚溢出 33px，归零 */
 
 /* ---------- N40 · 竞品横评 ---------- */
 
@@ -3975,7 +3975,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n40 [data-layer="n40-desc-4"]{ width:32% }  /* n40-x24 */
 .n40 [data-layer="n40-hl-col"]{ width:24% }  /* n40-x25 */
 .n40 [data-layer="n40-desc-5"]{ width:22% }  /* n40-x26 */
@@ -4126,7 +4126,7 @@ html, body{
 
 .n43 .shot-zoom{
   aspect-ratio:21/9;
-  margin-top:var(--space-0-93)  /* L3：1-11→0-93 */
+  margin-top:var(--space-0-93)  /* 1-11→0-93 */
 }
 
 .n43 .shot-zoom .ph-img{
@@ -4138,9 +4138,9 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
-.n43 .cap-row{ margin-top:var(--space-0-93) }  /* L3：流级图注行 1-3→0-93（duo 内 1-67 不受影响） */
-.n43 .note-block{ margin-top:var(--space-0-93); margin-bottom:0; padding-bottom:var(--space-1-85) }  /* L3：x43 改——基类 mb 30px + 各段间距叠加致页脚溢出 56px，三级收敛后页脚回标准位 */
+/* helper 私有类 → 母版分区语义选择器 */
+.n43 .cap-row{ margin-top:var(--space-0-93) }  /* 流级图注行 1-3→0-93（duo 内 1-67 不受影响） */
+.n43 .note-block{ margin-top:var(--space-0-93); margin-bottom:0; padding-bottom:var(--space-1-85) }  /* x43 改——基类 mb 30px + 各段间距叠加致页脚溢出 56px，三级收敛后页脚回标准位 */
 
 /* ---------- N44 · 指标墙 ---------- */
 
@@ -4293,7 +4293,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n45 .br:not(.hot) .fill{ width:92% }  /* n45-x20 */
 /* n45-x25 → 已并入 .n45 .br.hot .fill（原值 width:78%） */
 
@@ -4540,7 +4540,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n48 .title{ margin-top:var(--space-4-07) }  /* n48-x11 */
 
 /* ---------- N49 · 社群招募 ---------- */
@@ -4683,7 +4683,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n49 [data-layer="n49-r-desc-2"]{ display:block }  /* n49-x21 */
 .n49 .ph-img{ position:absolute; inset:0 }  /* n49-x37 */
 .n49 .note-block{ margin-top:var(--space-2-78) }  /* n49-x41 */
@@ -4992,7 +4992,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n52 .title{ font-size:var(--fs-5-93) }  /* n52-x11 */
 .n52 .decide > .row:last-child{ border-bottom:none }  /* n52-x41 */
 
@@ -5196,7 +5196,7 @@ html, body{
 /* ---------- N55 · 下期预告 ---------- */
 
 .n55 .next{
-  margin-top:var(--space-2-41);  /* L3：2-59→2-41 */
+  margin-top:var(--space-2-41);  /* 2-59→2-41 */
   padding:var(--space-2-59) var(--space-3-7) var(--space-2-78)
 }
 
@@ -5274,14 +5274,14 @@ html, body{
 
 .n55 .shot-prev{
   aspect-ratio:2/1;
-  margin-top:var(--space-0-93)  /* L3：1-85→0-93 */
+  margin-top:var(--space-0-93)  /* 1-85→0-93 */
 }
 
 .n55 .shot-prev .ph-img{
   background:var(--shot-ph-bg)
 }
 
-.n55 .note-block{ margin-top:var(--space-0-93); padding-bottom:var(--space-1-85) }  /* L3：各段间距叠加致页脚溢出 25px，三处收敛后页脚回标准位 */
+.n55 .note-block{ margin-top:var(--space-0-93); padding-bottom:var(--space-1-85) }  /* 各段间距叠加致页脚溢出 25px，三处收敛后页脚回标准位 */
 
 
 /* ---------- N56 · 感谢尾页 ---------- */
@@ -5363,7 +5363,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n56 .ph-img{ position:absolute; inset:0 }  /* n56-x16 */
 
 /* ---------- N57 · 编辑部侧栏 ---------- */
@@ -5534,7 +5534,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n58 .title{ font-size:var(--fs-5-93) }  /* n58-x10 */
 
 /* ---------- N59 · 书脊对开 ---------- */
@@ -5671,7 +5671,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n59 .title{ font-size:var(--fs-5-93) }  /* n59-x10 */
 
 /* ---------- N61 · 账目行 ---------- */
@@ -5781,7 +5781,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n61 .title{ font-size:var(--fs-5-93) }  /* n61-x10 */
 .n61 [data-layer="n61-footnote-2"]{ margin-left:auto }  /* n61-x46 */
 
@@ -5879,7 +5879,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n62 .title{ font-size:var(--fs-5-93) }  /* n62-x10 */
 .n62 .stair > .scard:nth-child(1){ margin-bottom:var(--space-0-19) }  /* n62-x13 */
 .n62 .stair > .scard:nth-child(2){ margin-bottom:var(--space-11-11) }  /* n62-x17 */
@@ -5972,7 +5972,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n63 .title{ font-size:var(--fs-5-93) }  /* n63-x10 */
 
 /* ---------- N66 · 顶图带三柱 ---------- */
@@ -6045,7 +6045,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n66 .title{ font-size:var(--fs-5-93) }  /* n66-x10 */
 
 /* ---------- N67 · 边距编年 ---------- */
@@ -6116,7 +6116,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n67 .title{ font-size:var(--fs-5-93) }  /* n67-x10 */
 
 /* ---------- N68 · 四象限 ---------- */
@@ -6266,7 +6266,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n68 .title{ font-size:var(--fs-5-93) }  /* n68-x10 */
 
 /* ---------- N70 · 侧签页 ---------- */
@@ -6405,7 +6405,7 @@ html, body{
 }
 
 
-/* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
+/* helper 私有类 → 母版分区语义选择器 */
 .n70 .title{ font-size:var(--fs-5-93) }  /* n70-x10 */
 .n70 .note-block{ margin-top:var(--space-2-78) }  /* n70-x26 */
 

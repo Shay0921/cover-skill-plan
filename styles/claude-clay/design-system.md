@@ -19,7 +19,7 @@
 | 标签 / 小字 / 图注 | `--fs-1-67` / `--fs-1-3` | 18 / 14px，`.no` / `small` / `.ph-img__label` |
 | 角标 / 胶囊 | `--fs-0-93` | 10px，`.pill` / `.cnt` / `.s` |
 
-档位全集见 style.css `:root`（值即名，**关闭集 17 档**，逐档带 px 与归属注释）。**关闭判据：相邻档差 ≥0.3cqw**，同语义角色合并为一档，代表档取该角色消费最多的原档；改档只改 `:root` 一行，不在母版写裸 cqw。`--fs-6-3` 已随 N72 删除下线（2026-12-02，无使用方）。2026-12-04 L1-C：44 档收敛为 17 档，被并档位移 ≤0.19cqw（≤2px）。
+档位全集见 style.css `:root`（值即名，**关闭集 17 档**，逐档带 px 与归属注释）。**关闭判据：相邻档差 ≥0.3cqw**，同语义角色合并为一档，代表档取该角色消费最多的原档；改档只改 `:root` 一行，不在母版写裸 cqw。`--fs-6-3` 已下线（无使用方），不得复用该令牌名。
 
 ## 2 颜色
 
@@ -41,13 +41,13 @@
 
 ## 5 系统槽（每页四处，恰好各一次）
 
-`brand-logo` → `sys-brand-logo`（眼眉左 logo 方块，L1-F 补齐，实测 58/58）；
+`brand-logo` → `sys-brand-logo`（眼眉左 logo 方块，实测 58/58）；
 `brand-name` → `sys-brand-name`（眼眉右——tech-blue 的期号位在 clay 由品牌名替代，这是 clay 的眼眉布局差异）；
 `footer-id` → `sys-footer-id`（页脚左署名，render 注入）；
 `page-no` → `sys-page-no`（页脚右，render 机械生成，封面 nn=01 隐藏）。
 节点内只准纯文本，不嵌子元素。
 
-**已删（2026-12-02）**：只有 `issue`（tech-blue 眼眉右的期号系统槽）——拍板删除后未替代，白名单虽仍含 `issue` 但 clay 母版零使用、plan 不填、`meta.brand.footer` 不再使用。**`footer-id` 从未删除**（58/58 在位、render 注入链路完好，本文件旧稿"footer-id 已删"是笔误，2026-12-07 L2 更正）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是被删的 issue 槽——旧稿"眼眉只留品牌区 + rule + .right"同样失实，现眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
+**已删**：只有 `issue`（tech-blue 眼眉右的期号系统槽）——删除后未替代，白名单虽仍含 `issue` 但 clay 母版零使用、plan 不填、`meta.brand.footer` 不再使用。`footer-id` 在位（58/58、render 注入链路完好）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是 issue 槽——现眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
 
 **进度节奏条（progress）的 render 同步机制**：每页 `.progress i` 上的静态 `--p:NN%` 只是画廊期的演示占位；render 出图时由 `injectProgressBar` 按页序重算 `round(nn/total×100)`，与页码同口径、单一真源（母版无 `.progress` 时自然 no-op）。模板内不写 render 能算的机械量，此段登记机制防止后人再误判为"假进度线"——改版方案 §2 已撤回该 v1 判断。注意区分：`data-sys="progress"` 是另一机制（清单勾选进度 `done/total`，clay 母版不使用）。
 
@@ -83,7 +83,7 @@ SVG `<text>` 用 px 档（图形画布无 container，cqw 不可用），改字�
   - **标题空隙修复（风格级）**：title/sub 块内 `</span>` 与 `<span>` 之间的换行会被 HTML 塌缩成可见空格（高亮词前空格的根因），58 处边界已并接，脚本沉淀 `script/join-title-spans.mjs`。
 - **第三轮目检修改（2026-12-02 深夜，v3 交付）**：
   - N08：箭头复原（sunit 包裹 repeat 单元，display:contents + 末单元箭头隐藏，卡间陶土箭头自动跟随 2-4 卡）。
-  - N09：副题 26→30px（fs-2-78）、出处行 19→22px（fs-2-04）；主标题**当时** 84px 为 `--fs-7-78`（金句档）不动——7.78cqw 即 84px house 档，非独立新档（1cqw=10.8px，令牌名即值）。**⚠️ 2026-12-04 L1-C 已按 Q3 将该句统一为 `--fs-9-3`（100.4px）**，`--fs-7-78` 与金句解绑，现仅 N44 数据大数字 `.big` 使用；此处保留 v3 原始记录，勿据其判断现状。
+  - N09：副题 30px（fs-2-78）、出处行 22px（fs-2-04）；主标题金句档 `--fs-9-3`（100.4px）——1cqw=10.8px，令牌名即值；`--fs-7-78` 与金句解绑，现仅 N44 数据大数字 `.big` 使用。
   - N11：重构为参考 A11 的三行同列交错网格——mrow/maxis 改 flex 定宽格（184px），mpair display:contents 包裹（上排 pair=[卡,空位]×3 隐末空位，下排 pair=[空位,卡]×2 + 静态第 5 格）；轴 5 节点（items×4 + 写死空心 next）；上排末卡文字自动转灰（=未到）。曾因替换多带一个 </div> 导致 cc-inner 提前闭合、页脚落错容器——区块级模板替换后必须核对 div 配平。
   - N14：清单 3-8 行 → 4-5 行，list-card flex:1 + trow flex:1 弹性均分，align 由 baseline 改 center。
   - N15：items 固定 3 条、shots 固定 6 格（2 列×3 行），左右各 3 行一一对位；cap-row 整块删除（n15-txt-c/d 槽位同步移除）。

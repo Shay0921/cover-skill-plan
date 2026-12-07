@@ -82,7 +82,7 @@ const PROBE = `(() => {
   if (master === 'n14') out.trows = M('.trow');
   if (master === 'n15') { out.tgrows = M('.tg-row'); out.shots = M('.tg-grid .shot'); out.cap = !!page.querySelector('.cap-row'); }
   if (master === 'n29') { out.duoShots = M('.duo .shot'); out.segs = M('.seg-head'); grab('.note-block', 'note'); }
-  // 5) 图槽层（L4-②，2026-12-07）：此前 measure 对图槽全盲（N-11 复核结论「不是跳过而是没有这一层」）。
+  // 5) 图槽层：塌陷 / 加载失败在此计入 issue；渲染后比偏只提示（声明头比归 render 静态口径，两口径互补）。
   //    判据与 render 盒形诊断 slotCollapsed 同源：data-ratio 存在且盒高 <1 = 塌陷；
   //    另查加载失败（naturalWidth=0）与渲染后盒比偏差 ≥15%（对齐 SLOT_RATIO_WARN，只提示不计 issue——
   //    静态头比已由 render 预检 ② 管，此处管渲染实况）。

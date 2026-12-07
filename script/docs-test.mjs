@@ -19,7 +19,7 @@ const styleDirs = fs.readdirSync(STYLES_DIR, { withFileTypes: true })
   .filter((d) => d.isDirectory() && fs.existsSync(styleTemplateFile(d.name)))
   .map((d) => d.name);
 
-// —— 1. 选型入口与母版库的 slug 集合对得上（L4-③ 起判据走 shared/catalogMismatch 单源）——
+// —— 1. 选型入口与母版库的 slug 集合对得上（判据走 shared/catalogMismatch 单源）——
 for (const style of styleDirs) {
   const catalog = read(path.join(STYLES_DIR, style, 'catalog.md'));
   const { missing, ghost } = catalogMismatch(read(styleTemplateFile(style)), catalog);
@@ -70,7 +70,7 @@ for (const style of styleDirs) {
 }
 
 // —— 4. claude-clay：档位令牌的注释 px 必须与 cqw 定义自洽 ——
-// 只作用于 claude-clay（D2 裁决 2026-12-04：该风格 --space-* 是「px 设计值 ÷10.8 的 cqw 表达」，
+// 只作用于 claude-clay（该风格 --space-* 是「px 设计值 ÷10.8 的 cqw 表达」，
 // 不做网格化，改为逐档登记 + 冻结新增）。
 // 注释只写 px：静态量，可由 cqw×10.8 唯一复现。不写处数（随任何改动腐烂）与语义类
 // （判定口径不唯一——混合档占 1/3，多数票/首个声明/优先级三种口径三种结果，违背单一真源；
@@ -95,9 +95,9 @@ for (const style of styleDirs) {
   }
 }
 
-// —— 5. claude-clay：四联动契约校验（N-6 前置项，2026-12-07 落地）——
-// ① data-label 命中登记词表（components.md §5 封闭集，L1-A：先登记再使用）
-// ② data-label="内容" 兜底清零（L1-A 验收项）
+// —— 5. claude-clay：四联动契约校验 ——
+// ① data-label 命中登记词表（components.md §5 封闭集：先登记再使用）
+// ② data-label="内容" 兜底清零
 // ③ 占位符均有 data-layer 属主、键名按契约配对（固定槽同名 / repeat 槽 r- 前缀裸键）
 // ④ 可填槽占位符覆盖率 100%（豁免三类，各有据：sys-* render 注入 / nNN-img* 图槽无占位符 /
 //    说明头槽位行标注「写死」的静态槽，如 n31-no（固定 1，span 写死，plan 无此字段））
@@ -124,11 +124,11 @@ for (const style of styleDirs) {
       [...html.matchAll(/data-label="([^"]+)"/g)].map((m) => m[1]).filter((l) => !vocab.has(l))
     )];
     check('claude-clay：data-label 全部命中登记词表（components.md §5）', badLabels.length === 0,
-      '未登记 ' + badLabels.join(', ') + '（L1-A：先登记 §5 词表再使用）');
+      '未登记 ' + badLabels.join(', ') + '（先登记 §5 词表再使用）');
 
     // ② 「内容」兜底清零
     check('claude-clay：data-label="内容" 兜底清零', !html.includes('data-label="内容"'),
-      '仍存在「内容」兜底标签，违反 L1-A');
+      '仍存在「内容」兜底标签，违反「先登记再使用」约定');
 
     // ③④ 配对：逐 section 栈式解析；占位符归最近的 data-layer 祖先
     const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link']);
@@ -200,7 +200,7 @@ for (const style of styleDirs) {
   }
 }
 
-// —— 6. claude-clay：模板配平 + 系统槽登记一致 + 三文件母版残留（L4-③，2026-12-07）——
+// —— 6. claude-clay：模板配平 + 系统槽登记一致 + 三文件母版残留 ——
 // §0 纪律实化：「母版增删改必须过 HTML 解析器配平检查 + 三文件残留 grep」。
 // 配平判据走 shared/balanceCheck 单源（render --preflight 同源接入）；catalog slug 对账已由检查 1 覆盖。
 {
