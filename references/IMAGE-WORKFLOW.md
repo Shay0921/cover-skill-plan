@@ -75,7 +75,7 @@
 - **反向判据**：把这张图换成纯文字表格，信息会不会丢？会丢 → 画图；不会丢 → 别画。
 - **红线**：图形不得伪造界面——禁止用 SVG/CSS 画假窗口、假对话框、假数据面板冒充截图。
 - **两种画法**：固定 3/4/5 步的整齐结构 → 图形母版（SVG 在母版里、节点字是文字槽，可改）；形状写不死（多轨/分支汇合/矩阵）→ 图槽母版 + `figure.mjs` 写 HTML 出 PNG 当图片填槽（文字变像素、交付后不能改字）。
-- **图形必须先于 plan 出发**，且先定风格。通用机制见 `FIGURE-GUIDE.md`；风格专属的 px 档标定写在各风格里，**位置不统一，别照「自绘图形」这个节名硬搜**——tech-blue 在 `design-system.md` §3、paper-journal 在 `design-system.md` §6（这两套确有同名专节）；**claude-clay 的 `design-system.md` 没有这一节**，它的标定分两处：`figure.mjs` 出图的 px 档表在 `components.md` §4「自绘图形（figure.mjs）」（按 1600 宽标定），母版内嵌 SVG 的 px 档原则在 `design-system.md` §7。clay 无图形母版（catalog 零「图形：」条目），故没有母版侧的图形尺寸要标定。
+- **图形必须先于 plan 出发**，且先定风格。通用机制见 `FIGURE-GUIDE.md`；风格专属的 px 档标定写在各风格里，**位置不统一，别照「自绘图形」这个节名硬搜**——tech-blue 在 `design-system.md` §3、paper-journal 在 `design-system.md` §6（这两套确有同名专节）；**claude-clay 的 `design-system.md` 没有这一节**，它的标定分两处：`figure.mjs` 出图的 px 档表在 `components.md`「自绘图形（figure.mjs）」节（按 1600 宽标定），母版内嵌 SVG 的 px 档原则在 `design-system.md` §7。clay 无图形母版（catalog 零「图形：」条目），故没有母版侧的图形尺寸要标定。
 - **即兴页（custom）不手绘 SVG**：机器不拦，但即兴纪律「禁内联样式、禁新类名」让手绘 SVG 没有合法的样式通道——即兴页要图就走 `figure.mjs` 出 PNG 填图槽；母版内嵌 SVG 仅属于图形母版（catalog 里标「图形：」的条目）。
 
 ## 路径③ AI 生图
