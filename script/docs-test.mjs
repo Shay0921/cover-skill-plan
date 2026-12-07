@@ -98,6 +98,111 @@ for (const style of styleDirs) {
   }
 }
 
+// —— 5. claude-clay：四联动契约校验（N-6 前置项，2026-12-07 落地）——
+// ① data-label 命中登记词表（components.md §5 封闭集，L1-A：先登记再使用）
+// ② data-label="内容" 兜底清零（L1-A 验收项）
+// ③ 占位符均有 data-layer 属主、键名按契约配对（固定槽同名 / repeat 槽 r- 前缀裸键）
+// ④ 可填槽占位符覆盖率 100%（豁免三类，各有据：sys-* render 注入 / nNN-img* 图槽无占位符 /
+//    说明头槽位行标注「写死」的静态槽，如 n31-no（固定 1，span 写死，plan 无此字段））
+// 作用域只取 <section data-layout> 母版块——画廊 chrome、script、style 不参与契约。
+{
+  const dir = path.join(STYLES_DIR, 'claude-clay');
+  const tplPath = path.join(dir, 'templates.html');
+  if (fs.existsSync(tplPath) && fs.existsSync(path.join(dir, 'components.md'))) {
+    const html = read(tplPath);
+
+    // ① 词表封闭：真源 = components.md §5（到 §6 为止），反引号段按 / 拆词；
+    //    纯 ASCII 段（`data-label` 这类术语引用）不是词表条目，过滤。
+    const md = read(path.join(dir, 'components.md'));
+    const s5 = md.indexOf('## 5 ');
+    const s6 = md.indexOf('## 6 ', s5);
+    const vocab = new Set();
+    for (const span of md.slice(s5, s6 > 0 ? s6 : undefined).matchAll(/`([^`]*)`/g)) {
+      for (const part of span[1].split('/')) {
+        const w = part.trim();
+        if (w && !/^[\x20-\x7e]+$/.test(w)) vocab.add(w);
+      }
+    }
+    const badLabels = [...new Set(
+      [...html.matchAll(/data-label="([^"]+)"/g)].map((m) => m[1]).filter((l) => !vocab.has(l))
+    )];
+    check('claude-clay：data-label 全部命中登记词表（components.md §5）', badLabels.length === 0,
+      '未登记 ' + badLabels.join(', ') + '（L1-A：先登记 §5 词表再使用）');
+
+    // ② 「内容」兜底清零
+    check('claude-clay：data-label="内容" 兜底清零', !html.includes('data-label="内容"'),
+      '仍存在「内容」兜底标签，违反 L1-A');
+
+    // ③④ 配对：逐 section 栈式解析；占位符归最近的 data-layer 祖先
+    const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link']);
+    const secRe = /<section[^>]*data-layout="([^"]+)"[^>]*>/g;
+    const unowned = [];     // 占位符无属主
+    const mismatched = [];  // 键名与契约不符（含图槽带占位符）
+    const unfilled = [];    // 可填槽无占位符
+    const staticSlots = new Set();
+    const sectionLayers = new Set();
+    const consumed = new Map();
+    let totalPh = 0;
+    let sec;
+    while ((sec = secRe.exec(html))) {
+      const secStart = sec.index;
+      const secEnd = html.indexOf('</section>', secStart);
+      if (secEnd < 0) continue;
+      const block = html.slice(secStart, secEnd);
+      // 说明头（紧邻 section 前的注释）——「写死」豁免的判定来源
+      const headStart = html.lastIndexOf('<!--', secStart);
+      const head = headStart >= 0 && html.indexOf('-->', headStart) < secStart
+        ? html.slice(headStart, secStart) : '';
+      for (const s of head.matchAll(/(n\d{1,2}[a-z]?-[a-z0-9-]+)\s*（[^）]*写死[^）]*）/g)) {
+        staticSlots.add(s[1]);
+      }
+      for (const lm of block.matchAll(/data-layer="([^"]+)"/g)) sectionLayers.add(lm[1]);
+
+      const stack = [];
+      const tokRe = /<[^>]+>|\{\{[^}]+\}\}/g;
+      let tok;
+      while ((tok = tokRe.exec(block))) {
+        const t = tok[0];
+        if (t.startsWith('{{')) {
+          totalPh++;
+          let i = stack.length - 1;
+          while (i >= 0 && !stack[i]) i--;
+          const L = stack[i];
+          const key = t.slice(2, -2);
+          if (!L) { unowned.push(`${sec[1]}: {{${key}}} 无 data-layer 属主`); continue; }
+          consumed.set(L, (consumed.get(L) || 0) + 1);
+          if (L.startsWith('sys-')) continue;                    // 系统槽：键名由 render 契约管
+          if (/^n\d{1,2}-img(-[a-z0-9]+)?$/.test(L)) { mismatched.push(`${sec[1]}: 图槽 ${L} 不应带占位符 {{${key}}}`); continue; }
+          const rm = L.match(/^n\d{1,2}-r\d*-(.+)$/);
+          const expect = rm ? rm[1] : L;                          // repeat 槽裸键；固定槽同名
+          if (key !== expect) mismatched.push(`${sec[1]}: {{${key}}} 在 ${L}（期望 {{${expect}}}）`);
+          continue;
+        }
+        if (t.startsWith('</')) { stack.pop(); continue; }
+        const name = t.match(/^<([a-zA-Z][a-zA-Z0-9]*)/);
+        if (!name) continue;
+        if (t.endsWith('/>') || VOID.has(name[1].toLowerCase())) continue;
+        const lm = t.match(/data-layer="([^"]+)"/);
+        stack.push(lm ? lm[1] : null);
+      }
+    }
+    for (const L of sectionLayers) {
+      if (consumed.get(L)) continue;
+      if (L.startsWith('sys-')) continue;
+      if (/^n\d{1,2}-img(-[a-z0-9]+)?$/.test(L)) continue;
+      if (staticSlots.has(L)) continue;
+      unfilled.push(L);
+    }
+    const cap = (arr, n = 10) => arr.slice(0, n).join('; ') + (arr.length > n ? ` …（共 ${arr.length}）` : '');
+    check('claude-clay：占位符均有属主且键名按契约配对', unowned.length === 0 && mismatched.length === 0,
+      cap([...unowned, ...mismatched]));
+    check('claude-clay：可填槽占位符覆盖率 100%（豁免 sys/图槽/写死）',
+      unfilled.length === 0, '可填槽无占位符：' + cap(unfilled));
+    console.log(`INFO claude-clay 契约：词表 ${vocab.size} 种全命中；占位符 ${totalPh} 处配对 0 错位；` +
+      `layer ${sectionLayers.size} 种（写死豁免 ${staticSlots.size ? [...staticSlots].join('/') : '无'}）`);
+  }
+}
+
 console.log(`${pass}/${pass + failures.length} 通过`);
 for (const f of failures) console.log('FAIL ' + f);
 if (failures.length) process.exit(1);
