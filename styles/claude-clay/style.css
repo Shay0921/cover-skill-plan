@@ -45,7 +45,7 @@
 :root{
   --fs-18-52: 18.52cqw;   /* 200.0px · 引号巨字 .qmark / .qmark2 */
   --fs-10:    10.00cqw;   /* 108.0px · 封面主标 N01 / N04 / N05 的 .title（母版分区覆盖） */
-  --fs-9-3:    9.30cqw;   /* 100.4px · 共享 .title 默认；金句三处 N09 .quote / N54 .endquote / N56 .thanks（Q3 定版） */
+  --fs-9-3:    9.30cqw;   /* 100.4px · 共享 .title 默认；金句三处 N09 .quote / N54 .endquote / N56 .thanks */
   --fs-7-78:   7.78cqw;   /*  84.0px · N44 数据大数字 .big（与金句解绑后仅此一处） */
   --fs-6-67:   6.67cqw;   /*  72.0px · 数据大字 .bignum */
   --fs-5-93:   5.93cqw;   /*  64.0px · 密集页标题，22 张母版 + N19（原 5-74 并入） */

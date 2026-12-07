@@ -5,9 +5,9 @@
 | 角色 | 令牌 | 说明 |
 |---|---|---|
 | 引号巨字 | `--fs-18-52` | 200px，N09 引号 `.qmark` / `.qmark2` |
-| 封面主标 | `--fs-10` | 108px，N01/N04/N05 的 `.title`（母版分区覆盖共享默认）；N06 手机叠放走 `--fs-9-3`（竖向预算受限，2026-12-02 拍板） |
+| 封面主标 | `--fs-10` | 108px，N01/N04/N05 的 `.title`（母版分区覆盖共享默认）；N06 手机叠放走 `--fs-9-3`（竖向预算受限） |
 | 内页标题 | `--fs-9-3` | 100.4px，共享 `.title` 的默认档 |
-| 金句 | `--fs-9-3` | N09 `.quote` / N54 `.endquote` / N56 `.thanks` 三处统一到此档（Q3 定版，2026-12-04） |
+| 金句 | `--fs-9-3` | N09 `.quote` / N54 `.endquote` / N56 `.thanks` 三处统一到此档 |
 | 数据巨号 | `--fs-7-78` / `--fs-6-67` | 84 / 72px，N44 数据大数字 `.big`、`.bignum` |
 | 密集内容页标题 | `--fs-5-93` | 64px，22 张密集页的 `.title`（原 `nNN-x10/x11` helper 已收编为母版分区规则） |
 | 中号数据 | `--fs-5-19` / `--fs-4-81` | 56.1 / 51.9px，`.total` / `.pp` / `.rrange` / 卡片 `.big` |
@@ -47,9 +47,9 @@
 `page-no` → `sys-page-no`（页脚右，render 机械生成，封面 nn=01 隐藏）。
 节点内只准纯文本，不嵌子元素。
 
-**已删**：只有 `issue`（tech-blue 眼眉右的期号系统槽）——删除后未替代，白名单虽仍含 `issue` 但 clay 母版零使用、plan 不填、`meta.brand.footer` 不再使用。`footer-id` 在位（58/58、render 注入链路完好）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是 issue 槽——现眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
+**`issue` 槽本风格未启用**：白名单含 `issue` 仅为共享契约兼容——clay 母版零使用、plan 不填。`footer-id` 在位（58/58、render 注入链路完好）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是 issue 槽——眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
 
-**进度节奏条（progress）的 render 同步机制**：每页 `.progress i` 上的静态 `--p:NN%` 只是画廊期的演示占位；render 出图时由 `injectProgressBar` 按页序重算 `round(nn/total×100)`，与页码同口径、单一真源（母版无 `.progress` 时自然 no-op）。模板内不写 render 能算的机械量，此段登记机制防止后人再误判为"假进度线"——改版方案 §2 已撤回该 v1 判断。注意区分：`data-sys="progress"` 是另一机制（清单勾选进度 `done/total`，clay 母版不使用）。
+**进度节奏条（progress）的 render 同步机制**：每页 `.progress i` 上的静态 `--p:NN%` 只是画廊期的演示占位；render 出图时由 `injectProgressBar` 按页序重算 `round(nn/total×100)`，与页码同口径、单一真源（母版无 `.progress` 时自然 no-op）。模板内不写 render 能算的机械量，此段登记机制防止再误判为"假进度线"。注意区分：`data-sys="progress"` 是另一机制（清单勾选进度 `done/total`，clay 母版不使用）。
 
 ## 6 图槽与手机
 
@@ -72,24 +72,8 @@ SVG `<text>` 用 px 档（图形画布无 container，cqw 不可用），改字�
 ## 9 本风格与源库的差异（诚实登记）
 
 - 保留陶土色板、构图、图槽比例与手机壳尺寸；去掉 Google Fonts，改本机字体栈。
-- 标题档已对齐 house 档：封面 10cqw（`--fs-10`）、内页共享 `.title` 9.3cqw（`--fs-9-3`）、金句三处统一 9.3cqw（`--fs-9-3`，Q3 定版）、密集内容页 64px（`--fs-5-93`，母版分区规则覆盖）。
+- 标题档已对齐 house 档：封面 10cqw（`--fs-10`）、内页共享 `.title` 9.3cqw（`--fs-9-3`）、金句三处统一 9.3cqw（`--fs-9-3`）、密集内容页 64px（`--fs-5-93`，母版分区规则覆盖）。
 - 源库未定义令牌已全部归一：`--shot-radius`(20px)→`--radius-1-85`、`--radius-sm`(8px)→`--radius-0-74`、`--radius-lg`(18px)→`--radius-1-67`、`--blue`→`--gold`（陶土库的留意蓝别名）、`.note-block` 的 `--violet-soft`→`--clay-soft`。
-- **第二轮目检修改（2026-12-02，全母版交付返工）**：
-  - N03 对话气泡封面整卡删除（母版总数 70 → 69，封面组 5 → 4 张）。
-  - N04 通知卡 3 张写死 → `notifs[]` repeat ×3-4（条目 a/n/t/h/b/d，b 可省）；末条自动为钩子卡（陶土描边，CSS nth-child 分层）。
-  - N05 对话窗 chrome 改 mac 红绿灯（红/黄/绿三圆点），删除假地址栏文字 `avaraui.com / chat`（N34 install 同步删）。
-  - N07 目录重构：删 toc-note 收尾注；删两条写死 hot 行；行改 `items[]` repeat ×6-9（条目 t/d/n/v + hot 标记，`" hot"` 即高亮）；行高弹性均分（flex:1），末行无下划线。
-  - N08 定义页：删两枚陶土箭头槽（n08-txt-e/f）；图槽 2:1 → 3:2（限宽 76% 居中）；导语/步骤/图/指标的上下间距整体放宽。
-  - **标题空隙修复（风格级）**：title/sub 块内 `</span>` 与 `<span>` 之间的换行会被 HTML 塌缩成可见空格（高亮词前空格的根因），58 处边界已并接，脚本沉淀 `script/join-title-spans.mjs`。
-- **第三轮目检修改（2026-12-02 深夜，v3 交付）**：
-  - N08：箭头复原（sunit 包裹 repeat 单元，display:contents + 末单元箭头隐藏，卡间陶土箭头自动跟随 2-4 卡）。
-  - N09：副题 30px（fs-2-78）、出处行 22px（fs-2-04）；主标题金句档 `--fs-9-3`（100.4px）——1cqw=10.8px，令牌名即值；`--fs-7-78` 与金句解绑，现仅 N44 数据大数字 `.big` 使用。
-  - N11：重构为参考 A11 的三行同列交错网格——mrow/maxis 改 flex 定宽格（184px），mpair display:contents 包裹（上排 pair=[卡,空位]×3 隐末空位，下排 pair=[空位,卡]×2 + 静态第 5 格）；轴 5 节点（items×4 + 写死空心 next）；上排末卡文字自动转灰（=未到）。曾因替换多带一个 </div> 导致 cc-inner 提前闭合、页脚落错容器——区块级模板替换后必须核对 div 配平。
-  - N14：清单 3-8 行 → 4-5 行，list-card flex:1 + trow flex:1 弹性均分，align 由 baseline 改 center。
-  - N15：items 固定 3 条、shots 固定 6 格（2 列×3 行），左右各 3 行一一对位；cap-row 整块删除（n15-txt-c/d 槽位同步移除）。
-  - N29：图槽 2:1 → 3:2（data-ratio + CSS + 预裁件三处同步），seg-head 间距收紧（3-15→2-59）；说明头图槽行去歧义（4 图各一键，非 ×4 每键）。
-  - 新工具：`script/measure.mjs`（headless 几何体检：画布溢出/页脚重叠/横向滚动/行数间距，零图片配额，可全量回归）。
-  - **遗留（既有缺陷，v1/v2 已存在）**：9 页内容超高把页脚顶出画布——N34（-266px 最重）、N28（-150px）、N32（-91px）、N43（-56px）、N39（-33px）、N55（-20px）、N38（-19px）、N17（-12px）、N50（-10px），待单独返工。（N21 -1px 已随 2026-12-03 母版删减一并移除）
 
 ## 10 跨文档（不在本文件复述）
 
