@@ -4125,7 +4125,7 @@ html, body{
 
 .n43 .shot-zoom{
   aspect-ratio:21/9;
-  margin-top:var(--space-1-11)
+  margin-top:var(--space-0-93)  /* L3：1-11→0-93 */
 }
 
 .n43 .shot-zoom .ph-img{
@@ -4138,7 +4138,8 @@ html, body{
 
 
 /* 原页 inline style 提升类已清退（L1-C）：helper 私有类 → 母版分区语义选择器 */
-.n43 .note-block{ margin-top:var(--space-2-22) }  /* n43-x43 */
+.n43 .cap-row{ margin-top:var(--space-0-93) }  /* L3：流级图注行 1-3→0-93（duo 内 1-67 不受影响） */
+.n43 .note-block{ margin-top:var(--space-0-93); margin-bottom:0; padding-bottom:var(--space-1-85) }  /* L3：x43 改——基类 mb 30px + 各段间距叠加致页脚溢出 56px，三级收敛后页脚回标准位 */
 
 /* ---------- N44 · 指标墙 ---------- */
 
