@@ -410,7 +410,7 @@ html,body{margin:0;padding:0;background:var(--ink);}
 .n46 .n46-row:last-child{padding-bottom:0;border-bottom:none;}
 .n46 .n46-row>div{flex:1;min-width:0;}
 .n46 .n46-row .k{font-family:var(--serif);font-size:var(--fs-2-8);color:var(--accent);flex:none;width:8cqw;line-height:var(--lh-1-3);}
-.n46 .n46-row .t{font-weight:700;font-size:var(--fs-2-6);line-height:var(--lh-1-5);}
+.n46 .n46-row .t{font-weight:700;font-size:var(--fs-2-6);line-height:var(--lh-1-48);}
 .n46 .n46-row .d{font-size:var(--fs-2-05);color:var(--muted);line-height:var(--lh-1-7);margin-top:var(--space-1);}
 /* N47 · 资源入口（内容页）：2×2 资源卡 + 使用边界卡。档位同 N46 内容页——标题 7 / 卡题 2.6 / 正文 2.05 / 备注 1.9。 */
 .n47 .h1{font-size:var(--fs-7);}
