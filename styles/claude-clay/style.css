@@ -373,7 +373,8 @@ html, body{
   margin-top:var(--space-3-7)
 }
 
-.title .v{
+.title .v,
+.title .hl-line{
   color:var(--clay)
 }
 
@@ -1187,7 +1188,7 @@ html, body{
   margin-top:var(--space-3-7)
 }
 
-.n06 .pc-title .v{
+.n06 .pc-title .hl-line{
   color:var(--clay)
 }
 
