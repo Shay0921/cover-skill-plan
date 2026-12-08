@@ -153,7 +153,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n04">
 <!-- ============ N04 · 通知堆叠封面 ============
-     用途：通知开场主视觉：64px 混排标题 / 3-4 张系统通知卡自下而上
+     用途：通知开场主视觉：108px 混排标题 / 3-4 张系统通知卡自下而上
      适合：更新 / 提醒 / 新功能语境的开场；不适合：需要大图主视觉；通知卡少于 3 张；纯知识型内容
      可以变：通知卡 3-4 条（notifs[]，末条为钩子卡陶土描边）；n-app 只填数字或字母序号（1 字符）；标题重点词 b 可省
      槽位：n04-eyeno / n04-section / n04-title / n04-v / n04-title-b / n04-sub / notifs[]（seq,app,time,title,hook,body）/ n04-note-text / n04-note-kw / page-no
@@ -225,7 +225,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n05">
 <!-- ============ N05 · 对话窗截图封面 ============
-     用途：教程/Prompt 类开篇：eyebrow / 56px 混排标题 / 副题 / 9:8 对话窗截图卡（红绿灯窗饰），卡下说明行 + 双按钮
+     用途：教程/Prompt 类开篇：eyebrow / 108px 混排标题 / 副题 / 9:8 对话窗截图卡（红绿灯窗饰），卡下说明行 + 双按钮
      适合：教程 / Prompt 类开篇，有一张横版界面截图；不适合：无界面截图；截图非横版 9:8；需要多图串联
      可以变：按钮文案两枚；小注可省；地址栏文字随内容换
      槽位：n05-eyeno / n05-section / n05-title / n05-v / n05-sub / n05-desc / n05-cta-1 / n05-cta-2 / page-no
@@ -675,11 +675,11 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n32">
 <!-- ============ N32 · 提示词教程 ============
-     用途：提示词 / 步骤模板教程页：黑终端承载编号步骤（3-5 行），下接全宽 3:2 实拍
+     用途：提示词 / 步骤模板教程页：黑终端承载编号步骤（3-6 行），下接全宽 3:2 实拍
      适合：可照抄即用的冲煮步骤模板 + 全程时长要点；不适合：步骤少于 3 行；无时长 / 参数要点；模板需长段落
-     可以变：模板 3-5 行；效果图可省
+     可以变：模板 3-6 行；效果图可省
      槽位：n32-eyeno / n32-section / n32-title / n32-title-b / n32-v / n32-amount / n32-cmd-1 / items[]（step-no,step） / n32-point-1 / n32-point-2 / n32-cmd-2 / n32-desc-1 / n32-desc-2 / page-no
-     限制：n32-eyeno≤2字符；items.step-no≤2字；items.step≤24字；n32-section≤15字；n32-title≤6字；n32-title-b≤8字；n32-v≤3字；n32-amount≤2字；n32-cmd-1≤22字；n32-point-1≤8字；n32-point-2≤8字；n32-cmd-2≤12字；n32-desc-1≤9字；n32-desc-2≤27字；条数 3-5，短名对应 items[]
+     限制：n32-eyeno≤2字符；items.step-no≤2字；items.step≤24字；n32-section≤15字；n32-title≤6字；n32-title-b≤8字；n32-v≤3字；n32-amount≤2字；n32-cmd-1≤22字；n32-point-1≤8字；n32-point-2≤8字；n32-cmd-2≤12字；n32-desc-1≤9字；n32-desc-2≤27字；条数 3-6，短名对应 items[]
 
      hl：n32-v（高亮词槽）
      图槽：3:2 cover ×1（n32-img）
@@ -710,7 +710,7 @@ a{color:inherit;text-decoration:none;}
 <span class="dollar" data-layer="n32-amount" data-label="金额" data-editable="text">{{n32-amount}}</span>
 <span class="cm" data-layer="n32-cmd-1" data-label="命令" data-editable="text">{{n32-cmd-1}}</span>
 </div>
-    <!-- repeat ×3-5: 单元 clone；条数区间 3-5（联动：行距固定，行数撑满终端窗），短名对应 items[] -->
+    <!-- repeat ×3-6: 单元 clone；条数区间 3-6（联动：行距固定，行数撑满终端窗），短名对应 items[] -->
     <div class="ln" data-repeat="items">
 <span class="num" data-layer="n32-r-step-no" data-label="步骤号" data-editable="text">{{step-no}}</span>
 <span class="cc-txt" data-layer="n32-r-step" data-label="步骤" data-editable="text">{{step}}</span>
@@ -1146,10 +1146,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n37">
 <!-- ============ N37 · 装前自检 ============
      用途：勾选清单：勾选卡（34px 方角框，陶土底白勾，主文 + small 次行）+ 行动卡（陶土描边 + 衬线大字 + 陶土按钮）。
-     适合：行动前自检 4-6 项；不适合：清单少于 4 项或超 6 项；每项需要配图说明
-     可以变：行 4-6；按钮文案
+     适合：行动前自检 4-5 项；不适合：清单少于 4 项或超 5 项；每项需要配图说明
+     可以变：行 4-5；按钮文案
      槽位：n37-eyeno / n37-section / n37-title / n37-title-b / n37-v / checks[]（title,desc） / n37-desc-1 / n37-desc-2 / n37-cta / page-no
-     限制：n37-eyeno≤2字符；checks.title≤16字；checks.desc≤29字；n37-section≤15字；n37-title≤4字；n37-title-b≤2字；n37-v≤3字；n37-desc-1≤11字；n37-desc-2≤24字；n37-cta≤7字；条数 4-6，短名对应 checks[]
+     限制：n37-eyeno≤2字符；checks.title≤16字；checks.desc≤29字；n37-section≤15字；n37-title≤4字；n37-title-b≤2字；n37-v≤3字；n37-desc-1≤11字；n37-desc-2≤24字；n37-cta≤7字；条数 4-5，短名对应 checks[]
 
      hl：n37-v（高亮词槽）
      图槽：无
@@ -1176,7 +1176,7 @@ a{color:inherit;text-decoration:none;}
 </h1>
 
   <div class="list-card">
-    <!-- repeat ×4-6: 单元 clone；条数区间 4-6（联动：行距弹性均分，末行底边自动隐藏），短名对应 checks[] -->
+    <!-- repeat ×4-5: 单元 clone；条数区间 4-5（联动：行距弹性均分，末行底边自动隐藏），短名对应 checks[] -->
 <div class="check done" data-repeat="checks">
       <span class="box">
 </span>
@@ -1218,14 +1218,14 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n38">
 <!-- ============ N38 · 数据流向图 ============
-     用途：结构自绘图：560px 白卡内三栏拓扑（来源组 ×3 / 中心引擎卡 / 输出卡 ×4，纯 HTML 重建非截图）+ 双列 21:9 截图（ph-img）+ 说明提示块（nb-n）。
-     适合：抽象关系结构化：来源 → 引擎 → 输出三类拓扑；不适合：线性流程（走 N39）；关系不是「来源 → 引擎 → 输出」三类；需长段解释
-     可以变：来源组 2-4；输出卡 3-4；连线方向
-     槽位：n38-eyeno / n38-section / n38-title / n38-title-b / n38-v / sources[]（title,desc,name,value） / n38-desc-1 / n38-desc-2 / n38-desc-3 / items[]（title,desc,pill-1,pill-2,cta） / n38-desc-4 / n38-desc-5 / n38-desc-6 / n38-desc-7 / n38-desc-8 / n38-desc-9 / n38-desc-10 / page-no
-     限制：n38-eyeno≤2字符；sources.title≤16字；sources.desc≤9字；sources.name≤9字；sources.value≤11字；items.title≤22字；items.desc≤12字；items.pill-1≤15字；items.pill-2≤16字；items.cta≤14字；n38-section≤17字；n38-title≤6字；n38-title-b≤2字；n38-v≤6字；n38-desc-1≤13字；n38-desc-2≤16字；n38-desc-3≤8字；n38-desc-4≤9字；n38-desc-5≤37字；n38-desc-6≤23字；n38-desc-7≤17字；n38-desc-8≤10字；n38-desc-9≤19字；n38-desc-10≤40字；条数 2-4，短名对应 sources[]；条数 3-4，短名对应 items[]；可选：items.pill-1、items.pill-2
+     用途：结构自绘图：5:3 拓扑图槽（n38-flow，放 SVG 产出的「来源→引擎→输出」图）+ 双列 21:9 截图（ph-img）+ 说明提示块（nb-n）。
+     适合：抽象关系结构化：来源 → 引擎 → 输出三类拓扑（配 5:3 SVG 拓扑图）；不适合：线性流程（走 N39）；关系不是三类；需长段解释
+     可以变：拓扑图内容（SVG 产出）；连线方向；双列截图
+     槽位：n38-eyeno / n38-section / n38-title / n38-title-b / n38-v / n38-flow（图槽） / n38-desc-4 / n38-desc-5 / n38-desc-6 / n38-desc-7 / n38-desc-8 / n38-desc-9 / n38-desc-10 / page-no
+     限制：n38-eyeno≤2字符；n38-section≤17字；n38-title≤6字；n38-title-b≤2字；n38-v≤6字；n38-desc-4≤9字；n38-desc-5≤37字；n38-desc-6≤23字；n38-desc-7≤17字；n38-desc-8≤10字；n38-desc-9≤19字；n38-desc-10≤40字
 
      hl：n38-v（高亮词槽）
-     图槽：21:9 cover ×2（n38-img / n38-img-b）
+     图槽：5:3 contain ×1（n38-flow，拓扑图/SVG 产出）+ 21:9 cover ×2（n38-img / n38-img-b）
 -->
 <section data-layout="N38-dataflow">
   <div class="artwork-page cc-page n38" data-artwork data-size="1080x1440">
@@ -1249,56 +1249,11 @@ a{color:inherit;text-decoration:none;}
 </h1>
 
   <div class="flow-card">
-    <div class="cols">
-      <div class="src-col">
-        <!-- repeat ×2-4: 单元 clone；条数区间 2-4（联动：纵向居中堆叠，条数增减上下自适应），短名对应 sources[] -->
-<div class="src-group" data-repeat="sources">
-          <div class="k">
-<span class="cc-txt" data-layer="n38-r-title" data-label="标题" data-editable="text">{{title}}</span>
-<span class="cnt" data-layer="n38-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
+  <div class="ph-img" data-fit="contain" data-filled>
+<img class="ph-img__img" data-slot="image" data-layer="n38-flow" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="5:3">
+<span class="ph-img__label">TOPOLOGY · 来源→引擎→输出 · 5:3（SVG 产出图）</span>
 </div>
-          <div class="tags">
-<span class="tag">
-<i>
-</i>
-<span class="cc-txt" data-layer="n38-r-name" data-label="条目名" data-editable="text">{{name}}</span>
-</span>
-<span class="tag">
-<i class="o">
-</i>
-<span class="cc-txt" data-layer="n38-r-value" data-label="值" data-editable="text">{{value}}</span>
-</span>
 </div>
-        </div>
-        
-        
-      </div>
-
-      <div class="hub">
-        <div class="n" data-layer="n38-desc-1" data-label="说明" data-editable="text">{{n38-desc-1}}</div>
-        <div class="s">
-<span class="cc-txt" data-layer="n38-desc-2" data-label="说明" data-editable="text">{{n38-desc-2}}</span>
-<br>
-<span class="cc-txt" data-layer="n38-desc-3" data-label="说明" data-editable="text">{{n38-desc-3}}</span>
-</div>
-      </div>
-
-      <div class="out-col">
-        <!-- repeat ×3-4: 单元 clone；条数区间 3-4（联动：卡片弹性等高），短名对应 items[] -->
-<div class="out-card" data-repeat="items">
-          <div class="hd">
-<span class="t" data-layer="n38-r2-title" data-label="标题" data-editable="text">{{title}}</span>
-<span class="cnt" data-layer="n38-r2-desc" data-label="说明" data-editable="text">{{desc}}</span>
-</div>
-          <span class="pill" data-layer="n38-r2-pill-1" data-label="胶囊" data-optional data-editable="text">{{pill-1}}</span> <span class="pill" data-layer="n38-r2-pill-2" data-label="胶囊" data-optional data-editable="text">{{pill-2}}</span>
-          <span class="btn" data-layer="n38-r2-cta" data-label="按钮" data-editable="text">{{cta}}</span>
-        </div>
-        
-        
-        
-      </div>
-    </div>
-  </div>
   <div class="cap-row">
 <b data-layer="n38-desc-4" data-label="说明" data-editable="text">{{n38-desc-4}}</b>
 <span class="muted" data-layer="n38-desc-5" data-label="说明" data-editable="text">{{n38-desc-5}}</span>
@@ -1466,9 +1421,9 @@ a{color:inherit;text-decoration:none;}
 <!-- ============ N07 · 库地图 ============
      用途：阅读地图：导语箭头句 + 6-9 行组级目录（mono 序号 / 黑体名 / 灰描述 / mono 页码段，hot 行陶土强调）。
      适合：8 页以上的长内容开篇导航；不适合：分节不足 6 个；内容不到 8 页；需要主视觉配图
-     可以变：行 6-9（items[]，行高弹性均分）；hot 行 0-2（条目给 hot:" hot" 高亮，其余填 "-"）；页码段可换单页码；描述可省
+     可以变：行 6-9（items[]，行高弹性均分）；hot 行 0-2（条目给 hot:" hot" 高亮，其余留空字符串）；页码段可换单页码；描述可省
      槽位：n07-eyeno / n07-section / n07-title / n07-title-b / n07-v / n07-lead-1 / n07-kw / n07-lead-2 / items[]（no,name,desc,value,hot）/ page-no
-     限制：n07-eyeno≤2字符；items.no≤2字；items.name≤9字；items.desc≤29字；items.value≤6字；n07-section≤21字；n07-title≤5字；n07-title-b≤2字；n07-v≤4字；n07-lead-1≤12字；n07-lead-2≤17字；n07-kw≤40字；条数 6-9，短名对应 items[]；hot：值填 " hot" 为高亮行，普通行填 "-"
+     限制：n07-eyeno≤2字符；items.no≤2字；items.name≤9字；items.desc≤29字；items.value≤6字；n07-section≤21字；n07-title≤5字；n07-title-b≤2字；n07-v≤4字；n07-lead-1≤12字；n07-lead-2≤17字；n07-kw≤40字；条数 6-9，短名对应 items[]；hot：值填 " hot" 为高亮行，普通行留空字符串（填 "-" 会生成 row- 而丢失 .row 样式）
 
      hl：n07-v（高亮词槽）
      图槽：无
@@ -1502,7 +1457,7 @@ a{color:inherit;text-decoration:none;}
 
   <div class="toc">
     <!-- repeat ×6-9: 单元 clone；条数动态 6-9（下限防守：少于 6 目录偏疏；联动：行距弹性均分），短名对应 items[]；hot：高亮行填「 hot」（含前导空格），普通行留空字符串（填 "-" 会生成 row- 而丢失 .row 样式） -->
-<div class="row{{hot}}" data-repeat="items">
+<div class="row {{hot}}" data-repeat="items">
 <span class="no" data-layer="n07-r-no" data-label="序号" data-editable="text">{{no}}</span>
 <span class="name" data-layer="n07-r-name" data-label="条目名" data-editable="text">{{name}}</span>
 <span class="d" data-layer="n07-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
@@ -1620,11 +1575,11 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n09">
 <!-- ============ N09 · 金句 ============
-     用途：判断句页：全页一句 84px 衬线金句 + 两个 200px 淡陶土大引号 + mono 出处行，负空间即排版。
+     用途：判断句页：全页一句 100px 衬线金句 + 两个 200px 淡陶土中文大引号（“ / ”）+ mono 出处行，负空间即排版。
      适合：中段节奏转折；不适合：金句每行超 6 字；需要论证段落；放开篇或收尾主位
      可以变：引号 1-2 个；出处行可省；金句居中/左对齐两态
      槽位：n09-eyeno / n09-section / n09-qmark-1 / n09-qmark-2 / items[]（quote） / n09-v / n09-src-1 / n09-src-2 / n09-kw / n09-src-3 / page-no
-     限制：n09-eyeno≤2字符；items.quote≤6字；n09-section≤12字；n09-qmark-1≤2字；n09-qmark-2≤2字；n09-v≤6字；n09-src-1≤14字；n09-src-2≤30字；n09-src-3≤20字；n09-kw≤11字；条数固定 3，短名对应 items[]；可选：n09-src-1、n09-src-2、n09-src-3
+     限制：n09-eyeno≤2字符；items.quote≤6字；n09-section≤12字；n09-qmark-1 填左中文引号“；n09-qmark-2 填右中文引号”；各≤2字；n09-v≤6字；n09-src-1≤14字；n09-src-2≤30字；n09-src-3≤20字；n09-kw≤11字；条数固定 3，短名对应 items[]；可选：n09-src-1、n09-src-2、n09-src-3
 
      hl：n09-v（高亮词槽）
      图槽：无
@@ -1687,10 +1642,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n10">
 <!-- ============ N10 · 路线图 ============
      用途：更新时间线：左侧 3px 虚线轴 + 四条条目（陶土圈节点 / mono 季度 / 黑体标题 / 灰描述），进行中条目带白字陶土底小签。
-     适合：按季度/月份展开的 3-6 条路线；不适合：无时间维度；条目多于 6；需要配图
-     可以变：条目 3-6；状态签可省；季度可换月份粒度
+     适合：按季度/月份展开的 3-5 条路线；不适合：无时间维度；条目多于 5；需要配图
+     可以变：条目 3-5；状态签可省；季度可换月份粒度
      槽位：n10-eyeno / n10-section / n10-title / n10-title-b / n10-v / n10-time-1 / n10-desc-1 / n10-desc-2 / n10-desc-3 / n10-kw-1 / n10-desc-4 / entries[]（time,title,name,kw,key） / n10-desc-5 / n10-kw-2 / n10-desc-6 / page-no
-     限制：n10-eyeno≤2字符；entries.time≤9字；entries.title≤7字；entries.name≤27字；entries.kw≤7字；entries.key≤7字；n10-section≤14字；n10-title≤7字；n10-title-b≤2字；n10-v≤4字；n10-time-1≤15字；n10-desc-1≤4字；n10-desc-2≤4字；n10-desc-3≤25字；n10-kw-1≤8字；n10-desc-4≤13字；n10-desc-5≤5字；n10-kw-2≤8字；n10-desc-6≤28字；条数 3-6，短名对应 entries[]
+     限制：n10-eyeno≤2字符；entries.time≤9字；entries.title≤7字；entries.name≤27字；entries.kw≤7字；entries.key≤7字；n10-section≤14字；n10-title≤7字；n10-title-b≤2字；n10-v≤4字；n10-time-1≤15字；n10-desc-1≤4字；n10-desc-2≤4字；n10-desc-3≤25字；n10-kw-1≤8字；n10-desc-4≤13字；n10-desc-5≤5字；n10-kw-2≤8字；n10-desc-6≤28字；条数 3-5，短名对应 entries[]
 
      hl：n10-v（高亮词槽）
      图槽：无
@@ -1731,7 +1686,7 @@ a{color:inherit;text-decoration:none;}
 <span class="cc-txt" data-layer="n10-desc-4" data-label="说明" data-editable="text">{{n10-desc-4}}</span>
 </p>
     </div>
-    <!-- repeat ×3-6: 单元 clone；条数动态 3-6（下限防守：少于 3 时间轴偏疏），短名对应 entries[] -->
+    <!-- repeat ×3-5: 单元 clone；条数动态 3-5（下限防守：少于 3 时间轴偏疏），短名对应 entries[] -->
 <div class="entry" data-repeat="entries">
       <span class="pt">
 </span>
@@ -2055,10 +2010,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n14">
 <!-- ============ N14 · 资源清单 ============
      用途：工具 / 资源推荐页：一张 list-card 五行（mono 序号 / 黑体条名 / 一句话说明 / 链接行）
-     适合：4-5 条量级的入口 / 资源推荐，每条一句话；不适合：条目多于 5；每条需要多句说明；需要配图
-     可以变：条目 4-5 行（清单卡弹性占满，行高均分）；链接可换「免费」徽章
+     适合：3-6 条量级的入口 / 资源推荐，每条一句话；不适合：条目少于 3 或多于 6；每条需要多句说明；需要配图
+     可以变：条目 3-6 行（清单卡弹性占满，行高均分）；链接可换「免费」徽章
      槽位：n14-eyeno / n14-section / n14-title / n14-v / n14-sub / items[]（no,desc-1,name,desc-2,link） / n14-desc-3 / n14-kw-1 / n14-desc-4 / page-no
-     限制：n14-eyeno≤2字符；items.no≤2字；items.desc-1≤4字；items.name≤6字；items.desc-2≤21字；items.link≤16字；n14-section≤13字；n14-title≤6字；n14-v≤5字；n14-sub≤25字；n14-desc-3≤3字；n14-desc-4≤26字；n14-kw-1≤4字；条数 4-5，短名对应 items[]；行高弹性均分
+     限制：n14-eyeno≤2字符；items.no≤2字；items.desc-1≤4字；items.name≤6字；items.desc-2≤21字；items.link≤16字；n14-section≤13字；n14-title≤6字；n14-v≤5字；n14-sub≤25字；n14-desc-3≤3字；n14-desc-4≤26字；n14-kw-1≤4字；条数 3-6，短名对应 items[]；行高弹性均分
 
      hl：n14-v（高亮词槽）
      图槽：无
@@ -2088,7 +2043,7 @@ a{color:inherit;text-decoration:none;}
 </p>
 
   <div class="w-card list-card">
-    <!-- repeat ×4-5: 单元 clone；条数区间 4-5（联动：行高弹性均分，末行底边自动隐藏），短名对应 items[] -->
+    <!-- repeat ×3-6: 单元 clone；条数区间 3-6（联动：行高弹性均分，末行底边自动隐藏），短名对应 items[] -->
 <div class="trow" data-repeat="items">
       <span class="no" data-layer="n14-r-no" data-label="序号" data-editable="text">{{no}}</span>
       <span class="tbox">
@@ -2122,89 +2077,6 @@ a{color:inherit;text-decoration:none;}
 </div>
 <div class="progress">
 <i style="--p:17%">
-</i>
-</div>
-</div>
-
-  
-
-</div>
-</section>
-  </div>
-<div class="gal-item" id="n15">
-<!-- ============ N15 · 带图格 ============
-     用途：左文右图双栏：编号清单（条目名/说明一行）+ 右侧 2×3 图格
-     适合：3 条量级推荐 + 有竖版截图素材（左右各 3 行，一一对位）；不适合：推荐条目不等于 3；竖版图不足 6 张；横版素材
-     可以变：条目固定 3 条（tg-row），图格固定 6 格 3 行
-     槽位：n15-eyeno / n15-section / n15-title / n15-v / n15-title-b / n15-sub / items[]（no,title,desc） / shots[]（） / page-no
-     限制：n15-eyeno≤2字符；items.no≤2字；items.title≤4字；items.desc≤21字；n15-section≤13字；n15-title≤5字；n15-title-b≤2字；n15-v≤4字；n15-sub≤22字；行距弹性均分；条数固定 3，短名对应 items[]；条数固定 6，短名对应 shots[]
-
-     hl：n15-v（高亮词槽）
-     图槽：3:4 cover ×6（n15-img，随 shots[] 克隆为 -2…-6）
--->
-<section data-layout="N15-tool-grid-list">
-  <div class="artwork-page cc-page n15" data-artwork data-size="1080x1440">
-
-
-
-<div class="cc-inner">
-  <div class="eye">
-<span class="logo"><span class="ph" data-sys="brand-logo" data-layer="sys-brand-logo" data-label="logo字" data-editable="text">咖</span></span>
-<span class="no" data-layer="n15-eyeno" data-label="序号" data-editable="text">{{n15-eyeno}}</span>
-<span class="t" data-layer="n15-section" data-label="节名" data-editable="text">{{n15-section}}</span>
-    <span class="rule">
-</span>
-    <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
-  </div>
-
-  <h1 class="title">
-<span class="cc-txt" data-layer="n15-title" data-label="主标题" data-editable="text">{{n15-title}}</span><span class="v" data-layer="n15-v" data-label="高亮词" data-editable="text">{{n15-v}}</span><span class="cc-txt" data-layer="n15-title-b" data-label="主标题" data-editable="text">{{n15-title-b}}</span>
-</h1>
-  <p class="sub">
-<span class="lite" data-layer="n15-sub" data-label="副题" data-editable="text">{{n15-sub}}</span>
-</p>
-
-  <div class="tg-wrap">
-    <div class="tg-rows">
-      <!-- repeat ×3-3: 单元 clone；条数固定 3，短名对应 items[]；行距弹性均分 -->
-<div class="tg-row" data-repeat="items">
-<span class="no" data-layer="n15-r-no" data-label="序号" data-editable="text">{{no}}</span>
-<span>
-<span class="t" data-layer="n15-r-title" data-label="标题" data-editable="text">{{title}}</span>
-<span class="d" data-layer="n15-r-desc" data-label="说明" data-editable="text">{{desc}}</span>
-</span>
-</div>
-      
-      
-      
-      
-      
-    </div>
-    <div class="tg-grid">
-      <!-- repeat ×6-6: 单元 clone；条数固定 6（2 列 × 3 行），短名对应 shots[] -->
-<div class="shot" data-repeat="shots">
-<div class="ph-img" data-fit="cover" data-filled>
-<img class="ph-img__img" data-slot="image" data-layer="n15-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="3:4">
-<span class="ph-img__label">IMG · 01 · 3:4</span>
-</div>
-</div>
-      
-      
-      
-      
-      
-    </div>
-  </div>
-
-    <div class="pg-footer">
-    <span class="left">
-<span class="dot">
-</span> <span data-sys="footer-id" data-layer="sys-footer-id" data-label="页脚署名" data-editable="text">咖啡备忘录 · 记录管理参考</span>
-</span>
-  <span class="pgno" data-sys="page-no" data-layer="sys-page-no" data-label="页码" data-editable="text">{{page-no}}</span>
-</div>
-<div class="progress">
-<i style="--p:19%">
 </i>
 </div>
 </div>
@@ -2448,10 +2320,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n41">
 <!-- ============ N41 · 优缺点 ============
      用途：优缺点双列页：左 PROS 卡（绿顶线 + ✓行）vs 右 CONS 卡（蓝顶线 + 圆标行），底部结论行 + 补充小字
-     适合：动手前最后的自我说服 / 反说服；不适合：优点少于 4 行或缺点少于 3 行；需要量化数据
-     可以变：优 4-5 行、缺 3-4 行（缺点略少是诚实配比）；
+     适合：动手前最后的自我说服 / 反说服；不适合：优点或缺点少于 3 行；需要量化数据
+     可以变：优 / 缺各 3-9 行（两列条数可不同，卡片等高）；
      槽位：n41-eyeno / n41-section / n41-title / n41-v / n41-desc-1 / n41-desc-2 / items[]（mark,kw,name） / n41-desc-3 / n41-desc-4 / items-2[]（mark,desc,kw,value） / n41-verdict-1 / n41-kw-1 / n41-verdict-2 / n41-verdict-3 / page-no
-     限制：n41-eyeno≤2字符；items.mark≤2字；items.kw≤4字；items.name≤16字；items-2.mark≤2字；items-2.desc≤3字；items-2.kw≤4字；items-2.value≤13字；n41-section≤15字；n41-title≤8字；n41-v≤5字；n41-desc-1≤9字；n41-desc-2≤8字；n41-desc-3≤9字；n41-desc-4≤10字；n41-verdict-1≤5字；n41-verdict-2≤18字；n41-kw-1≤13字；n41-verdict-3≤34字；条数 4-5，短名对应 items[]；条数 3-4，短名对应 items-2[]
+     限制：n41-eyeno≤2字符；items.mark≤2字；items.kw≤4字；items.name≤16字；items-2.mark≤2字；items-2.desc≤3字；items-2.kw≤4字；items-2.value≤13字；n41-section≤15字；n41-title≤8字；n41-v≤5字；n41-desc-1≤9字；n41-desc-2≤8字；n41-desc-3≤9字；n41-desc-4≤10字；n41-verdict-1≤5字；n41-verdict-2≤18字；n41-kw-1≤13字；n41-verdict-3≤34字；条数 3-9，短名对应 items[]；条数 3-9，短名对应 items-2[]
 
      hl：n41-v（高亮词槽）
      图槽：无
@@ -2483,7 +2355,7 @@ a{color:inherit;text-decoration:none;}
 <span class="en" data-layer="n41-desc-1" data-label="说明" data-editable="text">{{n41-desc-1}}</span>
 <span class="cn" data-layer="n41-desc-2" data-label="说明" data-editable="text">{{n41-desc-2}}</span>
 </div>
-      <!-- repeat ×4-5: 单元 clone；条数区间 4-5（联动：行距固定自然堆叠），短名对应 items[] -->
+      <!-- repeat ×3-9: 单元 clone；条数区间 3-9（联动：左右两列允许条数不同，卡片自动等高），短名对应 items[] -->
 <div class="li" data-repeat="items">
 <span class="mk" data-layer="n41-r-mark" data-label="标记" data-editable="text">{{mark}}</span>
 <span>
@@ -2501,7 +2373,7 @@ a{color:inherit;text-decoration:none;}
 <span class="en" data-layer="n41-desc-3" data-label="说明" data-editable="text">{{n41-desc-3}}</span>
 <span class="cn" data-layer="n41-desc-4" data-label="说明" data-editable="text">{{n41-desc-4}}</span>
 </div>
-      <!-- repeat ×3-4: 单元 clone；条数区间 3-4（联动：行距固定自然堆叠），短名对应 items-2[] -->
+      <!-- repeat ×3-9: 单元 clone；条数区间 3-9（联动：左右两列允许条数不同，卡片自动等高），短名对应 items-2[] -->
 <div class="li" data-repeat="items-2">
 <span class="mk" data-layer="n41-r2-mark" data-label="标记" data-editable="text">{{mark}}</span>
 <span>
@@ -2749,10 +2621,10 @@ a{color:inherit;text-decoration:none;}
 <div class="gal-item" id="n18">
 <!-- ============ N18 · 后台工作台 ============
      用途：大图 + 图/点列混排：2:1 大图（ph-img）+ 1.1fr/1fr 双列（左定高小图 ph-img、右陶土点列表）+ 边界提示块。
-     适合：一张主界面 + 三个产品判断点的快评页；不适合：判断点多于 3；无主界面截图；需要图墙
-     可以变：点列 2-3；小图定高可 260-300px 微调
+     适合：一张主界面 + 三到四个产品判断点的快评页；不适合：判断点少于 3 或多于 4；无主界面截图；需要图墙
+     可以变：点列 3-4；小图定高可 260-300px 微调
      槽位：n18-eyeno / n18-section / n18-title / n18-title-b / n18-v / n18-desc-1 / n18-desc-2 / n18-desc-3 / n18-desc-4 / items[]（name） / items-2[]（desc） / n18-desc-5 / n18-kw / page-no
-     限制：n18-eyeno≤2字符；items.name≤11字；items-2.desc≤4字；n18-section≤9字；n18-title≤6字；n18-title-b≤3字；n18-v≤5字；n18-desc-1≤9字；n18-desc-2≤29字；n18-desc-3≤17字；n18-desc-4≤16字；n18-desc-5≤5字；n18-kw≤8字；条数 2-3，短名对应 items[]；条数固定 3，短名对应 items-2[]
+     限制：n18-eyeno≤2字符；items.name≤11字；items-2.desc≤4字；n18-section≤9字；n18-title≤6字；n18-title-b≤3字；n18-v≤5字；n18-desc-1≤9字；n18-desc-2≤29字；n18-desc-3≤17字；n18-desc-4≤16字；n18-desc-5≤5字；n18-kw≤8字；条数 3-4，短名对应 items[]；条数固定 3，短名对应 items-2[]-2[]
 
      hl：n18-v（高亮词槽）
      图槽：2:1 cover ×1（n18-img） / 12:7 cover ×1（n18-img-b）
@@ -2803,7 +2675,7 @@ a{color:inherit;text-decoration:none;}
 </div>
     </div>
     <div class="dots-list">
-      <!-- repeat ×2-3: 单元 clone；条数区间 2-3（联动：行距固定自然堆叠），短名对应 items[] -->
+      <!-- repeat ×3-4: 单元 clone；条数区间 3-4（联动：行距固定自然堆叠），短名对应 items[] -->
 <div class="li" data-layer="n18-r-name" data-label="条目名" data-editable="text" data-repeat="items">{{name}}</div>
       
       
@@ -2838,14 +2710,14 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n19">
 <!-- ============ N19 · 九宫格图墙 ============
-     用途：图墙页：3×3 等大 1:1 ph-img 格阵，等 gap 等圆角，中央格为主推格（陶土描边，位置可移），下接徽章说明块
+     用途：图墙页：3×3 等大 1:1 ph-img 格阵，等 gap 等圆角，九格等权无高亮，下接徽章说明块
      适合：一次展示 6-9 张同族素材（界面 / 海报 / 案例）；不适合：同族素材不足 6 张；需逐张说明；比例不是 1:1
-     可以变：9 格固定 3×3；主推格位置可移；缺口格改纯文字卡
+     可以变：9 格固定 3×3；缺口格改纯文字卡
      槽位：n19-eyeno / n19-section / n19-title / shots[]（） / n19-kw / n19-desc / page-no
      限制：n19-eyeno≤2字符；n19-section≤18字；n19-title≤13字；n19-desc≤34字；n19-kw≤33字；条数固定 8，短名对应 shots[]
 
      hl：无（本页无高亮词槽）
-     图槽：1:1 cover ×8（n19-img，随 shots[] 克隆为 -2…-8） / 1:1 cover ×1（n19-img-e 主推格）
+     图槽：1:1 cover ×8（n19-img，随 shots[] 克隆为 -2…-8） / 1:1 cover ×1（n19-img-e）
 -->
 <section data-layout="N19-grid-gallery">
   <div class="artwork-page cc-page n19" data-artwork data-size="1080x1440">
@@ -2875,10 +2747,10 @@ a{color:inherit;text-decoration:none;}
     
     
     
-    <div class="shot hot">
+    <div class="shot">
 <div class="ph-img" data-fit="cover" data-filled>
 <img class="ph-img__img" data-slot="image" data-layer="n19-img-e" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="1:1">
-<span class="ph-img__label">IMG · 05 主推 · 1:1</span>
+<span class="ph-img__label">IMG · 05 · 1:1</span>
 </div>
 </div>
     
@@ -2913,14 +2785,14 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n22">
 <!-- ============ N22 · 分组图片展示 ============
-     用途：分场景图展：3 组各带组名/说明 + 横排 3 图条。组头给语境，组内三图等宽 4:3
+     用途：分场景图展：3 组各带组名/说明 + 横排 3 图条。组头给语境，组内三图等宽 1:1
      适合：多场景对比、案例集（如装机 / 定制 / 上线三阶段）；不适合：组数不等于 3；每组图不等于 3 张；组名超 6 字
      可以变：组数固定 3；组内图 3 张固定；组名 ≤6 字
      槽位：n22-eyeno / n22-section / n22-title / n22-v / items[]（no,name,desc-2） / n22-desc-1 / n22-desc-2 / page-no
      限制：n22-eyeno≤2字符；items.no≤2字；items.name≤3字；items.desc-2≤12字；n22-section≤18字；n22-title≤5字；n22-v≤4字；n22-desc-1≤4字；n22-desc-2≤31字；条数固定 3，短名对应 items[]
 
      hl：n22-v（高亮词槽）
-     图槽：4:3 cover ×9（n22-img / n22-img-b / n22-img-c，三键随 items[] 各克隆 3 份）
+     图槽：1:1 cover ×9（n22-img / n22-img-b / n22-img-c，三键随 items[] 各克隆 3 份）
 -->
 <section data-layout="N22-group-gallery">
   <div class="artwork-page cc-page n22" data-artwork data-size="1080x1440">
@@ -2954,20 +2826,20 @@ a{color:inherit;text-decoration:none;}
       <div class="gstrip">
         <div class="shot">
 <div class="ph-img" data-fit="cover" data-filled>
-<img class="ph-img__img" data-slot="image" data-layer="n22-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="4:3">
-<span class="ph-img__label">IMG · 选型 · 4:3</span>
+<img class="ph-img__img" data-slot="image" data-layer="n22-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="1:1">
+<span class="ph-img__label">IMG · 选型 · 1:1</span>
 </div>
 </div>
         <div class="shot">
 <div class="ph-img" data-fit="cover" data-filled>
-<img class="ph-img__img" data-slot="image" data-layer="n22-img-b" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="4:3">
-<span class="ph-img__label">IMG · 预览 · 4:3</span>
+<img class="ph-img__img" data-slot="image" data-layer="n22-img-b" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="1:1">
+<span class="ph-img__label">IMG · 预览 · 1:1</span>
 </div>
 </div>
         <div class="shot">
 <div class="ph-img" data-fit="cover" data-filled>
-<img class="ph-img__img" data-slot="image" data-layer="n22-img-c" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="4:3">
-<span class="ph-img__label">IMG · 对照 · 4:3</span>
+<img class="ph-img__img" data-slot="image" data-layer="n22-img-c" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="1:1">
+<span class="ph-img__label">IMG · 对照 · 1:1</span>
 </div>
 </div>
       </div>
@@ -3335,11 +3207,11 @@ a{color:inherit;text-decoration:none;}
   <div class="gal-group-head"><span class="num">DATA</span><h2>数据</h2><span class="hint">指标 / 图表 / 口径</span><span class="count"></span></div>
 <div class="gal-item" id="n44">
 <!-- ============ N44 · 指标墙 ============
-     用途：2×3 指标墙：六张陶土顶线 metric-card（衬线大数 + 说明 + mono 出处行）+ 收尾行（说明 + rule + 收束短语）。
-     适合：4-6 个有出处的硬数字；不适合：数字没有出处；指标多于 6 个；需要趋势 / 占比图
-     可以变：卡 4-6 张（2 列或 3 列）；出处行可省
+     用途：双行指标墙：4 张 2×2 或 6 张 2×3，陶土顶线 metric-card（衬线大数 + 说明 + mono 出处行）+ 收尾行（说明 + rule + 收束短语）。
+     适合：4 或 6 个有出处的硬数字；不适合：5 个指标；数字没有出处；指标多于 6 个；需要趋势 / 占比图
+     可以变：卡固定 4 或 6 张（4→2×2，6→2×3；不要 5 张）；出处行可省
      槽位：n44-eyeno / n44-section / n44-title / n44-title-b / n44-v / cards[]（big,desc,name,src） / n44-desc / n44-kw / page-no
-     限制：n44-eyeno≤2字符；cards.big≤3字；cards.desc≤7字；cards.name≤10字；cards.src≤12字；n44-section≤14字；n44-title≤7字；n44-title-b≤3字；n44-v≤4字；n44-desc≤23字；n44-kw≤5字；条数 4-6，短名对应 cards[]；可选：cards.big、cards.src
+     限制：n44-eyeno≤2字符；cards.big≤3字；cards.desc≤7字；cards.name≤10字；cards.src≤12字；n44-section≤14字；n44-title≤7字；n44-title-b≤3字；n44-v≤4字；n44-desc≤23字；n44-kw≤5字；条数只能 4 或 6（5 条禁用），短名对应 cards[]；可选：cards.big、cards.src
 
      hl：n44-v（高亮词槽）
      图槽：无
@@ -3366,7 +3238,7 @@ a{color:inherit;text-decoration:none;}
 </h1>
 
   <div class="metrics">
-    <!-- repeat ×4-6: 单元 clone；条数区间 4-6（联动：卡片弹性等高），短名对应 cards[] -->
+    <!-- repeat ×4-6: 单元 clone；条数只取 4 或 6（×4-6 是语法下界/上界，5 条不合法；4→2×2、6→2×3 双行），短名对应 cards[] -->
 <div class="w-card metric-card" data-repeat="cards">
       <div class="big" data-layer="n44-r-big" data-label="大数字" data-optional data-editable="text">{{big}}</div>
       <div class="cap">
@@ -3565,10 +3437,10 @@ a{color:inherit;text-decoration:none;}
   <div class="matrix">
     <!-- repeat ×4-6: 单元 clone；条数区间 4-6（联动：行距固定自然堆叠），短名对应 items[] -->
 <div class="mx" data-repeat="items">
-      <span class="h" data-layer="n47-r-name" data-label="条目名" data-editable="text">{{name}}</span>
-<span class="h" data-layer="n47-r-value-1" data-label="值" data-editable="text">{{value-1}}</span>
-<span class="h" data-layer="n47-r-value-2" data-label="值" data-editable="text">{{value-2}}</span>
-<span class="h" data-layer="n47-r-value-3" data-label="值" data-editable="text">{{value-3}}</span>
+      <span class="r" data-layer="n47-r-name" data-label="条目名" data-editable="text">{{name}}</span>
+<span class="c" data-layer="n47-r-value-1" data-label="值" data-editable="text">{{value-1}}</span>
+<span class="c hot" data-layer="n47-r-value-2" data-label="值" data-editable="text">{{value-2}}</span>
+<span class="c" data-layer="n47-r-value-3" data-label="值" data-editable="text">{{value-3}}</span>
     </div>
     
     
@@ -3606,7 +3478,7 @@ a{color:inherit;text-decoration:none;}
 <!-- ============ N48 · 限时福利 ============
      用途：限时放送页：期号胶囊 + 划线原价 → 现价衬线大字
      适合：资源包 / 版式库 / 课程的限时放送；不适合：没有原价与期限；常态长期活动；需要多档价格
-     可以变：权益 2-4 格；现价/期限随活动改；CTA 一行
+     可以变：权益 2-4 格（2→2 列单行 / 3→3 列单行 / 4→2×2）；现价/期限随活动改；CTA 一行
      槽位：n48-eyeno / n48-section / n48-ep / n48-title / n48-v / n48-lead-1 / n48-kw / n48-lead-2 / n48-desc-1 / n48-desc-2 / n48-desc-3 / cards[]（title,desc） / n48-lead-3 / n48-arrow / n48-footnote / page-no
      限制：n48-eyeno≤2字符；cards.title≤4字；cards.desc≤12字；n48-section≤15字；n48-ep≤22字；n48-title≤6字；n48-v≤6字；n48-lead-1≤22字；n48-lead-2≤9字；n48-kw≤5字；n48-desc-1≤4字；n48-desc-2≤2字；n48-desc-3≤13字；n48-lead-3≤17字；n48-arrow≤2字；n48-footnote≤34字；条数 2-4，短名对应 cards[]；可选：n48-ep、n48-footnote
 
@@ -3648,7 +3520,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 
   <div class="feats">
-    <!-- repeat ×2-4: 单元 clone；条数区间 2-4（联动：2 列网格，建议 2/4 项整行铺满，3 项末格留空），短名对应 cards[] -->
+    <!-- repeat ×2-4: 单元 clone；条数区间 2-4（联动：2 项 2 列单行 / 3 项 3 列单行 / 4 项 2×2，卡片纵向撑满），短名对应 cards[] -->
 <div class="w-card feat" data-repeat="cards">
 <div class="t" data-layer="n48-r-title" data-label="标题" data-editable="text">{{title}}</div>
 <div class="v" data-layer="n48-r-desc" data-label="条目说明" data-editable="text">{{desc}}</div>
@@ -3935,9 +3807,9 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n52">
 <!-- ============ N52 · 谁适合 ============
-     用途：资源入口 + 人群决策：2×2 mono 资源卡 + 淡陶土流程条 + 四行 key-value 决策表 + 密排免责块 + 三列链接卡 + 收尾句。
+     用途：资源入口 + 人群决策：动态 mono 资源卡（2 项 2 列单行 / 3 项 3 列单行 / 4 项 2×2，不留孤儿格）+ 淡陶土流程条 + 四行 key-value 决策表 + 密排免责块 + 三列链接卡 + 收尾句。
      适合：给 AI / Agent 的资料入口 + 多人群适配判断；不适合：只有单一入口、无须决策；无适配维度；需要配图
-     可以变：资源卡 2-4；决策行 3-4；链接列 2-3
+     可以变：资源卡 2-4（联动切列：2→2 列 / 3→3 列 / 4→2×2）；决策行 3-4；链接列 2-3
      槽位：n52-eyeno / n52-section / items[]（title） / n52-v / cards[]（title,desc） / n52-flow / items-2[]（name-1,desc,name-2,value） / n52-name / n52-desc-1 / n52-desc-2 / n52-desc-3 / items-3[]（title） / n52-kw-1 / n52-kw-2 / cards-2[]（name,desc） / n52-closing / page-no
      限制：n52-eyeno≤2字符；items.title≤2字；cards.title≤11字；cards.desc≤19字；items-2.name-1≤7字；items-2.desc≤2字；items-2.name-2≤26字；items-2.value≤7字；items-3.title≤4字；cards-2.name≤2字；cards-2.desc≤11字；n52-section≤8字；n52-v≤5字；n52-flow≤40字；n52-name≤11字；n52-desc-1≤2字；n52-desc-3≤15字；n52-desc-2≤11字；n52-kw-1≤6字；n52-kw-2≤8字；n52-closing≤31字；条数固定 3，短名对应 items[]；条数 2-4，短名对应 cards[]；条数 3-4，短名对应 items-2[]；条数 2-3，短名对应 items-3[]；条数固定 3，短名对应 cards-2[]；可选：n52-closing
 
@@ -3966,7 +3838,7 @@ a{color:inherit;text-decoration:none;}
 </h1>
 
   <div class="grid4">
-    <!-- repeat ×2-4: 单元 clone；条数区间 2-4（联动：2 列网格，建议 2/4 项整行铺满，3 项末格留空），短名对应 cards[] -->
+    <!-- repeat ×2-4: 单元 clone；条数 2-4（联动：2 项 2 列单行、3 项 3 列单行、4 项 2×2，不留孤儿格），短名对应 cards[] -->
 <div class="w-card" data-repeat="cards">
       <div class="t" data-layer="n52-r2-title" data-label="标题" data-editable="text">{{title}}</div>
       <div class="d" data-layer="n52-r2-desc" data-label="说明" data-editable="text">{{desc}}</div>
@@ -4126,8 +3998,8 @@ a{color:inherit;text-decoration:none;}
      用途：内容号固定收尾：本期完 mono 记号 / 大衬线金句 / 三条要点行，底部行动引导条收束（可省）
      适合：内容号每期固定收尾；不适合：非系列内容；要点多于 4 条；需要配图
      可以变：金句 ≤28 字两行；takeaways 2-4 条；说明行可省
-     槽位：n54-eyeno / n54-section / n54-endmark / n54-quote-1 / n54-count / n54-quote-2 / n54-closing / takes[]（no,desc） / n54-lead-1 / n54-lead-2 / n54-arrow / n54-end-note / page-no
-     限制：n54-eyeno≤2字符；takes.no≤2字；takes.desc≤19字；n54-section≤13字；n54-endmark≤20字；n54-quote-1≤6字；n54-count≤2字；n54-quote-2≤2字；n54-closing≤28字；n54-lead-1≤8字；n54-lead-2≤24字；n54-arrow≤2字；n54-end-note≤22字；条数 2-4，短名对应 takes[]；可选：n54-end-note
+     槽位：n54-eyeno / n54-section / n54-quote-1 / n54-count / n54-quote-2 / n54-closing / takes[]（no,desc） / n54-lead-1 / n54-lead-2 / n54-arrow / n54-end-note / page-no
+     限制：n54-eyeno≤2字符；takes.no≤2字；takes.desc≤19字；n54-section≤13字；n54-quote-1≤6字；n54-count≤2字；n54-quote-2≤2字；n54-closing≤28字；n54-lead-1≤8字；n54-lead-2≤24字；n54-arrow≤2字；n54-end-note≤22字；条数 2-4，短名对应 takes[]；可选：n54-end-note
 
      hl：无（本页无高亮词槽）
      图槽：无
@@ -4148,7 +4020,6 @@ a{color:inherit;text-decoration:none;}
   </div>
 
   <div class="end-wrap">
-    <div class="endmark" data-layer="n54-endmark" data-label="收尾符" data-editable="text">{{n54-endmark}}</div>
     <div class="endquote">
 <span class="cc-txt" data-layer="n54-quote-1" data-label="金句" data-editable="text">{{n54-quote-1}}</span>
 <br>
@@ -4197,7 +4068,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n55">
 <!-- ============ N55 · 下期预告 ============
-     用途：系列预告页：白卡预告板（mono NEXT 签 / 44px 衬线下期题 / 看点行 / 排期行）
+     用途：系列预告页：白卡预告板（mono NEXT 签 / 38px 衬线下期题 / 看点行 / 排期行）
      适合：系列内容的中场与片尾；不适合：单篇、没有下期；没有排期信息；需要大图
      可以变：看点 chip 1-3 枚；排期行固定 mono；封面可省
      槽位：n55-eyeno / n55-section / n55-title / n55-title-b / n55-v / n55-tag / n55-title-2 / n55-desc-1 / n55-kw-1 / n55-node-desc / n55-cp-1 / n55-cp-2 / n55-kw-2 / n55-desc-2 / n55-desc-3 / n55-kw-3 / n55-desc-4 / page-no
@@ -4281,7 +4152,7 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n56">
 <!-- ============ N56 · 感谢尾页 ============
-     用途：感谢页：全屏垂直居中（负空间即排版）——96px 衬线谢谢句
+     用途：感谢页：全屏垂直居中（负空间即排版）——100px 衬线谢谢句
      适合：全篇最后一张；不适合：不是末页；末页还要承载信息；谢谢句超 10 字
      可以变：谢谢句 ≤10 字；chip 2-3 枚；小卡可换入群码
      槽位：n56-eyeno / n56-section / n56-desc-1 / n56-desc-2 / n56-title-2 / n56-desc-3 / n56-desc-4 / n56-desc-5 / n56-desc-6 / n56-desc-7 / page-no
@@ -4352,86 +4223,13 @@ a{color:inherit;text-decoration:none;}
 
 <div class="gal-group" id="g-content">
   <div class="gal-group-head"><span class="num">CONTENT</span><h2>内容</h2><span class="hint">版式补空池 · 编排变体</span><span class="count"></span></div>
-<div class="gal-item" id="n57">
-<!-- ============ N57 · 编辑部侧栏 ============
-     用途：侧栏-主体双栏：左 1/3 竖排主张轨（mono 签 / 主张两行 / 展开行列表）
-     适合：一条主张 + 3-5 条展开的宣言式内容；不适合：需要配图；主张超 12 字两行；展开条多于 5 行
-     可以变：展开行 3-5 行；主张 ≤12 字两行
-     槽位：n57-eyeno / n57-section / n57-sn / items[]（no） / n57-count / n57-desc-1 / n57-desc-2 / items-2[]（claim,mark,desc） / page-no
-     限制：n57-eyeno≤2字符；items.no≤2字；items-2.claim≤11字；items-2.mark≤9字；items-2.desc≤23字；n57-section≤19字；n57-sn≤14字；n57-count≤2字；n57-desc-1≤5字；n57-desc-2≤10字；条数 3-5，短名对应 items[]；条数 3-5，短名对应 items-2[]
-
-     hl：无（本页无高亮词槽）
-     图槽：无
--->
-<section data-layout="N57-side-rail">
-  <div class="artwork-page cc-page n57" data-artwork data-size="1080x1440">
-
-
-
-<div class="cc-inner">
-  <div class="eye">
-<span class="logo"><span class="ph" data-sys="brand-logo" data-layer="sys-brand-logo" data-label="logo字" data-editable="text">咖</span></span>
-<span class="no" data-layer="n57-eyeno" data-label="序号" data-editable="text">{{n57-eyeno}}</span>
-<span class="t" data-layer="n57-section" data-label="节名" data-editable="text">{{n57-section}}</span>
-    <span class="rule">
-</span>
-    <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
-  </div>
-
-  <div class="rail-wrap">
-    <div class="rail">
-      <span class="rtag" data-layer="n57-sn" data-label="侧签名" data-editable="text">{{n57-sn}}</span>
-      <div class="rmain">
-<!-- repeat ×3-5: 单元 clone；条数区间 3-5（联动：行距固定自然堆叠），短名对应 items[] -->
-<span class="cc-txt" data-layer="n57-r-no" data-label="序号" data-editable="text" data-repeat="items">{{no}}</span>
-<br>
-<span class="v" data-layer="n57-count" data-label="数量" data-editable="text">{{n57-count}}</span>
-<br>
-<br>
-</div>
-      <div class="rrange">
-<span class="cc-txt" data-layer="n57-desc-1" data-label="说明" data-editable="text">{{n57-desc-1}}</span>
-<small data-layer="n57-desc-2" data-label="说明" data-editable="text">{{n57-desc-2}}</small>
-</div>
-    </div>
-    <div class="rows">
-      <!-- repeat ×3-5: 单元 clone；条数区间 3-5（联动：行距弹性均分），短名对应 items-2[] -->
-<div class="row" data-repeat="items-2">
-        <div class="rno" data-layer="n57-r-claim" data-label="主张" data-editable="text">{{claim}}</div>
-        <div class="rt" data-layer="n57-r-mark" data-label="标记" data-editable="text">{{mark}}</div>
-        <div class="rd" data-layer="n57-r-desc" data-label="说明" data-editable="text">{{desc}}</div>
-      </div>
-      
-      
-      
-    </div>
-  </div>
-
-    <div class="pg-footer">
-    <span class="left">
-<span class="dot">
-</span> <span data-sys="footer-id" data-layer="sys-footer-id" data-label="页脚署名" data-editable="text">咖啡备忘录 · 记录管理参考</span>
-</span>
-  <span class="pgno" data-sys="page-no" data-layer="sys-page-no" data-label="页码" data-editable="text">{{page-no}}</span>
-</div>
-<div class="progress">
-<i style="--p:80%">
-</i>
-</div>
-</div>
-
-  
-
-</div>
-</section>
-  </div>
 <div class="gal-item" id="n58">
 <!-- ============ N58 · 横带节奏 ============
      用途：全宽横带三叠：三条通栏横带（白 → 陶土晕 → 墨）
      适合：三条并列主张 / 三句品牌话术 / 三段宣言；不适合：横带不等于 3 条；需要配图；段落式长文
      可以变：横带 3 条固定；明暗顺序可换（白-晕-墨 最稳）
      槽位：n58-eyeno / n58-section / n58-title / n58-v / n58-no-1 / n58-desc-1 / n58-title-1 / n58-desc-2 / n58-desc-3 / n58-desc-4 / n58-no-2 / n58-desc-5 / n58-title-2 / n58-desc-6 / n58-desc-7 / n58-desc-8 / n58-no-3 / n58-desc-9 / n58-title-3 / n58-desc-10 / n58-desc-11 / page-no
-     限制：n58-eyeno≤2字符；n58-section≤20字；n58-title≤4字；n58-v≤4字；n58-no-1≤2字；n58-desc-1≤7字；n58-title-1≤2字；n58-desc-2≤4字；n58-desc-3≤12字；n58-desc-4≤3字；n58-no-2≤2字；n58-desc-5≤9字；n58-title-2≤2字；n58-desc-6≤4字；n58-desc-7≤12字；n58-desc-8≤4字；n58-no-3≤2字；n58-desc-9≤10字；n58-title-3≤2字；n58-desc-10≤12字；n58-desc-11≤3字；书脊铜钉可换 ✳ 或页码
+     限制：n58-eyeno≤2字符；n58-section≤20字；n58-title≤4字；n58-v≤4字；n58-no-1≤2字；n58-desc-1≤7字；n58-title-1≤2字；n58-desc-2≤4字；n58-desc-3≤12字；n58-desc-4≤3字；n58-no-2≤2字；n58-desc-5≤9字；n58-title-2≤2字；n58-desc-6≤4字；n58-desc-7≤12字；n58-desc-8≤4字；n58-no-3≤2字；n58-desc-9≤10字；n58-title-3≤2字；n58-desc-10≤12字；n58-desc-11≤3字
 
      hl：n58-v（高亮词槽）
      图槽：无
@@ -4516,11 +4314,11 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n59">
 <!-- ============ N59 · 书脊对开 ============
-     用途：对开双页：中央书脊（2px 陶土线 + ✳ 铜钉）把页面分成左右两页，各篇名 + 键值条目，双侧各一句结论
+     用途：对开双页：中央书脊（2px 陶土线 + 铜钉）把页面分成左右两页，各篇名 + 键值条目，双侧各一句结论
      适合：新旧做法 / 两个阵营 / Before-After 的清单式对照；不适合：只有一侧内容；每侧条目多于 4；需要配图
-     可以变：每侧条目 3-4 条；书脊铜钉可换 ✳ 或页码
-     槽位：n59-eyeno / n59-section / n59-title / n59-v / n59-staple / n59-old / n59-chapter-1 / items[]（key,value,desc） / n59-new / n59-chapter-2 / items-2[]（key,value,desc） / n59-verdict-1 / n59-kw-1 / n59-verdict-2 / page-no
-     限制：n59-eyeno≤2字符；items.key≤9字；items.value≤12字；items.desc≤14字；items-2.key≤11字；items-2.value≤6字；items-2.desc≤9字；n59-section≤21字；n59-title≤6字；n59-v≤6字；n59-staple≤2字；n59-old≤12字；n59-chapter-1≤4字；n59-new≤14字；n59-chapter-2≤4字；n59-verdict-1≤6字；n59-verdict-2≤20字；n59-kw-1≤3字；条数 3-4，短名对应 items[]；条数 3-4，短名对应 items-2[]
+     可以变：每侧条目 3-4 条；书脊铜钉为纯装饰圆点（不承载文字/序号）
+     槽位：n59-eyeno / n59-section / n59-title / n59-v / n59-old / n59-chapter-1 / items[]（key,value,desc） / n59-new / n59-chapter-2 / items-2[]（key,value,desc） / n59-verdict-1 / n59-kw-1 / n59-verdict-2 / page-no
+     限制：n59-eyeno≤2字符；items.key≤9字；items.value≤12字；items.desc≤14字；items-2.key≤11字；items-2.value≤6字；items-2.desc≤9字；n59-section≤21字；n59-title≤6字；n59-v≤6字；n59-old≤12字；n59-chapter-1≤4字；n59-new≤14字；n59-chapter-2≤4字；n59-verdict-1≤6字；n59-verdict-2≤20字；n59-kw-1≤3字；条数 3-4，短名对应 items[]；条数 3-4，短名对应 items-2[]
 
      hl：n59-v（高亮词槽）
      图槽：无
@@ -4546,7 +4344,7 @@ a{color:inherit;text-decoration:none;}
 
   <div class="spread">
     <div class="spine">
-<span class="stud" data-layer="n59-staple" data-label="书钉" data-editable="text">{{n59-staple}}</span>
+<span class="stud" aria-hidden="true"></span>
 </div>
     <div class="page old">
       <span class="ph old-p" data-layer="n59-old" data-label="前值" data-editable="text">{{n59-old}}</span>
@@ -4602,91 +4400,13 @@ a{color:inherit;text-decoration:none;}
 </div>
 </section>
   </div>
-<div class="gal-item" id="n61">
-<!-- ============ N61 · 账目行 ============
-     用途：收据式账目：标签 ………（点线引导）……… 数值的明细行列表，衬线合计行收尾，页脚双注可省
-     适合：成本 / 收益 / 清单式明细 + 一行合计；不适合：明细多于 7 行；没有数值可对账；需要图表
-     可以变：明细 4-7 行；合计行衬线大字固定收尾
-     槽位：n61-eyeno / n61-section / n61-title / n61-v / n61-title-b / n61-desc-1 / n61-no / rows[]（acct,value） / n61-acct / n61-total / n61-step-title / n61-footnote-1 / n61-footnote-2 / page-no
-     限制：n61-eyeno≤2字符；rows.acct≤5字；rows.value≤4字；n61-section≤16字；n61-title≤6字；n61-title-b≤3字；n61-v≤2字；n61-desc-1≤18字；n61-no≤15字；n61-acct≤6字；n61-total≤11字；n61-step-title≤2字；n61-footnote-1≤21字；n61-footnote-2≤17字；条数 4-7，短名对应 rows[]；可选：n61-footnote-1、n61-footnote-2
-
-     hl：n61-v（高亮词槽）
-     图槽：无
--->
-<section data-layout="N61-ledger">
-  <div class="artwork-page cc-page n61" data-artwork data-size="1080x1440">
-
-
-
-<div class="cc-inner">
-  <div class="eye">
-<span class="logo"><span class="ph" data-sys="brand-logo" data-layer="sys-brand-logo" data-label="logo字" data-editable="text">咖</span></span>
-<span class="no" data-layer="n61-eyeno" data-label="序号" data-editable="text">{{n61-eyeno}}</span>
-<span class="t" data-layer="n61-section" data-label="节名" data-editable="text">{{n61-section}}</span>
-    <span class="rule">
-</span>
-    <span class="right" data-sys="brand-name" data-layer="sys-brand-name" data-label="品牌名" data-editable="text">咖啡备忘录</span>
-  </div>
-
-  <h1 class="title">
-<span class="cc-txt" data-layer="n61-title" data-label="主标题" data-editable="text">{{n61-title}}</span><span class="v" data-layer="n61-v" data-label="高亮词" data-editable="text">{{n61-v}}</span><span class="cc-txt" data-layer="n61-title-b" data-label="主标题" data-editable="text">{{n61-title-b}}</span>
-</h1>
-
-  <div class="w-card receipt">
-    <div class="rhead">
-<span class="cc-txt" data-layer="n61-desc-1" data-label="说明" data-editable="text">{{n61-desc-1}}</span>
-<span class="rno" data-layer="n61-no" data-label="序号" data-editable="text">{{n61-no}}</span>
-</div>
-    <div class="ledger">
-      <!-- repeat ×4-7: 单元 clone；条数动态 4-7（下限防守：少于 4 台账偏疏；联动：行距弹性均分），短名对应 rows[] -->
-<div class="lrow" data-repeat="rows">
-<span class="lab" data-layer="n61-r-acct" data-label="账目名" data-editable="text">{{acct}}</span>
-<span class="leader">
-</span>
-<span class="val" data-layer="n61-r-value" data-label="值" data-editable="text">{{value}}</span>
-</div>
-      
-      
-      
-      
-      
-    </div>
-    <div class="rsum">
-<span class="lab" data-layer="n61-acct" data-label="账目名" data-editable="text">{{n61-acct}}</span>
-<span class="total" data-layer="n61-total" data-label="合计" data-editable="text">{{n61-total}}</span>
-</div>
-    <div class="rfoot">
-<span class="st" data-layer="n61-step-title" data-label="步骤标题" data-editable="text">{{n61-step-title}}</span>
-<span data-layer="n61-footnote-1" data-label="页脚注" data-optional data-editable="text">{{n61-footnote-1}}</span>
-<span data-layer="n61-footnote-2" data-label="页脚注" data-optional data-editable="text">{{n61-footnote-2}}</span>
-</div>
-  </div>
-
-    <div class="pg-footer">
-    <span class="left">
-<span class="dot">
-</span> <span data-sys="footer-id" data-layer="sys-footer-id" data-label="页脚署名" data-editable="text">咖啡备忘录 · 记录管理参考</span>
-</span>
-  <span class="pgno" data-sys="page-no" data-layer="sys-page-no" data-label="页码" data-editable="text">{{page-no}}</span>
-</div>
-<div class="progress">
-<i style="--p:86%">
-</i>
-</div>
-</div>
-
-  
-
-</div>
-</section>
-  </div>
 <div class="gal-item" id="n62">
 <!-- ============ N62 · 阶梯上行 ============
      用途：阶梯错位：四张卡沿对角线逐级上行（每级右上偏移一档）
      适合：四级递进、每级一个交付的流程页；不适合：级数不等于 4；层级之间无递进；需要配图
      可以变：四级固定；错位档距可微调（几何见 style.css .n62 注释）
      槽位：n62-eyeno / n62-section / n62-title / n62-v / n62-sub / n62-no-1 / n62-step-title-1 / n62-step-desc-1 / n62-desc-1 / n62-no-2 / n62-step-title-2 / n62-step-desc-2 / n62-desc-2 / n62-no-3 / n62-step-title-3 / n62-step-desc-3 / n62-desc-3 / n62-no-4 / n62-step-title-4 / n62-step-desc-4 / n62-desc-4 / n62-desc-5 / n62-desc-6 / page-no
-     限制：n62-eyeno≤2字符；n62-section≤16字；n62-title≤5字；n62-v≤6字；n62-sub≤30字；n62-no-1≤7字；n62-step-title-1≤4字；n62-step-desc-1≤17字；n62-desc-1≤12字；n62-no-2≤7字；n62-step-title-2≤10字；n62-step-desc-2≤17字；n62-desc-2≤12字；n62-no-3≤7字；n62-step-title-3≤5字；n62-step-desc-3≤14字；n62-desc-3≤12字；n62-no-4≤12字；n62-step-title-4≤5字；n62-step-desc-4≤18字；n62-desc-4≤12字；n62-desc-5≤4字；n62-desc-6≤34字；前卡描边 = 主角，垫卡不描边
+     限制：n62-eyeno≤2字符；n62-section≤16字；n62-title≤6字；n62-v≤3字（9.3 档单行总容量 9 字）；n62-sub≤30字；n62-no-1≤7字；n62-step-title-1≤4字；n62-step-desc-1≤17字；n62-desc-1≤12字；n62-no-2≤7字；n62-step-title-2≤10字；n62-step-desc-2≤17字；n62-desc-2≤12字；n62-no-3≤7字；n62-step-title-3≤5字；n62-step-desc-3≤14字；n62-desc-3≤12字；n62-no-4≤12字；n62-step-title-4≤5字；n62-step-desc-4≤18字；n62-desc-4≤12字；n62-desc-5≤4字；n62-desc-6≤34字；前卡描边 = 主角，垫卡不描边
 
      hl：n62-v（高亮词槽）
      图槽：无
@@ -4768,7 +4488,7 @@ a{color:inherit;text-decoration:none;}
      适合：三层包含结构的主次展示；不适合：层数不等于 3；三层之间无主次；需要配图
      可以变：三层固定；前卡描边 = 主角，垫卡不描边
      槽位：n63-eyeno / n63-section / n63-title / n63-v / n63-desc-1 / n63-desc-2 / n63-desc-3 / n63-desc-4 / n63-desc-5 / n63-desc-6 / n63-desc-7 / n63-desc-8 / n63-desc-9 / n63-tag / n63-desc-10 / n63-desc-11 / page-no
-     限制：n63-eyeno≤2字符；n63-section≤17字；n63-title≤6字；n63-v≤5字；n63-desc-1≤10字；n63-desc-2≤2字；n63-desc-3≤15字；n63-desc-4≤10字；n63-desc-5≤2字；n63-desc-6≤16字；n63-desc-7≤10字；n63-desc-8≤5字；n63-desc-9≤31字；n63-tag≤10字；n63-desc-10≤4字；n63-desc-11≤35字
+     限制：n63-eyeno≤2字符；n63-section≤17字；n63-title≤5字；n63-v≤4字（9.3 档单行总容量 9 字）；n63-desc-1≤10字；n63-desc-2≤2字；n63-desc-3≤15字；n63-desc-4≤10字；n63-desc-5≤2字；n63-desc-6≤16字；n63-desc-7≤10字；n63-desc-8≤5字；n63-desc-9≤31字；n63-tag≤10字；n63-desc-10≤4字；n63-desc-11≤35字
 
      hl：n63-v（高亮词槽）
      图槽：无
@@ -4836,14 +4556,14 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n66">
 <!-- ============ N66 · 顶图带三柱 ============
-     用途：上带下柱：21:9 通栏图带贴顶（ph-img），下方三柱
-     适合：一张主视觉 + 三条延伸路线的收束页；不适合：柱不等于 3 条；无 21:9 横图；柱内需要长文
-     可以变：三柱顶线色轮换固定；图带可换 2:1
+     用途：上带下柱：3:2 通栏图带贴顶（ph-img），下方三柱等分余高
+     适合：一张主视觉 + 三条延伸路线的收束页；不适合：柱不等于 3 条；无 3:2 横图；柱内需要长文
+     可以变：三柱顶线色轮换固定；图带可换 21:9 细带（需同步改 data-ratio）
      槽位：n66-eyeno / n66-section / n66-title / n66-v / n66-title-b / n66-desc-1 / n66-desc-2 / n66-pillar-1 / n66-pillar-word-1 / n66-desc-3 / n66-pillar-2 / n66-pillar-word-2 / n66-desc-4 / n66-pillar-3 / n66-pillar-word-3 / n66-desc-5 / n66-desc-6 / n66-kw / n66-desc-7 / page-no
-     限制：n66-eyeno≤2字符；n66-section≤24字；n66-title≤5字；n66-title-b≤2字；n66-v≤3字；n66-desc-1≤4字；n66-desc-2≤20字；n66-pillar-1≤13字；n66-pillar-word-1≤6字；n66-desc-3≤34字；n66-pillar-2≤14字；n66-pillar-word-2≤6字；n66-desc-4≤28字；n66-pillar-3≤13字；n66-pillar-word-3≤5字；n66-desc-5≤21字；n66-desc-6≤5字；n66-desc-7≤40字；n66-kw≤9字；数字一色陶土，进行中行绿点标记
+     限制：n66-eyeno≤2字符；n66-section≤24字；n66-title≤5字；n66-title-b≤2字；n66-v≤2字；n66-desc-1≤4字；n66-desc-2≤20字；n66-pillar-1≤13字；n66-pillar-word-1≤6字；n66-desc-3≤34字；n66-pillar-2≤14字；n66-pillar-word-2≤6字；n66-desc-4≤28字；n66-pillar-3≤13字；n66-pillar-word-3≤5字；n66-desc-5≤21字；n66-desc-6≤5字；n66-desc-7≤40字；n66-kw≤9字；数字一色陶土，进行中行绿点标记
 
      hl：n66-v（高亮词槽）
-     图槽：21:9 cover ×1（n66-img）
+     图槽：3:2 cover ×1（n66-img）
 -->
 <section data-layout="N66-hero-band">
   <div class="artwork-page cc-page n66" data-artwork data-size="1080x1440">
@@ -4866,8 +4586,8 @@ a{color:inherit;text-decoration:none;}
 
   <div class="shot bandshot">
     <div class="ph-img" data-fit="cover" data-filled>
-<img class="ph-img__img" data-slot="image" data-layer="n66-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="21:9">
-<span class="ph-img__label">SCREENSHOT · 装完首屏全景 · 21:9</span>
+<img class="ph-img__img" data-slot="image" data-layer="n66-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="3:2">
+<span class="ph-img__label">SCREENSHOT · 装完首屏全景 · 3:2</span>
 </div>
   </div>
   <div class="cap-row">
@@ -4924,7 +4644,7 @@ a{color:inherit;text-decoration:none;}
      适合：阶段复盘 / 编年推进（有当前态的 4 段叙事）；不适合：没有时间递进；段数多于 5；需要配图
      可以变：行 3-5 行；数字一色陶土，进行中行绿点标记
      槽位：n67-eyeno / n67-section / n67-title / n67-v / rows[]（title,desc-1,big,desc-2） / n67-desc-1 / n67-kw / n67-desc-2 / page-no
-     限制：n67-eyeno≤2字符；rows.title≤2字；rows.desc-1≤5字；rows.big≤5字；rows.desc-2≤31字；n67-section≤25字；n67-title≤7字；n67-v≤6字；n67-desc-1≤5字；n67-desc-2≤29字；n67-kw≤3字；条数 3-5，短名对应 rows[]；可选：rows.big
+     限制：n67-eyeno≤2字符；rows.title≤2字；rows.desc-1≤5字；rows.big≤5字；rows.desc-2≤31字；n67-section≤25字；n67-title≤6字；n67-v≤3字（9.3 档单行总容量 9 字）；n67-desc-1≤5字；n67-desc-2≤29字；n67-kw≤3字；条数 3-5，短名对应 rows[]；可选：rows.big
 
      hl：n67-v（高亮词槽）
      图槽：无
@@ -5084,14 +4804,14 @@ a{color:inherit;text-decoration:none;}
   </div>
 <div class="gal-item" id="n70">
 <!-- ============ N70 · 侧签页 ============
-     用途：侧签导航：右缘四枚竖叠签（激活签陶土实底白字，未激活签白底描边，左接面板内容）
-     适合：方案 / 档位 / 分节的「当前态」展示（一屏一面板）；不适合：需同屏并列多态；签多于 4 枚；面板文字超限
-     可以变：签 3-4 枚；激活签内容 = 标题 + 两段 + 两行数据
-     槽位：n70-eyeno / n70-section / n70-title / n70-v / n70-cat / n70-title-1 / n70-v-b / n70-title-2 / n70-body-1 / n70-kw-1 / n70-body-2 / n70-key-1 / n70-value-1 / n70-key-2 / n70-value-2 / n70-desc-1 / n70-kw-2 / n70-desc-2 / n70-sn / n70-arrow / stats[]（title,yes） / n70-hint / page-no
-     限制：n70-eyeno≤2字符；stats.title≤12字；stats.yes≤2字；n70-section≤19字；n70-title≤6字；n70-v≤5字；n70-cat≤11字；n70-title-1≤4字；n70-title-2≤5字；n70-v-b≤3字；n70-body-1≤15字；n70-body-2≤40字；n70-kw-1≤6字；n70-key-1≤4字；n70-value-1≤8字；n70-key-2≤4字；n70-value-2≤11字；n70-desc-1≤6字；n70-desc-2≤30字；n70-kw-2≤8字；n70-sn≤11字；n70-arrow≤2字；n70-hint≤14字；条数 3-4，短名对应 stats[]；可选：n70-hint
+     用途：侧签导航：左面板（分类 + 标题 + 正文 + 4:3 图槽 + 两行数据 + 说明）撑满版心，右缘四枚竖叠签（激活签陶土实底白字，未激活签白底描边）
+     适合：方案 / 档位 / 分节的「当前态」展示（一屏一面板 + 一张主视觉）；不适合：需同屏并列多态；签多于 4 枚；面板文字超限
+     可以变：签 3-4 枚；每签 = 小标记（箭头 / 支持位）+ 签主名；图槽可换 3:2（需同步改 data-ratio）
+     槽位：n70-eyeno / n70-section / n70-title / n70-v / n70-img（图槽） / n70-cat / n70-title-1 / n70-v-b / n70-title-2 / n70-body-1 / n70-kw-1 / n70-body-2 / n70-key-1 / n70-value-1 / n70-key-2 / n70-value-2 / n70-desc-1 / n70-kw-2 / n70-desc-2 / n70-sn / n70-arrow / stats[]（title,yes） / n70-hint / page-no
+     限制：n70-eyeno≤2字符；stats.title≤12字；stats.yes≤2字；n70-section≤19字；n70-title≤6字；n70-v≤5字；n70-cat≤11字；n70-title-1≤4字；n70-title-2≤5字；n70-v-b≤3字；n70-body-1≤15字；n70-body-2≤40字；n70-kw-1≤6字；n70-key-1≤4字；n70-value-1≤8字；n70-key-2≤4字；n70-value-2≤11字；n70-desc-1≤6字；n70-desc-2≤30字；n70-kw-2≤8字；n70-sn≤11字；n70-arrow≤2字；n70-hint≤14字；条数 3-4，短名对应 stats[]；可选：n70-hint；图槽固定 4:3 cover
 
      hl：n70-v / n70-v-b（高亮词槽，2 处）
-     图槽：无
+     图槽：4:3 cover ×1（n70-img）
 -->
 <section data-layout="N70-side-tabs">
   <div class="artwork-page cc-page n70" data-artwork data-size="1080x1440">
@@ -5125,6 +4845,12 @@ a{color:inherit;text-decoration:none;}
 <b data-layer="n70-kw-1" data-label="重点词" data-editable="text">{{n70-kw-1}}</b>
 <span class="cc-txt" data-layer="n70-body-2" data-label="正文" data-editable="text">{{n70-body-2}}</span>
 </p>
+      <div class="shot">
+        <div class="ph-img" data-fit="cover" data-filled>
+<img class="ph-img__img" data-slot="image" data-layer="n70-img" data-label="图槽" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP4//8/AwAI/AL+eMSysAAAAABJRU5ErkJggg==" alt="" data-ratio="4:3">
+<span class="ph-img__label">SCREENSHOT · 面板主视觉 · 4:3</span>
+</div>
+      </div>
       <div class="pdata">
         <div class="prow">
 <span class="pk" data-layer="n70-key-1" data-label="键" data-editable="text">{{n70-key-1}}</span>
@@ -5145,17 +4871,17 @@ a{color:inherit;text-decoration:none;}
     </div>
     <div class="tabs">
       <div class="stab on">
-<div class="sn" data-layer="n70-sn" data-label="侧签名" data-editable="text">{{n70-sn}}</div>
-<div class="sw" data-layer="n70-arrow" data-label="箭头" data-editable="text">{{n70-arrow}}</div>
+<div class="sn" data-layer="n70-arrow" data-label="箭头" data-editable="text">{{n70-arrow}}</div>
+<div class="sw" data-layer="n70-sn" data-label="侧签名" data-editable="text">{{n70-sn}}</div>
 </div>
       <!-- repeat ×3-4: 单元 clone；条数区间 3-4（联动：行距固定自然堆叠），短名对应 stats[] -->
 <div class="stab" data-repeat="stats">
 <div class="sn">
-<span class="cc-txt" data-layer="n70-r-title" data-label="标题" data-editable="text">{{title}}</span>
+<span class="cc-txt" data-layer="n70-r-yes" data-label="支持" data-editable="text">{{yes}}</span>
 <span class="next-dot">
 </span>
 </div>
-<div class="sw" data-layer="n70-r-yes" data-label="支持" data-editable="text">{{yes}}</div>
+<div class="sw" data-layer="n70-r-title" data-label="标题" data-editable="text">{{title}}</div>
 </div>
       
       

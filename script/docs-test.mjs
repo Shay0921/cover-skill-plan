@@ -132,6 +132,8 @@ for (const style of styleDirs) {
 
     // ③④ 配对：逐 section 栈式解析；占位符归最近的 data-layer 祖先
     const VOID = new Set(['img', 'br', 'hr', 'input', 'meta', 'link']);
+    // 图槽判据统一走本函数：nXX-img* 为常规图槽，n38-flow 为拓扑图槽（N38 换成 SVG 产出图）
+    const isImageSlot = (L) => /^n\d{1,2}-img(-[a-z0-9]+)?$/.test(L) || L === 'n38-flow';
     const secRe = /<section[^>]*data-layout="([^"]+)"[^>]*>/g;
     const unowned = [];     // 占位符无属主
     const mismatched = [];  // 键名与契约不符（含图槽带占位符）
@@ -169,7 +171,7 @@ for (const style of styleDirs) {
           if (!L) { unowned.push(`${sec[1]}: {{${key}}} 无 data-layer 属主`); continue; }
           consumed.set(L, (consumed.get(L) || 0) + 1);
           if (L.startsWith('sys-')) continue;                    // 系统槽：键名由 render 契约管
-          if (/^n\d{1,2}-img(-[a-z0-9]+)?$/.test(L)) { mismatched.push(`${sec[1]}: 图槽 ${L} 不应带占位符 {{${key}}}`); continue; }
+          if (isImageSlot(L)) { mismatched.push(`${sec[1]}: 图槽 ${L} 不应带占位符 {{${key}}}`); continue; }
           const rm = L.match(/^n\d{1,2}-r\d*-(.+)$/);
           const expect = rm ? rm[1] : L;                          // repeat 槽裸键；固定槽同名
           if (key !== expect) mismatched.push(`${sec[1]}: {{${key}}} 在 ${L}（期望 {{${expect}}}）`);
@@ -186,7 +188,7 @@ for (const style of styleDirs) {
     for (const L of sectionLayers) {
       if (consumed.get(L)) continue;
       if (L.startsWith('sys-')) continue;
-      if (/^n\d{1,2}-img(-[a-z0-9]+)?$/.test(L)) continue;
+      if (isImageSlot(L)) continue;
       if (staticSlots.has(L)) continue;
       unfilled.push(L);
     }

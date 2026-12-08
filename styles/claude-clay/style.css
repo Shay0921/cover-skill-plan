@@ -11,7 +11,6 @@
   --ink: var(--c-141413);
   --body: var(--c-4e4c48);
   --muted: var(--c-b0aea5);
-  --faint: var(--c-d9d6cd);
   --clay: var(--c-d97757);
   --clay-deep: var(--c-c2603f);
   --clay-soft: var(--c-f7eae2);
@@ -45,20 +44,17 @@
   --fs-18-52: 18.52cqw;   /* 200.0px · 引号巨字 .qmark / .qmark2 */
   --fs-10:    10.00cqw;   /* 108.0px · 封面主标 N01 / N04 / N05 的 .title（母版分区覆盖） */
   --fs-9-3:    9.30cqw;   /* 100.4px · 共享 .title 默认；金句三处 N09 .quote / N54 .endquote / N56 .thanks */
-  --fs-7-78:   7.78cqw;   /*  84.0px · N44 数据大数字 .big（与金句解绑后仅此一处） */
+  --fs-7-78:   7.78cqw;   /*  84.0px · N44 数据大数字 .big */
   --fs-6-67:   6.67cqw;   /*  72.0px · 数据大字 .bignum */
   --fs-5-93:   5.93cqw;   /*  64.0px · 密集页标题，22 张母版 + N19（原 5-74 并入） */
   --fs-5-19:   5.19cqw;   /*  56.1px · 中号数据 .big / .total / .pp / .rrange（原 5-37 并入） */
   --fs-4-81:   4.81cqw;   /*  51.9px · 卡片大数 .big（原 5 并入） */
-  --fs-3-89:   3.89cqw;   /*  42.0px · 次标题 .n-t / .rmain / .p-title（原 4-07 并入） */
-  --fs-3-52:   3.52cqw;   /*  38.0px · 卡片标题 .t / .cw / .g-cn / .r-name（原 3-33、3-7 并入） */
-  --fs-3-15:   3.15cqw;   /*  34.0px · 名称 .name / .bmain（原 3-24 并入） */
+  --fs-3-52:   3.52cqw;   /*  38.0px · 卡片标题/次标题/名称统一档：.t / .cw / .g-cn / .r-name / .name / .bmain / .n-t / .rmain / .p-title（原 3-33、3-7、3-24、4-07 并入；2026-12-08 合并 34/42px） */
   --fs-2-78:   2.78cqw;   /*  30.0px · 副题 / 引导句 / .body-p 正文红线（原 2-59、2-69、2-87、2-96 并入） */
   --fs-2-41:   2.41cqw;   /*  26.0px · 条目标题 .t（原 2-31、2-5 并入） */
-  --fs-2-04:   2.04cqw;   /*  22.0px · 条目说明正文（原 1-85、1-94、2-13、2-22 并入） */
+  --fs-2-04:   2.04cqw;   /*  22.0px · 条目说明正文；N38 角标/胶囊/计数原 10px 档并入（原 1-85、1-94、2-13、2-22、1-02 并入） */
   --fs-1-67:   1.67cqw;   /*  18.0px · 序号 / 小字 / 图注（原 1-48、1-57、1-76 并入） */
   --fs-1-3:    1.30cqw;   /*  14.0px · 微标签 / 图注（原 1-11、1-2、1-39 并入） */
-  --fs-0-93:   0.93cqw;   /*  10.0px · 角标 / 胶囊 / 计数（原 1-02 并入） */
 }
 /* ===== 行高档 ===== */
 :root{
@@ -519,7 +515,7 @@ html, body{
 }
 
 .step-card .name{
-  font-size:var(--fs-3-15);
+  font-size:var(--fs-3-52);
   font-weight:700;
   color:var(--ink);
   margin-top:var(--space-1-11)
@@ -656,8 +652,10 @@ html, body{
   flex:none;
   display:flex;
   align-items:center;
-  margin:0 -72px;
-  padding:var(--space-2-41) var(--space-6-67) var(--space-2-96);
+  /* 内缩不出血（对齐 tech-blue）：不再用 margin:0 -72px 抵消 .cc-inner 的左右 padding，
+     页脚留在 72px 安全区内，分隔线随之内缩；左右 padding 归零，文字绝对位置不变 */
+  margin:0;
+  padding:var(--space-2-41) 0 var(--space-2-96);
   margin-top:auto;
   border-top:var(--space-0-14) solid var(--card-line);
   font-family:var(--mono);
@@ -675,7 +673,7 @@ html, body{
 }
 
 .pg-footer .dot::before{
-  content:"✳";
+  content:"";
   color:var(--clay)
 }
 
@@ -778,11 +776,11 @@ html, body{
 }
 
 .shot--window::after{
-  /* mac 红绿灯：主圆 + 两个 box-shadow 副圆 */
+  /* mac 红绿灯：主圆 + 两个 box-shadow 副圆；定位在标题栏垂直中心（左上角） */
   content:"";
   position:absolute;
   left:var(--space-2-04);
-  top:50%;
+  top:calc(var(--space-4-07) / 2);
   transform:translateY(-50%);
   width:var(--space-1-48);
   height:var(--space-1-48);
@@ -794,8 +792,8 @@ html, body{
 
 .progress{
   position:absolute;
-  left:0;
-  right:0;
+  left:var(--space-6-67);
+  right:var(--space-6-67);
   bottom:0;
   height:var(--space-0-56);
   z-index:3;
@@ -862,10 +860,6 @@ html, body{
   display:flex;
   flex-direction:column;
   position:static
-}
-
-.pg-footer .page-no{
-  margin-left:var(--space-1-11)
 }
 
 .artwork-page.cc-page > *, .cc-inner > *:not(.progress){
@@ -1842,7 +1836,7 @@ html, body{
   border-top:var(--space-0-09) solid var(--card-line);
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-6)
 }
 
@@ -1917,89 +1911,6 @@ html, body{
 
 /* helper 私有类 → 母版分区语义选择器 */
 .n14 [data-layer="n14-r-desc-2"]{ display:block }  /* n14-x21 */
-
-/* ---------- N15 · 带图格 ---------- */
-
-.n15 .tg-wrap{
-  display:grid;
-  grid-template-columns:1.15fr 1fr;
-  gap:var(--space-2-41);
-  margin-top:var(--space-3-7);
-  flex:1;
-  margin-bottom:var(--space-2-59)
-}
-
-.n15 .tg-rows{
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  padding:var(--space-0-56) 0
-}
-
-.n15 .tg-row{
-  display:flex;
-  align-items:flex-start;
-  gap:var(--space-1-48);
-  padding:var(--space-1-3) var(--space-0-37);
-  border-bottom:var(--space-0-09) solid var(--card-line)
-}
-
-.n15 .tg-row:last-child{
-  border-bottom:none
-}
-
-.n15 .tg-row .no{
-  flex:none;
-  font-family:var(--mono);
-  font-size:var(--fs-1-67);
-  font-weight:700;
-  color:var(--clay);
-  width:var(--space-3-52);
-  margin-top:var(--space-0-28)
-}
-
-.n15 .tg-row .t{
-  font-size:var(--fs-2-04);
-  font-weight:700;
-  color:var(--ink);
-  line-height:var(--lh-1-3)
-}
-
-.n15 .tg-row .d{
-  font-size:var(--fs-1-67);
-  color:var(--muted);
-  margin-top:var(--space-0-65);
-  line-height:var(--lh-1-5)
-}
-
-.n15 .tg-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:var(--space-1-11);
-  align-content:space-between
-}
-
-.n15 .tg-grid .shot{
-  aspect-ratio:3/4
-}
-
-.n15 .tg-grid .ph-img{
-  position:absolute;
-  inset:0;
-  display:grid;
-  place-items:center;
-  background:var(--shot-ph-bg)
-}
-
-.n15 .tg-grid .ph-img__label{
-  font-size:var(--fs-1-3)
-}
-
-
-/* helper 私有类 → 母版分区语义选择器 */
-.n15 .title{ font-size:var(--fs-5-93) }  /* n15-x10 */
-.n15 [data-layer="n15-r-title"]{ display:block }  /* n15-x19 */
-.n15 [data-layer="n15-r-desc"]{ display:block }  /* n15-x20 */
 
 /* ---------- N16 · 误区避雷 ---------- */
 
@@ -2200,11 +2111,6 @@ html, body{
   background:var(--shot-ph-bg)
 }
 
-.n19 .wall9 .shot.hot{
-  border:var(--space-0-19) solid var(--clay);
-  box-shadow:0 var(--space-0-56) var(--space-2-04) rgba(217,119,87,.14)
-}
-
 .n19 .wall9 .ph-img__label{
   font-size:var(--fs-1-67)
 }
@@ -2219,8 +2125,8 @@ html, body{
 .n22 .ggroups{
   display:flex;
   flex-direction:column;
-  gap:var(--space-2-22);
-  margin-top:var(--space-3-33)
+  gap:var(--space-1-11);
+  margin-top:var(--space-1-11)
 }
 
 .n22 .ggroup .ghead{
@@ -2256,7 +2162,7 @@ html, body{
 }
 
 .n22 .ggroup .shot{
-  height:var(--space-21-11)
+  aspect-ratio:1/1  /* 常见方图比例，304×304；组间距同步压缩防溢出 */
 }
 
 .n22 .ggroup .shot .ph-img{
@@ -2453,7 +2359,7 @@ html, body{
   margin-top:var(--space-0-93);
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-4)
 }
 
@@ -2651,6 +2557,9 @@ html, body{
 }
 
 .n30 .title{
+  /* 单步深挖页：大图+双栏内容最满，标题用共享 9.3 档(100px)两行会把页脚顶出画布 10px（页码出血）。
+     收到密集页档 5-93(64px)，与 N08/N32 等密集页标题统一，页脚安全余量最大。 */
+  font-size:var(--fs-5-93);
   margin-top:var(--space-3-33)
 }
 
@@ -2667,7 +2576,10 @@ html, body{
   grid-template-columns:1fr 1.12fr;
   gap:var(--space-2-41);
   margin-top:var(--space-1-85);
-  align-items:start
+  /* stretch：行高=较高一栏（rail 或 checks），矮栏自动拉齐——3/4 条检查点两栏永远同高，
+     页面总高不变（行高本就取 max），页脚安全判据不受影响。不可回 start（矮栏会留底部空白），
+     也不可写 min-height（写死值不随内容自适应）。 */
+  align-items:stretch
 }
 
 .n30 .rail{
@@ -2735,7 +2647,12 @@ html, body{
 }
 
 .n30 .checks{
-  padding:var(--space-2-59) var(--space-3-15)
+  padding:var(--space-2-59) var(--space-3-15);
+  /* 配合 .sd 的 stretch：卡片被拉到与 rail 同高时，多余高度经下方 .ck 的 auto margin
+     均摊进行距（头部分布均匀），不会在卡片底部堆死空白；4 条放满无余量时 auto=0，
+     由 padding-top 兜底行距，间距不丢。 */
+  display:flex;
+  flex-direction:column
 }
 
 .n30 .checks .h{
@@ -2750,7 +2667,9 @@ html, body{
   display:flex;
   align-items:flex-start;
   gap:var(--space-1-3);
-  margin-top:var(--space-1-85);
+  /* auto 均摊卡片拉伸出的余量；padding-top 保底行距（余量为 0 时 auto 收 0，间距仍在） */
+  margin-top:auto;
+  padding-top:var(--space-1-85);
   font-size:var(--fs-2-04);
   line-height:var(--lh-1-55);
   color:var(--ink);
@@ -2860,7 +2779,7 @@ html, body{
   margin:var(--space-2-41) 0;
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-16)
 }
 
@@ -2893,12 +2812,18 @@ html, body{
 
 .n32 .term{
   margin-top:var(--space-1-48);
+  /* 纵向缺口对策（6 行终端撑满时溢出 14px）：margin-bottom 2-78→1-11、上下 padding 2-04→1-67，
+     共省 26px；行距 lh-1-9 不动（「行距固定」约束）。仅覆盖 N32，共享 .term（N36/N41 在用）不受影响。 */
+  margin-bottom:var(--space-1-11);
   font-size:var(--fs-2-04);
   line-height:var(--lh-1-9);
-  padding:var(--space-2-04) var(--space-3-52)
+  padding:var(--space-1-67) var(--space-3-52)
 }
 
 .n32 .title{
+  /* 密集页档（64px）：终端块+3:2 大图内容满，标题与 N30/N08 等密集页统一，
+     降档省出的纵向空间留给终端 3-6 行的弹性 */
+  font-size:var(--fs-5-93);
   margin-top:var(--space-2-04)
 }
 
@@ -3012,7 +2937,7 @@ html, body{
   border-top:var(--space-0-09) dashed var(--card-line);
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint)
+  color:var(--body)
 }
 
 .n33 .chatinput .send{
@@ -3440,188 +3365,17 @@ html, body{
 
 .n38 .flow-card{
   position:relative;
-  background:var(--card);
-  border:var(--space-0-14) solid var(--card-line);
-  border-radius:var(--radius-1-85);
+  /* 保留原 flow-card 的固定高度，避免换成图槽后把页脚顶出画布 */
   height:var(--space-51-85);
   margin-top:var(--space-1-85);
-  overflow:hidden;
-  padding:var(--space-1-85) var(--space-2-22)
+  overflow:hidden
 }
 
-.n38 .flow-card .cols{
-  display:flex;
-  justify-content:space-between;
-  gap:var(--space-1-48);
-  height:100%
-}
-
-.n38 .src-col{
-  width:var(--space-17-22);
-  display:flex;
-  flex-direction:column;
-  gap:var(--space-0-93);
-  justify-content:center
-}
-
-.n38 .src-group{
-  background:var(--bg);
-  border:var(--space-0-14) solid var(--card-line);
-  border-radius:var(--radius-0-83);
-  padding:var(--space-0-93) var(--space-1-11)
-}
-
-.n38 .src-group .k{
-  font-family:var(--mono);
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--muted);
-  letter-spacing:var(--ls-6);
-  display:flex;
-  align-items:center;
-  gap:var(--space-0-74)
-}
-
-.n38 .src-group .tags{
-  display:flex;
-  flex-wrap:wrap;
-  gap:var(--space-0-56);
-  margin-top:var(--space-0-46)
-}
-
-.n38 .src-group .tag{
-  display:inline-flex;
-  align-items:center;
-  gap:var(--space-0-46);
-  background:var(--card);
-  border:var(--space-0-14) solid var(--card-line);
-  border-radius:999px;
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--ink);
-  padding:var(--space-0-46) var(--space-0-93)
-}
-
-.n38 .src-group .tag i{
-  width:var(--space-1-11);
-  height:var(--space-1-11);
-  border-radius:var(--radius-0-37);
-  background:var(--clay)
-}
-
-.n38 .src-group .tag i.g{
-  background:var(--c-e5484d)
-}
-
-.n38 .src-group .tag i.o{
-  background:var(--c-f76b15)
-}
-
-.n38 .src-group .cnt{
-  margin-left:auto;
-  font-family:var(--mono);
-  font-size:var(--fs-0-93);
-  color:var(--c-fff);
-  background:var(--c-141413);
-  border-radius:var(--radius-0-56);
-  padding:var(--space-0-28) var(--space-0-65)
-}
-
-.n38 .hub{
-  align-self:center;
-  flex:none;
-  width:var(--space-15-56);
-  text-align:center;
-  background:var(--card);
-  border:var(--space-0-14) solid var(--card-line);
-  border-radius:var(--radius-0-83);
-  padding:var(--space-1-85) var(--space-1-11);
-  box-shadow:0 var(--space-0-56) var(--space-1-67) rgba(20,20,19,.08)
-}
-
-.n38 .hub .n{
-  font-size:var(--fs-2-04);
-  font-weight:700;
-  color:var(--ink)
-}
-
-.n38 .hub .s{
-  font-family:var(--mono);
-  font-size:var(--fs-0-93);
-  color:var(--muted);
-  letter-spacing:var(--ls-14);
-  margin-top:var(--space-0-74);
-  line-height:var(--lh-1-7)
-}
-
-.n38 .out-col{
-  width:var(--space-21-85);
-  display:flex;
-  flex-direction:column;
-  gap:var(--space-0-93);
-  justify-content:center
-}
-
-.n38 .out-card{
-  background:var(--card);
-  border:var(--space-0-14) solid var(--card-line);
-  border-radius:var(--radius-0-83);
-  padding:var(--space-0-93) var(--space-1-11)
-}
-
-.n38 .out-card .hd{
-  display:flex;
-  align-items:center;
-  gap:var(--space-0-74)
-}
-
-.n38 .out-card .t{
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--ink);
-  flex:1;
-  line-height:var(--lh-1-3)
-}
-
-.n38 .out-card .cnt{
-  font-family:var(--mono);
-  font-size:var(--fs-0-93);
-  color:var(--c-fff);
-  background:var(--c-141413);
-  border-radius:var(--radius-0-56);
-  padding:var(--space-0-28) var(--space-0-56)
-}
-
-.n38 .out-card .pill{
-  display:inline-block;
-  margin-top:var(--space-0-56);
-  font-size:var(--fs-0-93);
-  color:var(--ink);
-  background:var(--bg);
-  border:var(--space-0-09) solid var(--card-line);
-  border-radius:999px;
-  padding:var(--space-0-28) var(--space-0-74)
-}
-
-.n38 .out-card .btn{
-  display:inline-block;
-  margin-top:var(--space-0-56);
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--c-fff);
-  background:var(--clay);
-  border-radius:var(--radius-0-74);
-  padding:var(--space-0-46) var(--space-0-93)
-}
-
-.n38 .out-card .quote{
-  margin-top:var(--space-0-56);
-  font-size:var(--fs-1-3);
-  color:var(--body);
-  background:var(--bg);
-  border-radius:var(--radius-0-74);
-  padding:var(--space-0-56) var(--space-0-83);
-  line-height:var(--lh-1-5)
+.n38 .flow-card .ph-img{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center
 }
 
 .n38 .duo{
@@ -3937,7 +3691,7 @@ html, body{
 }
 
 .n40 .vt td .no-s{
-  color:var(--faint)
+  color:var(--body)
 }
 
 .n40 .vt .col-hot{
@@ -3982,7 +3736,9 @@ html, body{
   grid-template-columns:1fr 1fr;
   gap:var(--space-2-04);
   margin-top:var(--space-4-81);
-  align-items:start
+  /* stretch：左右条数可不同（3-9），grid 行高取两卡 max，矮卡自动拉齐等高；
+     不可回 start（条数不等时两卡高度不同） */
+  align-items:stretch
 }
 
 .n41 .pcard{
@@ -4134,6 +3890,7 @@ html, body{
 
 
 /* helper 私有类 → 母版分区语义选择器 */
+.n43 .title{ font-size:var(--fs-5-93) }  /* 主标题降一档：9.3 档(100px)→5.93 档(64px)，双列大图+点列+特写内容满，留出页脚余量 */
 .n43 .cap-row{ margin-top:var(--space-0-93) }  /* 流级图注行 1-3→0-93（duo 内 1-67 不受影响） */
 .n43 .note-block{ margin-top:var(--space-0-93); margin-bottom:0; padding-bottom:var(--space-1-85) }  /* x43 改——基类 mb 30px + 各段间距叠加致页脚溢出 56px，三级收敛后页脚回标准位 */
 
@@ -4141,12 +3898,17 @@ html, body{
 
 .n44 .metrics{
   display:grid;
-  grid-template-columns:1fr 1fr 1fr;
+  grid-template-columns:repeat(3,1fr);
   grid-auto-rows:1fr;
   gap:var(--space-2-04);
   margin-top:var(--space-4-07);
   flex:1;
   min-height:0
+}
+
+/* 4 卡 → 2×2 双行；6 卡保持 3×2 双行。5 卡不合法（说明头禁止），落 3+2 不保证等宽双行 */
+.n44 .metrics:not(:has(> .metric-card:nth-child(5))){
+  grid-template-columns:repeat(2,1fr)
 }
 
 .n44 .metric-card{
@@ -4174,7 +3936,7 @@ html, body{
 .n44 .metric-card .src{
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   margin-top:auto;
   padding-top:var(--space-1-48);
   letter-spacing:var(--ls-4)
@@ -4207,13 +3969,22 @@ html, body{
 
 .n45 .chart{
   margin-top:var(--space-3-7);
-  padding:var(--space-2-78) var(--space-3-7) var(--space-3-15)
+  padding:var(--space-2-78) var(--space-3-7) var(--space-3-15);
+  /* 母版自身吸收剩余高度：条形区撑满，head/条/foot 用 space-between 分布，
+     不再把空白全堆到 note-block 与页脚之间（即兴补空只管 custom 页，母版留白要修弹性） */
+  flex:1;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  gap:var(--space-2-22);
+  justify-content:space-between
 }
 
 .n45 .ch-head{
   display:flex;
   align-items:baseline;
   gap:var(--space-1-3);
+  flex:none;
   font-family:var(--mono);
   font-size:var(--fs-1-67);
   color:var(--muted)
@@ -4234,7 +4005,7 @@ html, body{
   display:flex;
   align-items:center;
   gap:var(--space-1-67);
-  margin-top:var(--space-2-22)
+  flex:none
 }
 
 .n45 .br .bl{
@@ -4281,9 +4052,10 @@ html, body{
   margin-top:var(--space-2-04);
   padding-top:var(--space-1-67);
   border-top:var(--space-0-09) solid var(--card-line);
+  flex:none;
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-6)
 }
 
@@ -4392,20 +4164,12 @@ html, body{
   align-items:center
 }
 
-.n47 .mx .h{
-  font-family:var(--mono);
-  font-size:var(--fs-1-67);
-  font-weight:700;
-  color:var(--muted);
-  padding:var(--space-1-48) var(--space-2-59);
-  background:var(--bg);
-  border-bottom:var(--space-0-19) solid var(--card-line)
-}
-
 .n47 .mx .r{
   padding:var(--space-1-39) var(--space-2-59);
   border-bottom:var(--space-0-09) solid var(--card-line);
+  font-family:var(--mono);
   font-size:var(--fs-2-04);
+  font-weight:700;
   color:var(--ink)
 }
 
@@ -4418,7 +4182,8 @@ html, body{
   text-align:center;
   border-bottom:var(--space-0-09) solid var(--card-line);
   font-family:var(--mono);
-  font-size:var(--fs-1-67)
+  font-size:var(--fs-1-67);
+  color:var(--body)
 }
 
 .n47 .mx .c.y{
@@ -4427,7 +4192,7 @@ html, body{
 }
 
 .n47 .mx .c.n{
-  color:var(--faint)
+  color:var(--body)
 }
 
 .n47 .mx .c.hot{
@@ -4484,13 +4249,26 @@ html, body{
 
 .n48 .feats{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(2,1fr);
   gap:var(--space-1-3);
-  margin-top:var(--space-4-07)
+  margin-top:var(--space-4-07);
+  /* 母版自身吸收剩余高度：2→2 列单行、3→3 列单行、4→2×2，行高均分不留孤儿格 */
+  flex:1;
+  min-height:0;
+  align-content:stretch;
+  grid-auto-rows:1fr
+}
+
+/* 正好 3 项才切 3 列；2 项仍 2 列，4 项仍 2×2 */
+.n48 .feats:has(> .feat:nth-child(3)):not(:has(> .feat:nth-child(4))){
+  grid-template-columns:repeat(3,1fr)
 }
 
 .n48 .feat{
-  padding:var(--space-2-41) var(--space-2-78) var(--space-2-59)
+  padding:var(--space-2-41) var(--space-2-78) var(--space-2-59);
+  display:flex;
+  flex-direction:column;
+  justify-content:center
 }
 
 .n48 .feat .t{
@@ -4529,7 +4307,7 @@ html, body{
   margin-top:var(--space-2-59);
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-4);
   margin-bottom:var(--space-2-78)
 }
@@ -4575,7 +4353,7 @@ html, body{
   border-bottom:var(--space-0-09) solid var(--card-line)
 }
 
-.n49 .gr:last-of-type{
+.n49 .gr:nth-last-child(2){
   border-bottom:none
 }
 
@@ -4612,7 +4390,7 @@ html, body{
   padding-top:var(--space-1-67);
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-6)
 }
 
@@ -4679,7 +4457,7 @@ html, body{
 
 
 /* helper 私有类 → 母版分区语义选择器 */
-.n49 [data-layer="n49-r-desc-2"]{ display:block }  /* n49-x21 */
+.n49 [data-layer^="n49-r-desc-2"]{ display:block }  /* n49-x21：repeat 克隆层名带 -2/-3 后缀，须前缀匹配 */
 .n49 .ph-img{ position:absolute; inset:0 }  /* n49-x37 */
 .n49 .note-block{ margin-top:var(--space-2-78) }  /* n49-x41 */
 
@@ -4796,7 +4574,7 @@ html, body{
 }
 
 .n51 .review .stars .dim{
-  color:var(--faint)
+  color:var(--body)
 }
 
 .n51 .review .quote{
@@ -4874,9 +4652,14 @@ html, body{
 
 .n52 .grid4{
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(2,1fr);
   gap:var(--space-1-48);
   margin-top:var(--space-1-3)
+}
+
+/* 正好 3 项切 3 列；2 项仍 2 列，4 项仍 2×2（不留孤儿格） */
+.n52 .grid4:has(> .w-card:nth-child(3)):not(:has(> .w-card:nth-child(4))){
+  grid-template-columns:repeat(3,1fr)
 }
 
 .n52 .grid4 .w-card{
@@ -4960,7 +4743,7 @@ html, body{
   display:grid;
   grid-template-columns:1fr 1.3fr 1.2fr;
   gap:var(--space-1-85);
-  margin-top:var(--space-0-56)
+  margin-top:var(--space-1-85)
 }
 
 .n52 .links .w-card{
@@ -4977,13 +4760,13 @@ html, body{
   font-size:var(--fs-1-67);
   font-weight:700;
   color:var(--ink);
-  margin-top:var(--space-0-74)
+  margin-top:var(--space-1-11)
 }
 
 .n52 .closing{
   font-size:var(--fs-1-67);
   color:var(--ink);
-  margin-top:var(--space-0-56)
+  margin-top:var(--space-1-85)
 }
 
 
@@ -5089,13 +4872,6 @@ html, body{
   justify-content:center
 }
 
-.n54 .endmark{
-  font-family:var(--mono);
-  font-size:var(--fs-1-67);
-  color:var(--faint);
-  letter-spacing:var(--ls-22)
-}
-
 .n54 .endquote{
   font-family:var(--serif);
   font-weight:700;
@@ -5183,7 +4959,7 @@ html, body{
 .n54 .end-note{
   font-family:var(--mono);
   font-size:var(--fs-1-67);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-4)
 }
 
@@ -5210,14 +4986,14 @@ html, body{
 }
 
 .n55 .n-k .cnt{
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-8)
 }
 
 .n55 .n-t{
   font-family:var(--serif);
   font-weight:700;
-  font-size:var(--fs-3-89);
+  font-size:var(--fs-3-52);
   line-height:var(--lh-1-4);
   color:var(--ink);
   margin-top:var(--space-1-11)
@@ -5361,99 +5137,6 @@ html, body{
 /* helper 私有类 → 母版分区语义选择器 */
 .n56 .ph-img{ position:absolute; inset:0 }  /* n56-x16 */
 
-/* ---------- N57 · 编辑部侧栏 ---------- */
-
-.n57 .rail-wrap{
-  display:grid;
-  grid-template-columns:var(--space-27-78) 1fr;
-  column-gap:var(--space-4-07);
-  margin-top:var(--space-3-7);
-  flex:1
-}
-
-.n57 .rail{
-  border-right:var(--space-0-14) solid var(--card-line);
-  padding-right:var(--space-3-33);
-  display:flex;
-  flex-direction:column
-}
-
-.n57 .rail .rtag{
-  font-family:var(--mono);
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--clay);
-  letter-spacing:var(--ls-22)
-}
-
-.n57 .rail .rmain{
-  font-family:var(--serif);
-  font-weight:700;
-  font-size:var(--fs-3-89);
-  line-height:var(--lh-1-42);
-  color:var(--ink);
-  margin-top:var(--space-4-26)
-}
-
-.n57 .rail .rmain .v{
-  color:var(--clay)
-}
-
-.n57 .rail .rrange{
-  margin-top:auto;
-  font-family:var(--mono);
-  font-weight:700;
-  font-size:var(--fs-5-19);
-  color:var(--clay);
-  line-height:var(--lh-1)
-}
-
-.n57 .rail .rrange small{
-  display:block;
-  font-size:var(--fs-1-3);
-  color:var(--muted);
-  letter-spacing:var(--ls-18);
-  margin-top:var(--space-1-11)
-}
-
-.n57 .rows{
-  display:flex;
-  flex-direction:column
-}
-
-.n57 .row{
-  padding:var(--space-3-15) var(--space-0-56) var(--space-2-78);
-  border-bottom:var(--space-0-09) solid var(--card-line);
-  flex:1
-}
-
-.n57 .row:first-child{
-  border-top:var(--space-0-09) solid var(--card-line)
-}
-
-.n57 .row .rno{
-  font-family:var(--mono);
-  font-size:var(--fs-1-67);
-  font-weight:700;
-  color:var(--clay);
-  letter-spacing:var(--ls-14)
-}
-
-.n57 .row .rt{
-  font-size:var(--fs-2-41);
-  font-weight:700;
-  color:var(--ink);
-  margin-top:var(--space-1-11)
-}
-
-.n57 .row .rd{
-  font-size:var(--fs-2-04);
-  color:var(--body);
-  margin-top:var(--space-0-93);
-  line-height:var(--lh-1-65)
-}
-
-
 /* ---------- N58 · 横带节奏 ---------- */
 
 .n58 .bands{
@@ -5482,7 +5165,7 @@ html, body{
 .n58 .band .bmain{
   font-family:var(--serif);
   font-weight:700;
-  font-size:var(--fs-3-15);
+  font-size:var(--fs-3-52);
   line-height:var(--lh-1-45);
   color:var(--ink)
 }
@@ -5490,7 +5173,7 @@ html, body{
 .n58 .band .bnote{
   margin-left:auto;
   font-family:var(--mono);
-  font-size:var(--fs-1-3);
+  font-size:var(--fs-2-04);
   letter-spacing:var(--ls-14);
   color:var(--muted);
   text-align:right
@@ -5552,6 +5235,7 @@ html, body{
   transform:translateX(-1px)
 }
 
+/* stud = 书脊铜钉，纯装饰圆点，不承载文字/序号（原 n59-staple 文字槽已删） */
 .n59 .spine .stud{
   position:absolute;
   left:50%;
@@ -5561,11 +5245,18 @@ html, body{
   height:var(--space-3-7);
   border-radius:50%;
   background:var(--card);
-  border:var(--space-0-14) solid var(--clay);
-  display:grid;
-  place-items:center;
-  font-size:var(--fs-1-67);
-  color:var(--clay)
+  border:var(--space-0-14) solid var(--clay)
+}
+.n59 .spine .stud::after{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:var(--space-0-74);
+  height:var(--space-0-74);
+  border-radius:50%;
+  background:var(--clay)
 }
 
 .n59 .page{
@@ -5586,7 +5277,7 @@ html, body{
 
 .n59 .ph{
   font-family:var(--mono);
-  font-size:var(--fs-1-3);
+  font-size:var(--fs-1-67);
   font-weight:700;
   letter-spacing:var(--ls-22)
 }
@@ -5600,7 +5291,7 @@ html, body{
 }
 
 .n59 .ptitle{
-  font-size:var(--fs-2-78);
+  font-size:var(--fs-3-52);
   font-weight:700;
   color:var(--ink);
   margin-top:var(--space-1-11)
@@ -5622,7 +5313,7 @@ html, body{
 
 .n59 .pitem .pk{
   font-family:var(--mono);
-  font-size:var(--fs-1-3);
+  font-size:var(--fs-1-67);
   font-weight:700;
   letter-spacing:var(--ls-12)
 }
@@ -5636,7 +5327,7 @@ html, body{
 }
 
 .n59 .pitem .pv{
-  font-size:var(--fs-2-04);
+  font-size:var(--fs-2-41);
   font-weight:700;
   color:var(--ink);
   margin-top:var(--space-0-74);
@@ -5644,7 +5335,7 @@ html, body{
 }
 
 .n59 .pitem .pd{
-  font-size:var(--fs-1-67);
+  font-size:var(--fs-2-04);
   color:var(--muted);
   margin-top:var(--space-0-56);
   line-height:var(--lh-1-5)
@@ -5668,117 +5359,6 @@ html, body{
 
 /* helper 私有类 → 母版分区语义选择器 */
 .n59 .title{ font-size:var(--fs-5-93) }  /* n59-x10 */
-
-/* ---------- N61 · 账目行 ---------- */
-
-.n61 .receipt{
-  margin-top:var(--space-3-7);
-  padding:var(--space-4-07) var(--space-4-81) var(--space-3-7);
-  flex:1;
-  display:flex;
-  flex-direction:column
-}
-
-.n61 .rhead{
-  display:flex;
-  align-items:baseline;
-  padding-bottom:var(--space-2-04);
-  border-bottom:var(--space-0-19) solid var(--ink);
-  font-family:var(--mono);
-  font-size:var(--fs-1-3);
-  font-weight:700;
-  color:var(--ink);
-  letter-spacing:var(--ls-18)
-}
-
-.n61 .rhead .rno{
-  margin-left:auto;
-  color:var(--muted);
-  letter-spacing:var(--ls-6)
-}
-
-.n61 .ledger{
-  margin-top:var(--space-0-93);
-  flex:1;
-  display:flex;
-  flex-direction:column;
-  justify-content:space-evenly
-}
-
-.n61 .lrow{
-  display:flex;
-  align-items:baseline;
-  padding:var(--space-2-22) 0
-}
-
-.n61 .lrow .lab{
-  font-size:var(--fs-2-04);
-  font-weight:700;
-  color:var(--ink)
-}
-
-.n61 .lrow .leader{
-  flex:1;
-  border-bottom:var(--space-0-19) dotted var(--card-line);
-  margin:0 var(--space-1-67);
-  transform:translateY(-6px)
-}
-
-.n61 .lrow .val{
-  font-family:var(--mono);
-  font-size:var(--fs-2-04);
-  font-weight:700;
-  color:var(--ink)
-}
-
-.n61 .lrow .val.neg{
-  color:var(--clay)
-}
-
-.n61 .rsum{
-  margin-top:var(--space-1-3);
-  padding-top:var(--space-2-59);
-  border-top:var(--space-0-19) solid var(--ink);
-  display:flex;
-  align-items:baseline
-}
-
-.n61 .rsum .lab{
-  font-family:var(--serif);
-  font-weight:700;
-  font-size:var(--fs-2-78);
-  color:var(--ink)
-}
-
-.n61 .rsum .total{
-  margin-left:auto;
-  font-family:var(--serif);
-  font-weight:700;
-  font-size:var(--fs-5-19);
-  color:var(--clay);
-  line-height:var(--lh-1)
-}
-
-.n61 .rfoot{
-  margin-top:auto;
-  padding-top:var(--space-2-41);
-  font-family:var(--mono);
-  font-size:var(--fs-1-3);
-  color:var(--muted);
-  letter-spacing:var(--ls-6);
-  display:flex;
-  gap:var(--space-1-67)
-}
-
-.n61 .rfoot .st{
-  color:var(--clay);
-  font-weight:700
-}
-
-
-/* helper 私有类 → 母版分区语义选择器 */
-.n61 .title{ font-size:var(--fs-5-93) }  /* n61-x10 */
-.n61 [data-layer="n61-footnote-2"]{ margin-left:auto }  /* n61-x46 */
 
 /* ---------- N62 · 阶梯上行 ---------- */
 
@@ -5875,7 +5455,7 @@ html, body{
 
 
 /* helper 私有类 → 母版分区语义选择器 */
-.n62 .title{ font-size:var(--fs-5-93) }  /* n62-x10 */
+.n62 .title{ font-size:var(--fs-9-3) }  /* 用户指定：标题放大到 9.3 档（100px） */
 .n62 .stair > .scard:nth-child(1){ margin-bottom:var(--space-0-19) }  /* n62-x13 */
 .n62 .stair > .scard:nth-child(2){ margin-bottom:var(--space-11-11) }  /* n62-x17 */
 .n62 .stair > .scard:nth-child(3){ margin-bottom:var(--space-22-04) }  /* n62-x21 */
@@ -5890,7 +5470,8 @@ html, body{
 .n63 /* 叠压 → flex 纵列 + 负外边距叠压：错位即层级的流式表达（遮挡关系由 DOM 次序决定） */ .collage{
   display:flex;
   flex-direction:column;
-  height:var(--space-83-33);
+  flex:1;
+  min-height:0;
   margin-top:var(--space-4-07)
 }
 
@@ -5968,12 +5549,12 @@ html, body{
 
 
 /* helper 私有类 → 母版分区语义选择器 */
-.n63 .title{ font-size:var(--fs-5-93) }  /* n63-x10 */
+.n63 .title{ font-size:var(--fs-9-3) }  /* 用户指定：标题放大到 9.3 档（100px） */
 
 /* ---------- N66 · 顶图带三柱 ---------- */
 
 .n66 .bandshot{
-  aspect-ratio:21/9;
+  aspect-ratio:3/2;
   margin-top:var(--space-3-33)
 }
 
@@ -5989,12 +5570,17 @@ html, body{
   display:grid;
   grid-template-columns:repeat(3,1fr);
   gap:var(--space-2-22);
-  margin-top:var(--space-3-33)
+  margin-top:var(--space-3-33);
+  flex:1;
+  min-height:0
 }
 
 .n66 .pillar{
   border-top:var(--space-0-37) solid var(--clay);
-  padding:var(--space-2-04) var(--space-0-56) var(--space-0-56)
+  padding:var(--space-2-04) var(--space-0-56) var(--space-0-56);
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between
 }
 
 .n66 .pillar.p-blue{
@@ -6046,7 +5632,11 @@ html, body{
 /* ---------- N67 · 边距编年 ---------- */
 
 .n67 .mrows{
-  margin-top:var(--space-4-07)
+  margin-top:var(--space-4-07);
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:0
 }
 
 .n67 .mrow{
@@ -6054,8 +5644,11 @@ html, body{
   display:grid;
   grid-template-columns:var(--space-15-74) 1fr;
   column-gap:var(--space-2-78);
+  align-items:center;
   padding:var(--space-4-26) 0;
-  border-bottom:var(--space-0-09) solid var(--card-line)
+  border-bottom:var(--space-0-09) solid var(--card-line);
+  flex:1;
+  min-height:0
 }
 
 .n67 .mrow .bignum{
@@ -6112,7 +5705,7 @@ html, body{
 
 
 /* helper 私有类 → 母版分区语义选择器 */
-.n67 .title{ font-size:var(--fs-5-93) }  /* n67-x10 */
+.n67 .title{ font-size:var(--fs-9-3) }  /* 用户指定：标题放大到 9.3 档（100px） */
 
 /* ---------- N68 · 四象限 ---------- */
 
@@ -6250,14 +5843,27 @@ html, body{
   color:var(--clay)
 }
 
+/* y 轴标签落在两列间的空隙里、竖排贴住纵轴两端；不再压到右列卡片上 */
+.n68 .axlab.y1,
+.n68 .axlab.y2{
+  left:var(--space-43-33);
+  width:auto;
+  padding:var(--space-0-28) 0;
+  background:var(--bg);
+  writing-mode:vertical-rl;
+  text-orientation:upright;
+  white-space:nowrap;
+  z-index:3
+}
+
 .n68 .axlab.y1{
-  left:var(--space-44-63);
-  top:var(--space-4-81)
+  top:var(--space-4-07);
+  transform:translate(-50%,-50%)
 }
 
 .n68 .axlab.y2{
-  left:var(--space-44-63);
-  bottom:var(--space-6-67)
+  bottom:var(--space-5-93);
+  transform:translate(-50%,50%)
 }
 
 
@@ -6292,7 +5898,7 @@ html, body{
 .n70 .panel .p-title{
   font-family:var(--serif);
   font-weight:700;
-  font-size:var(--fs-3-89);
+  font-size:var(--fs-3-52);
   line-height:var(--lh-1-35);
   color:var(--ink);
   margin-top:var(--space-2-22)
@@ -6313,8 +5919,23 @@ html, body{
   color:var(--ink)
 }
 
+/* 4:3 图槽（640×480）在正文与数据行之间用 auto 上下均分余高，消掉原来的 621px 空洞。
+   纵向 flex 里单靠 aspect-ratio 会把图槽算成 0 高，这里显式给宽高。 */
+.n70 .panel .shot{
+  width:var(--space-59-26);
+  height:var(--space-44-44);
+  align-self:center;
+  margin-top:auto;
+  margin-bottom:auto
+}
+
+.n70 .panel .shot .ph-img{
+  position:absolute;
+  inset:0
+}
+
 .n70 .pdata{
-  margin-top:auto
+  margin-top:0
 }
 
 .n70 .pdata .prow{
@@ -6394,7 +6015,7 @@ html, body{
 .n70 .tabs .hint{
   font-family:var(--mono);
   font-size:var(--fs-1-3);
-  color:var(--faint);
+  color:var(--body);
   letter-spacing:var(--ls-10);
   margin-top:var(--space-0-56)
 }
