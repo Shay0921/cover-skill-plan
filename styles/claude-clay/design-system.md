@@ -15,7 +15,7 @@
 | 副题 / 引导句 | `--fs-2-78` | 30px，`.sub` / `.quote-sub`；**body 红线**：`.body-p` 必须恰为此档 |
 | 条目标题 | `--fs-2-41` | 26px，`.t` |
 | 条目说明 / 角标 / 胶囊 | `--fs-2-04` | 22px，全库用量第一档（112 处）；2026-12-08 N38 角标/胶囊/计数原 10px 档已下线并入本档 |
-| 标签 / 小字 / 图注 | `--fs-1-67` / `--fs-1-3` | 18 / 14px，`.no` / `small` / `.ph-img__label` |
+| 标签 / 小字 / 图注 | `--fs-1-85` / `--fs-1-48` | 20 / 16px，`.no` / `small` / `.ph-img__label` |
 
 档位全集见 style.css `:root`（值即名，**关闭集 14 档**，逐档带 px 与归属注释）。**关闭判据：相邻档差 ≥0.3cqw**，同语义角色合并为一档，代表档取该角色消费最多的原档；改档只改 `:root` 一行，不在母版写裸 cqw。已下线令牌 `--fs-6-3`（无使用方）、`--fs-0-93` / `--fs-3-15` / `--fs-3-89`（2026-12-08 并入 `--fs-2-04` / `--fs-3-52`），不得复用。
 
@@ -45,7 +45,7 @@
 `page-no` → `sys-page-no`（页脚右，render 机械生成，封面 nn=01 隐藏）。
 节点内只准纯文本，不嵌子元素。
 
-**`issue` 槽本风格未启用**：白名单含 `issue` 仅为共享契约兼容——clay 母版零使用、plan 不填。`footer-id` 在位（55/55、render 注入链路完好）；眼眉 `.no`（序号）/ `.t`（节名）是 clay 身份件（槽 `nNN-eyeno` / `nNN-section`），不是 issue 槽——眼眉 = logo 方块 + 序号 + 节名 + rule + 品牌名（右侧）。
+**`issue` 槽本风格未启用**：白名单含 `issue` 仅为共享契约兼容——clay 母版零使用、plan 不填。`footer-id` 在位（55/55、render 注入链路完好）；眼眉 `.t`（节名）是 clay 身份件（槽 `nNN-section`），不是 issue 槽——眼眉 = logo 方块 + 品牌名（槽 `sys-brand-name`）+ rule + 节名（右侧；原眼眉序号 `nNN-eyeno` 槽 2026-12-11 清退）。
 
 **进度节奏条（progress）的 render 同步机制**：每页 `.progress i` 上的静态 `--p:NN%` 只是画廊期的演示占位；render 出图时由 `injectProgressBar` 按页序重算 `round(nn/total×100)`，与页码同口径、单一真源（母版无 `.progress` 时自然 no-op）。模板内不写 render 能算的机械量，此段登记机制防止再误判为"假进度线"。注意区分：`data-sys="progress"` 是另一机制（清单勾选进度 `done/total`，clay 母版不使用）。
 
